@@ -682,44 +682,6 @@
   min-width: 0;
 }
 
-/* One big card whose parts are split by lines. */
-.sheet {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-.sheet .panel {
-  border: 0;
-  border-radius: 0;
-}
-
-.sheet .booking-columns,
-.sheet .booking-columns > div {
-  gap: 0;
-}
-
-.sheet .booking-columns,
-.sheet .booking-columns > div > * + *,
-.sheet .booking-columns > :last-child {
-  border-top: 1px solid var(--line);
-}
-
-.sheet .booking-columns > div > :is(.actions, .admin-error) {
-  padding: 16px 20px;
-}
-
-.sheet .actions:empty {
-  display: none;
-}
-
-.table-foot {
-  padding: 14px 20px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-}
-
 .rows div {
   display: flex;
   justify-content: space-between;
@@ -806,17 +768,13 @@
 }
 
 .stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px;
-  border-bottom: 1px solid var(--line);
-  background: var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
 }
 
-.stats > div {
-  flex: 1 1 180px;
-  padding: 16px 20px;
-  background: var(--surface);
+.stats .panel {
+  gap: 2px;
 }
 
 .stats dt {
@@ -1531,15 +1489,6 @@
   .booking-columns {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
-  }
-
-  .sheet .booking-columns {
-    align-items: stretch;
-  }
-
-  .sheet .booking-columns > :last-child {
-    border-top: 0;
-    border-left: 1px solid var(--line);
   }
 
   .dashboard-row {
