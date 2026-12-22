@@ -1,6 +1,6 @@
-import { limits } from '../../../../shared/booking.ts'
 import { LOW_STOCK } from '../../lib/api.ts'
-import PhotoPicker from './PhotoPicker.tsx'
+import ItemCard from './ItemCard.tsx'
+import type { Editor } from './use-editor.ts'
 
 export type ItemForm = {
   // Tells new items apart before they are saved.
@@ -23,35 +23,18 @@ const siteShows = ({ active, stock, held }: ItemForm) => {
   return left <= LOW_STOCK ? `Only ${left} left` : `${left} left`
 }
 
-type Props = { item: ItemForm; onChange: (change: Partial<ItemForm>) => void; onRemove: () => void }
+type Props = { item: ItemForm; editor: Editor; onChange: (change: Partial<ItemForm>) => void; onRemove: () => void }
 
-function DropItemEditor({ item, onChange, onRemove }: Props) {
+function DropItemEditor({ item, editor, onChange, onRemove }: Props) {
+  const shows = siteShows(item)
+
   return (
-    <fieldset className="panel item-editor">
-      <legend className="visually-hidden">{item.name || 'New item'}</legend>
-      <PhotoPicker photo={item.photo_url} name={item.name} onChange={(photo_url) => onChange({ photo_url })} />
-      <div className="item-fields">
-        <label className="fld">
-          Name
-          <input
-            value={item.name}
-            maxLength={limits.item_name}
-            onChange={(e) => onChange({ name: e.target.value })}
-          />
-        </label>
-        <label className="fld">
-          Description
-          <textarea
-            rows={2}
-            value={item.description}
-            maxLength={limits.item_description}
-            onChange={(e) => onChange({ description: e.target.value })}
-          />
-        </label>
+    <ItemCard item={item} editor={editor} status={shows} good={shows.endsWith('left')} onChange={onChange}>
         <div className="item-numbers">
           <label className="fld">
             Price ($)
             <input
+              {...editor.field(`${item.key}-price`)}
               inputMode="decimal"
               value={item.price}
               onChange={(e) => onChange({ price: e.target.value })}
@@ -60,6 +43,7 @@ function DropItemEditor({ item, onChange, onRemove }: Props) {
           <label className="fld">
             Portions
             <input
+              {...editor.field(`${item.key}-stock`)}
               inputMode="numeric"
               value={item.stock}
               onChange={(e) => onChange({ stock: e.target.value })}
@@ -67,7 +51,7 @@ function DropItemEditor({ item, onChange, onRemove }: Props) {
           </label>
         </div>
         <p className="muted">
-          {item.held} ordered. Site shows: <strong>{siteShows(item)}</strong>
+          {item.held} ordered. Site shows: <strong>{shows}</strong>
         </p>
         <div className="contact-buttons">
           <button type="button" className="btn btn-plain" onClick={() => onChange({ active: !item.active })}>
@@ -82,12 +66,11 @@ function DropItemEditor({ item, onChange, onRemove }: Props) {
           </button>
           {!item.ordered && (
             <button type="button" className="btn btn-danger" onClick={onRemove}>
-              Remove
+              Remove<span className="visually-hidden"> {item.name || 'new item'}</span>
             </button>
           )}
         </div>
-      </div>
-    </fieldset>
+    </ItemCard>
   )
 }
 

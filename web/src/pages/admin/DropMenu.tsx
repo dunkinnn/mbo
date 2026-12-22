@@ -7,7 +7,9 @@ import { formatEventDate, toCents } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { weekLabel, type WeekRow } from './drop.ts'
 import DropItemEditor, { type ItemForm } from './DropItemEditor.tsx'
+import SaveBar from './SaveBar.tsx'
 import { useAction } from './use-action.ts'
+import { useEditor } from './use-editor.ts'
 
 type SavedItem = {
   id: number
@@ -127,11 +129,19 @@ function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }
   return (
     <>
       {/* A saved week comes back changed, and the new key fills the form again. */}
-      <WeekForm key={JSON.stringify(data)} week={data} busy={busy} onSave={save} onProblem={setError} />
-      <div aria-live="polite">
-        {error && <p className="admin-error">{error}</p>}
-        {message && <p className="admin-saved">{message}</p>}
-      </div>
+      <WeekForm
+        key={JSON.stringify(data)}
+        week={data}
+        busy={busy}
+        error={error}
+        saved={message}
+        onSave={save}
+        onProblem={setError}
+      />
+      {/* Stays on the page while the form fills again, so screen readers hear the message. */}
+      <p className="visually-hidden" aria-live="polite">
+        {error || message}
+      </p>
     </>
   )
 }
@@ -139,11 +149,13 @@ function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }
 type FormProps = {
   week: Week
   busy: boolean
+  error: string
+  saved: string
   onSave: (body: unknown, publish: boolean) => void
   onProblem: (text: string) => void
 }
 
-function WeekForm({ week, busy, onSave, onProblem }: FormProps) {
+function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
   const [limit, setLimit] = useState(week.max_orders === null ? '' : String(week.max_orders))
   const [days, setDays] = useState(week.pickup_days)
   const [pickupWindow, setPickupWindow] = useState(week.pickup_window)
@@ -167,29 +179,45 @@ function WeekForm({ week, busy, onSave, onProblem }: FormProps) {
   const change = (key: string, update: Partial<ItemForm>) =>
     setItems((old) => old.map((item) => (item.key === key ? { ...item, ...update } : item)))
 
+  const body = {
+    max_orders: limit.trim() ? Number(limit) : null,
+    pickup_days: days,
+    pickup_window: pickupWindow.trim(),
+    cutoff,
+    items: items.map((item) => ({
+      id: item.id,
+      item_name: item.name.trim(),
+      item_description: item.description.trim(),
+      price_cents: toCents(item.price),
+      stock: Number(item.stock),
+      active: item.active,
+      photo_url: item.photo_url,
+    })),
+  }
+  const [before] = useState(() => JSON.stringify(body))
+  const dirty = JSON.stringify(body) !== before
+  const editor = useEditor(dirty, () => onProblem(''))
+
+  const problem = (text: string, field: string, key?: string) => {
+    onProblem(text)
+    editor.goTo(field, { key, wrong: true })
+  }
+
   const submit = (publish: boolean) => {
     setPublishing(false)
-    if (limit.trim() && !isWhole(limit)) return onProblem('Enter a whole number for the order limit.')
-    const wrong = items.find((item) => !item.name.trim() || !toCents(item.price) || !isWhole(item.stock))
-    if (wrong) return onProblem(`Give ${wrong.name.trim() || 'every item'} a name, a price and portions.`)
-    onSave(
-      {
-        max_orders: limit.trim() ? Number(limit) : null,
-        pickup_days: days,
-        pickup_window: pickupWindow,
-        cutoff,
-        items: items.map((item) => ({
-          id: item.id,
-          item_name: item.name,
-          item_description: item.description,
-          price_cents: toCents(item.price),
-          stock: Number(item.stock),
-          active: item.active,
-          photo_url: item.photo_url,
-        })),
-      },
-      publish,
-    )
+    if (limit.trim() && !isWhole(limit)) return problem('Enter a whole number for the order limit.', 'order-limit')
+    for (const { key, name, price, stock } of items) {
+      if (!name.trim()) return problem('Give every item a name.', `${key}-name`, key)
+      if (!toCents(price)) return problem(`Enter a price for ${name.trim()}, like 15.`, `${key}-price`, key)
+      if (!isWhole(stock)) return problem(`Enter the portions for ${name.trim()}, like 20.`, `${key}-stock`, key)
+    }
+    onSave(body, publish)
+  }
+
+  const addItem = () => {
+    const item = newItem()
+    setItems([...items, item])
+    editor.goTo(`${item.key}-name`, { key: item.key })
   }
 
   if (week.status === 'closed') return <p className="panel">This week is closed, so it cannot change.</p>
@@ -201,7 +229,7 @@ function WeekForm({ week, busy, onSave, onProblem }: FormProps) {
         <div className="price-fields">
           <label className="fld">
             Order limit (empty means no limit)
-            <input inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} />
+            <input {...editor.field('order-limit')} inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} />
           </label>
           <label className="fld">
             Pre-orders close (Melbourne time)
@@ -235,24 +263,36 @@ function WeekForm({ week, busy, onSave, onProblem }: FormProps) {
         </fieldset>
       </section>
 
-      {items.map((item) => (
-        <DropItemEditor
-          key={item.key}
-          item={item}
-          onChange={(update) => change(item.key, update)}
-          onRemove={() => setItems((old) => old.filter((other) => other.key !== item.key))}
-        />
-      ))}
+      <section className="dish-list" aria-labelledby="items-title">
+        <h2 id="items-title" tabIndex={-1}>
+          Menu items <span className="muted">({items.length})</span>
+        </h2>
+        {!items.length && <p className="muted">No items yet. Press Add item to start.</p>}
+        {items.map((item) => (
+          <DropItemEditor
+            key={item.key}
+            item={item}
+            editor={editor}
+            onChange={(update) => change(item.key, update)}
+            onRemove={() => {
+              setItems((old) => old.filter((other) => other.key !== item.key))
+              editor.goTo('items-title')
+            }}
+          />
+        ))}
+      </section>
 
-      <div className="actions">
-        <button type="button" className="btn btn-plain" onClick={() => setItems((old) => [...old, newItem()])}>
+      <SaveBar error={error} saved={saved} dirty={dirty}>
+        <button type="button" className="btn btn-plain" onClick={addItem}>
           Add item
         </button>
         <button
           type="button"
           className={week.status === 'live' ? 'btn btn-main' : 'btn btn-plain'}
-          disabled={busy}
-          onClick={() => submit(false)}
+          aria-disabled={busy}
+          // The form fills again after saving, so this keeps the keyboard in place.
+          autoFocus={Boolean(saved)}
+          onClick={() => !busy && submit(false)}
         >
           {busy ? 'Saving...' : week.status === 'live' ? 'Save to site' : 'Save draft'}
         </button>
@@ -266,13 +306,13 @@ function WeekForm({ week, busy, onSave, onProblem }: FormProps) {
             Publish to site
           </button>
         )}
-      </div>
+      </SaveBar>
       {publishing && (
         <section className="panel" role="alert">
           <h2>Publish this menu?</h2>
           <p>Customers will see it right away. The week that is live now closes for new orders.</p>
           <div className="actions">
-            <button type="button" className="btn btn-plain" onClick={() => setPublishing(false)}>
+            <button type="button" className="btn btn-plain" autoFocus onClick={() => setPublishing(false)}>
               Go back
             </button>
             <button type="button" className="btn btn-main" onClick={() => submit(true)}>

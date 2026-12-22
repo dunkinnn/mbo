@@ -1,12 +1,13 @@
-import { useState, type ReactNode } from 'react'
-import { limits } from '../../../../shared/booking.ts'
+import { useState } from 'react'
 import Icon from '../../components/Icon.tsx'
 import { useApi, type Dish, type Tier } from '../../lib/api.ts'
 import { toCents } from '../../lib/format.ts'
 import { tierLabel } from '../../lib/tiers.ts'
 import AdminLayout from './AdminLayout.tsx'
-import PhotoPicker from './PhotoPicker.tsx'
+import ItemCard from './ItemCard.tsx'
+import SaveBar from './SaveBar.tsx'
 import { useAction } from './use-action.ts'
+import { useEditor } from './use-editor.ts'
 
 type SavedMenu = {
   deposit_percent: number | null
@@ -28,8 +29,8 @@ type DishForm = {
 }
 
 const kinds = [
-  { kind: 'main', title: 'Mains', add: 'Add main' },
-  { kind: 'side', title: 'Sides', add: 'Add side' },
+  { kind: 'main', title: 'Mains', one: 'main' },
+  { kind: 'side', title: 'Sides', one: 'side' },
 ] as const
 
 const newDish = (kind: Dish['kind']): DishForm => ({
@@ -53,11 +54,11 @@ const toWhole = (text: string) => {
 function MenuPrices() {
   const request = useApi<SavedMenu>('/api/admin/menu')
   const { busy, error, send, setError } = useAction(request.reload)
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState('')
 
   const save = async (body: unknown) => {
-    setSaved(false)
-    setSaved(Boolean(await send('/menu', body)))
+    setSaved('')
+    if (await send('/menu', body)) setSaved('Saved. The website is updated.')
   }
 
   return (
@@ -68,17 +69,18 @@ function MenuPrices() {
           key={JSON.stringify(request.data)}
           menu={request.data}
           busy={busy}
-          message={error ? <p className="admin-error">{error}</p> : saved && <p className="admin-saved">Saved. The website is updated.</p>}
+          error={error}
+          saved={saved}
           onSave={save}
           onProblem={(text) => {
-            setSaved(false)
+            setSaved('')
             setError(text)
           }}
         />
       )}
       {/* Stays on the page while the form fills again, so screen readers hear the message. */}
       <p className="visually-hidden" aria-live="polite">
-        {error || (saved && 'Saved. The website is updated.')}
+        {error || saved}
       </p>
     </AdminLayout>
   )
@@ -87,12 +89,13 @@ function MenuPrices() {
 type FormProps = {
   menu: SavedMenu
   busy: boolean
-  message: ReactNode
+  error: string
+  saved: string
   onSave: (body: unknown) => void
   onProblem: (text: string) => void
 }
 
-function MenuForm({ menu, busy, message, onSave, onProblem }: FormProps) {
+function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
   const [deposit, setDeposit] = useState(toText(menu.deposit_percent))
   const [lead, setLead] = useState(toText(menu.lead_time_days))
   const [tiers, setTiers] = useState(() =>
@@ -118,31 +121,51 @@ function MenuForm({ menu, busy, message, onSave, onProblem }: FormProps) {
   const changeDish = (key: string, update: Partial<DishForm>) =>
     setDishes((old) => old.map((dish) => (dish.key === key ? { ...dish, ...update } : dish)))
 
+  const body = {
+    deposit_percent: toWhole(deposit),
+    lead_time_days: toWhole(lead),
+    tiers: tiers.map((row) => ({
+      id: row.tier.id,
+      price_per_head_cents: toCents(row.price),
+      mains_allowed: toWhole(row.mains),
+      sides_allowed: toWhole(row.sides),
+    })),
+    dishes: dishes.map((dish) => ({
+      id: dish.id,
+      kind: dish.kind,
+      item_name: dish.name.trim(),
+      item_description: dish.description.trim(),
+      photo_url: dish.photo_url,
+      active: dish.active,
+    })),
+  }
+  const [before] = useState(() => JSON.stringify(body))
+  const dirty = JSON.stringify(body) !== before
+  const editor = useEditor(dirty, () => onProblem(''))
+
+  const problem = (text: string, field: string, key?: string) => {
+    onProblem(text)
+    editor.goTo(field, { key, wrong: true })
+  }
+
   const submit = () => {
-    if (Number.isNaN(toWhole(deposit))) return onProblem('Enter the deposit as a whole number, like 30.')
-    if (Number.isNaN(toWhole(lead))) return onProblem('Enter the days ahead as a whole number, like 7.')
-    if (tiers.some((row) => !toCents(row.price))) return onProblem('Enter a price for every guest group.')
-    if (tiers.some((row) => !toWhole(row.mains) || !toWhole(row.sides)))
-      return onProblem('Let every guest group pick at least 1 main and 1 side.')
-    if (dishes.some((dish) => !dish.name.trim())) return onProblem('Give every dish a name.')
-    onSave({
-      deposit_percent: toWhole(deposit),
-      lead_time_days: toWhole(lead),
-      tiers: tiers.map((row) => ({
-        id: row.tier.id,
-        price_per_head_cents: toCents(row.price),
-        mains_allowed: toWhole(row.mains),
-        sides_allowed: toWhole(row.sides),
-      })),
-      dishes: dishes.map((dish) => ({
-        id: dish.id,
-        kind: dish.kind,
-        item_name: dish.name,
-        item_description: dish.description,
-        photo_url: dish.photo_url,
-        active: dish.active,
-      })),
-    })
+    for (const { tier, price, mains, sides } of tiers) {
+      const group = `${tierLabel(tier)} guests`
+      if (!toCents(price)) return problem(`Enter a price for ${group}, like 35.`, `price-${tier.id}`)
+      if (!toWhole(mains)) return problem(`Enter how many mains ${group} can pick, at least 1.`, `mains-${tier.id}`)
+      if (!toWhole(sides)) return problem(`Enter how many sides ${group} can pick, at least 1.`, `sides-${tier.id}`)
+    }
+    if (Number.isNaN(toWhole(deposit))) return problem('Enter the deposit as a whole number, like 30.', 'deposit')
+    if (Number.isNaN(toWhole(lead))) return problem('Enter the days ahead as a whole number, like 7.', 'lead-time')
+    const unnamed = dishes.find((dish) => !dish.name.trim())
+    if (unnamed) return problem('Give every dish a name.', `${unnamed.key}-name`, unnamed.key)
+    onSave(body)
+  }
+
+  const addDish = (kind: Dish['kind']) => {
+    const dish = newDish(kind)
+    setDishes([...dishes, dish])
+    editor.goTo(`${dish.key}-name`, { key: dish.key })
   }
 
   return (
@@ -158,125 +181,149 @@ function MenuForm({ menu, busy, message, onSave, onProblem }: FormProps) {
       </div>
 
       <section className="panel">
-        <h2>Catering price per head</h2>
-        <div className="tier-list">
-          {tiers.map((row, index) => (
-            <fieldset key={row.tier.id}>
-              <legend>{tierLabel(row.tier)} guests</legend>
-              <label className="fld">
-                Price ($)
-                <input
-                  inputMode="decimal"
-                  value={row.price}
-                  onChange={(e) => changeTier(index, { price: e.target.value })}
-                />
-              </label>
-              <label className="fld">
-                Mains
-                <input
-                  inputMode="numeric"
-                  value={row.mains}
-                  onChange={(e) => changeTier(index, { mains: e.target.value })}
-                />
-              </label>
-              <label className="fld">
-                Sides
-                <input
-                  inputMode="numeric"
-                  value={row.sides}
-                  onChange={(e) => changeTier(index, { sides: e.target.value })}
-                />
-              </label>
-            </fieldset>
-          ))}
+        <div>
+          <h2 id="price-title">Price per person</h2>
+          <p className="muted">What each guest group pays, and how many dishes that price includes.</p>
         </div>
-        <div className="item-numbers">
+        <table className="price-table" aria-labelledby="price-title">
+          <thead>
+            <tr>
+              <th scope="col">Guests</th>
+              <th scope="col">Price ($)</th>
+              <th scope="col">Mains included</th>
+              <th scope="col">Sides included</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tiers.map(({ tier, price, mains, sides }, index) => (
+              <tr key={tier.id}>
+                <th scope="row">{tierLabel(tier)}</th>
+                <td>
+                  <input
+                    {...editor.field(`price-${tier.id}`)}
+                    aria-label={`Price per person in dollars, ${tierLabel(tier)} guests`}
+                    inputMode="decimal"
+                    value={price}
+                    onChange={(e) => changeTier(index, { price: e.target.value })}
+                  />
+                </td>
+                <td>
+                  <input
+                    {...editor.field(`mains-${tier.id}`)}
+                    aria-label={`Mains included, ${tierLabel(tier)} guests`}
+                    inputMode="numeric"
+                    value={mains}
+                    onChange={(e) => changeTier(index, { mains: e.target.value })}
+                  />
+                </td>
+                <td>
+                  <input
+                    {...editor.field(`sides-${tier.id}`)}
+                    aria-label={`Sides included, ${tierLabel(tier)} guests`}
+                    inputMode="numeric"
+                    value={sides}
+                    onChange={(e) => changeTier(index, { sides: e.target.value })}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="panel">
+        <h2>Booking rules</h2>
+        <div className="form-grid">
           <label className="fld">
             Deposit (% of the total)
-            <input inputMode="numeric" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
+            <input
+              {...editor.field('deposit')}
+              inputMode="numeric"
+              placeholder="Not set yet"
+              value={deposit}
+              onChange={(e) => setDeposit(e.target.value)}
+            />
           </label>
           <label className="fld">
-            Book at least (days ahead)
-            <input inputMode="numeric" value={lead} onChange={(e) => setLead(e.target.value)} />
+            Customers must book at least (days ahead)
+            <input
+              {...editor.field('lead-time')}
+              inputMode="numeric"
+              placeholder="Not set yet"
+              value={lead}
+              onChange={(e) => setLead(e.target.value)}
+            />
           </label>
         </div>
       </section>
 
-      {kinds.map(({ kind, title }) => (
-        <section key={kind} className="dish-list" aria-labelledby={`${kind}-title`}>
-          <h2 id={`${kind}-title`}>{title}</h2>
-          {dishes
-            .filter((dish) => dish.kind === kind)
-            .map((dish) => (
-              <fieldset key={dish.key} className="panel item-editor">
-                <legend className="visually-hidden">{dish.name || 'New dish'}</legend>
-                <PhotoPicker
-                  photo={dish.photo_url}
-                  name={dish.name}
-                  onChange={(photo_url) => changeDish(dish.key, { photo_url })}
-                />
-                <div className="item-fields">
-                  <label className="fld">
-                    Name
+      {kinds.map(({ kind, title, one }) => {
+        const list = dishes.filter((dish) => dish.kind === kind)
+        return (
+          <section key={kind} className="dish-list" aria-labelledby={`${kind}-title`}>
+            <h2 id={`${kind}-title`} tabIndex={-1}>
+              {title} <span className="muted">({list.length})</span>
+            </h2>
+            {!list.length && (
+              <p className="muted">
+                No {title.toLowerCase()} yet. Press Add {one} to start.
+              </p>
+            )}
+            {list.map((dish) => (
+              <ItemCard
+                key={dish.key}
+                item={dish}
+                editor={editor}
+                status={dish.active ? 'On website' : 'Hidden'}
+                good={dish.active}
+                onChange={(update) => changeDish(dish.key, update)}
+              >
+                <div className="contact-buttons">
+                  <label className="tick">
                     <input
-                      value={dish.name}
-                      // A dish the owner just added is ready to type in.
-                      autoFocus={dish.id === null}
-                      maxLength={limits.item_name}
-                      onChange={(e) => changeDish(dish.key, { name: e.target.value })}
+                      type="checkbox"
+                      checked={dish.active}
+                      onChange={(e) => changeDish(dish.key, { active: e.target.checked })}
                     />
+                    Show on the website
                   </label>
-                  <label className="fld">
-                    Description
-                    <textarea
-                      rows={2}
-                      value={dish.description}
-                      maxLength={limits.item_description}
-                      onChange={(e) => changeDish(dish.key, { description: e.target.value })}
-                    />
-                  </label>
-                  <div className="contact-buttons">
-                    <label className="tick">
-                      <input
-                        type="checkbox"
-                        checked={dish.active}
-                        onChange={(e) => changeDish(dish.key, { active: e.target.checked })}
-                      />
-                      Show on the website
-                    </label>
-                    {!dish.used && (
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => setDishes((old) => old.filter((other) => other.key !== dish.key))}
-                      >
-                        Remove<span className="visually-hidden"> {dish.name || 'new dish'}</span>
-                      </button>
-                    )}
-                  </div>
+                  {!dish.used && (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => {
+                        setDishes((old) => old.filter((other) => other.key !== dish.key))
+                        editor.goTo(`${kind}-title`)
+                      }}
+                    >
+                      Remove<span className="visually-hidden"> {dish.name || 'new dish'}</span>
+                    </button>
+                  )}
                 </div>
-              </fieldset>
+              </ItemCard>
             ))}
-        </section>
-      ))}
+          </section>
+        )
+      })}
 
-      <div className="save-bar">
-        <div aria-hidden="true">{message}</div>
-        {kinds.map(({ kind, add }) => (
-          <button
-            key={kind}
-            type="button"
-            className="btn btn-plain"
-            onClick={() => setDishes((old) => [...old, newDish(kind)])}
-          >
+      <SaveBar error={error} saved={saved} dirty={dirty}>
+        {kinds.map(({ kind, one }) => (
+          <button key={kind} type="button" className="btn btn-plain" onClick={() => addDish(kind)}>
             <Icon name="plus" size={16} />
-            {add}
+            Add {one}
           </button>
         ))}
-        <button type="button" className="btn btn-main" disabled={busy} onClick={submit}>
+        <button
+          type="button"
+          className="btn btn-main"
+          aria-disabled={busy}
+          // The form fills again after saving, so this keeps the keyboard in place.
+          autoFocus={Boolean(saved)}
+          onClick={() => !busy && submit()}
+        >
           {busy ? 'Saving...' : 'Save changes'}
         </button>
-      </div>
+      </SaveBar>
     </>
   )
 }
