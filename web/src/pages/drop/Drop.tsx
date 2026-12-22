@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { cleanPhone, limits } from '../../../../shared/booking.ts'
+import AgreeNote from '../../components/checkout/AgreeNote.tsx'
 import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
 import Field from '../../components/checkout/Field.tsx'
 import { postApi, useApi, type Drop as DropWeek } from '../../lib/api.ts'
@@ -149,6 +150,7 @@ function DropForm({ week, reload }: { week: DropWeek; reload: () => void }) {
           <p className="book-note">
             Pickup in Cranbourne on {formatDays([day])} at {drop.pickup_window}.
           </p>
+          <AgreeNote action="placing this order" />
           <div className="mobile-only">
             <OrderCard order={order} />
           </div>

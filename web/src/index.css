@@ -351,11 +351,18 @@ button {
 .site-footer-bottom {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 24px;
   padding-block: 20px 28px;
   border-top: 1.5px solid rgb(255 255 255 / 15%);
   font-size: 15px;
+}
+
+.site-footer-bottom ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 
 @media (hover: hover) {

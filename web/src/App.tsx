@@ -8,6 +8,8 @@ import RequestSent from './pages/book/RequestSent.tsx'
 import Drop from './pages/drop/Drop.tsx'
 import PayOrder from './pages/drop/PayOrder.tsx'
 import Home from './pages/home/Home.tsx'
+import Privacy from './pages/legal/Privacy.tsx'
+import Terms from './pages/legal/Terms.tsx'
 import Status from './pages/status/Status.tsx'
 
 // Customers never download the owner's pages.
@@ -27,6 +29,8 @@ function App() {
           <Route path="/drop/:step" element={<Drop />} />
           <Route path="/drop/pay/:ref" element={<PayOrder />} />
           <Route path="/status" element={<Status />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route
             path="/admin/*"
             element={

@@ -53,6 +53,14 @@ function SiteFooter() {
       <div className="container">
         <div className="site-footer-bottom">
           <span>© {new Date().getFullYear()} {name}</span>
+          <ul>
+            <li>
+              <Link to="/privacy">Privacy policy</Link>
+            </li>
+            <li>
+              <Link to="/terms">Terms and conditions</Link>
+            </li>
+          </ul>
           <span>100% halal, every dish</span>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { Dish, Tier } from '../../lib/api.ts'
+import AgreeNote from '../../components/checkout/AgreeNote.tsx'
 import type { Draft } from '../../lib/booking-draft.ts'
 import { formatEventDate, formatMoney, formatTime, replyWithin } from '../../lib/format.ts'
 import { methodText } from './labels.ts'
@@ -58,6 +59,7 @@ function ReviewStep({ draft, tier, mains, sides, depositText, replyHours }: Prop
         Nothing is charged yet. MBO checks your request and emails you{replyWithin(replyHours)} to confirm
         the menu. You then pay {depositText} to lock in the date.
       </p>
+      <AgreeNote action="sending this request" />
     </>
   )
 }
