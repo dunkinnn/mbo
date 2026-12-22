@@ -32,7 +32,7 @@
 
 .hero h1 span {
   white-space: nowrap;
-  color: var(--blue);
+  color: var(--link);
 }
 
 .hero-text p {
@@ -354,7 +354,7 @@ main > section {
 }
 
 .how-number {
-  color: var(--blue);
+  color: var(--link);
   font-size: 56px;
   line-height: 1;
 }
@@ -370,7 +370,7 @@ main > section {
 }
 
 .drop {
-  background: #141414;
+  background: var(--night);
   color: #fff;
 }
 
@@ -419,7 +419,7 @@ main > section {
   display: grid;
   gap: 8px;
   padding: 18px;
-  border-top: 2px dashed var(--line-strong);
+  border-top: 2px dashed var(--line);
 }
 
 .drop-item-text h3 {
@@ -446,7 +446,7 @@ main > section {
 }
 
 .stock.low {
-  color: var(--blue);
+  color: var(--link);
 }
 
 .faq {
@@ -518,7 +518,7 @@ main > section {
 
 .faq summary svg {
   flex: none;
-  color: var(--blue);
+  color: var(--link);
 }
 
 .faq details[open] summary svg {
@@ -538,7 +538,7 @@ main > section {
   margin-bottom: 40px;
   padding: 32px 22px;
   border-radius: 28px;
-  background: #141414;
+  background: var(--night);
   color: #fff;
 }
 

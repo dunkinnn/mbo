@@ -113,12 +113,13 @@
 }
 
 .book-steps .on {
-  border-color: var(--blue);
+  border-color: var(--link);
 }
 
 .book-steps button {
   display: none;
-  min-height: 32px;
+  width: 100%;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -307,7 +308,7 @@
 }
 
 .option:has(:checked) {
-  border-color: var(--blue);
+  border-color: var(--link);
   background: var(--blue-soft);
 }
 
@@ -316,7 +317,7 @@
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--blue);
+  accent-color: var(--link);
 }
 
 .option small {
@@ -342,7 +343,7 @@
 }
 
 .dish-legend > span:last-child {
-  color: var(--blue);
+  color: var(--link);
   font-size: 14px;
   font-weight: 600;
 }
@@ -373,7 +374,7 @@
 }
 
 .dish[aria-pressed='true'] {
-  border-color: var(--blue);
+  border-color: var(--link);
   background: var(--blue-soft);
 }
 
@@ -393,7 +394,7 @@
 
 .dish small {
   margin-top: auto;
-  color: var(--blue-dark);
+  color: var(--link-hover);
   font-size: 12px;
   font-weight: 700;
   visibility: hidden;
@@ -457,8 +458,8 @@
   gap: 12px;
   padding: 16px 18px;
   border-radius: 18px;
-  background: #e7f5ec;
-  color: #14532d;
+  background: var(--good-soft);
+  color: var(--good);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -521,7 +522,7 @@
   gap: 12px;
   padding: 20px;
   border-radius: 24px;
-  background: #141414;
+  background: var(--night);
   color: #fff;
 }
 
@@ -557,7 +558,7 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: #2a2a2a;
+  background: rgb(255 255 255 / 10%);
 }
 
 .copy-row div {
@@ -600,7 +601,7 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: #141414;
+  background: var(--night);
   color: #fff;
 }
 
@@ -654,7 +655,7 @@
 }
 
 .outcome .outcome-status {
-  color: #8a4b00;
+  color: var(--warn);
 }
 
 .outcome-links {
@@ -740,7 +741,7 @@
 
   .book-step {
     display: block;
-    color: var(--blue);
+    color: var(--link);
     font-size: 15px;
     font-weight: 600;
   }

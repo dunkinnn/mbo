@@ -4,14 +4,24 @@
   --soft: #f4f1eb;
   --slot: #ede6da;
   --line: #e6dfd3;
-  --line-strong: #d9d0c1;
+  /* Dark enough to see the edge of a field or a choice. */
+  --line-strong: #8f8778;
   --ink: #141414;
   --text: #3d3a35;
   --muted: #55524c;
   --blue: #2449d8;
   --blue-dark: #1a36a8;
   --blue-soft: #eef2fd;
+  --link: #2449d8;
+  --link-hover: #1a36a8;
+  /* Panels that stay dark in both themes. */
+  --night: #141414;
   --error: #b42318;
+  --error-soft: #fdecea;
+  --warn: #8a4b00;
+  --warn-soft: #fdebd3;
+  --good: #14532d;
+  --good-soft: #e3f4e8;
 
   --page-width: 1440px;
   --page-gutter: clamp(16px, 4vw, 56px);
@@ -21,6 +31,37 @@
   background: var(--cream);
   /* Keeps focused items and section links clear of the top and bottom bars. */
   scroll-padding-block: 100px;
+  color-scheme: light dark;
+}
+
+/* Titles take focus only so screen readers start there. */
+h1:focus {
+  outline: none;
+}
+
+/* Follows the light or dark setting of the phone or computer. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cream: #131210;
+    --surface: #1e1d1a;
+    --soft: #2a2824;
+    --slot: #35322c;
+    --line: #3d3a33;
+    --line-strong: #8f8778;
+    --ink: #f7f3ec;
+    --text: #d9d4ca;
+    --muted: #b5afa3;
+    --blue-soft: #222b4d;
+    --link: #a3b6ff;
+    --link-hover: #c6d2ff;
+    --night: #2a2824;
+    --error: #ffa298;
+    --error-soft: #46201c;
+    --warn: #ffc680;
+    --warn-soft: #46300f;
+    --good: #a9e5bb;
+    --good-soft: #17371f;
+  }
 }
 
 *,
@@ -49,11 +90,11 @@ ol {
 }
 
 a {
-  color: var(--blue);
+  color: var(--link);
 }
 
 a:hover {
-  color: var(--blue-dark);
+  color: var(--link-hover);
 }
 
 button {
@@ -62,7 +103,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--link);
   outline-offset: 3px;
 }
 
@@ -103,7 +144,7 @@ button {
 .button-ink,
 .button-ink:hover {
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
 }
 
 .button-white,
@@ -159,13 +200,13 @@ button {
   padding: 12px 18px;
   border-radius: 12px;
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
   font-weight: 700;
 }
 
 .skip:focus {
   top: 12px;
-  color: #fff;
+  color: var(--surface);
 }
 
 .site-header {
@@ -244,7 +285,7 @@ button {
 }
 
 .site-footer {
-  background: #141414;
+  background: var(--night);
   color: #cfcac1;
   font-size: 16px;
   line-height: 1.6;
@@ -306,7 +347,7 @@ button {
   justify-content: space-between;
   gap: 4px 24px;
   padding-block: 20px 28px;
-  border-top: 1.5px solid #3a3a3a;
+  border-top: 1.5px solid rgb(255 255 255 / 15%);
   font-size: 15px;
 }
 
@@ -316,7 +357,7 @@ button {
   }
 
   .site-nav-links a:hover {
-    color: var(--blue);
+    color: var(--link);
   }
 }
 
