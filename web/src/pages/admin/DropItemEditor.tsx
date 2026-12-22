@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { limits } from '../../../../shared/booking.ts'
-import { LOW_STOCK, photoSrc } from '../../lib/api.ts'
-import { shrinkPhoto } from '../../lib/shrink-photo.ts'
-import { useAction } from './use-action.ts'
+import { LOW_STOCK } from '../../lib/api.ts'
+import PhotoPicker from './PhotoPicker.tsx'
 
 export type ItemForm = {
   // Tells new items apart before they are saved.
@@ -28,41 +26,10 @@ const siteShows = ({ active, stock, held }: ItemForm) => {
 type Props = { item: ItemForm; onChange: (change: Partial<ItemForm>) => void; onRemove: () => void }
 
 function DropItemEditor({ item, onChange, onRemove }: Props) {
-  const [problem, setProblem] = useState('')
-  const { busy, error, send } = useAction()
-
-  const upload = async (file: File | undefined) => {
-    if (!file) return
-    setProblem('')
-    const photo = await shrinkPhoto(file)
-    if (!photo) return setProblem('That photo could not be opened. Try a JPG or PNG.')
-    const form = new FormData()
-    form.set('photo', photo, 'photo.jpg')
-    const saved = await send<{ photo_url: string }>('/photos', form)
-    if (saved) onChange({ photo_url: saved.photo_url })
-  }
-
   return (
     <fieldset className="panel item-editor">
       <legend className="visually-hidden">{item.name || 'New item'}</legend>
-      <div className="item-photo">
-        {item.photo_url ? <img src={photoSrc(item.photo_url)} alt="" /> : <div>No photo yet</div>}
-        <label className="btn btn-plain">
-          {busy ? 'Uploading...' : item.photo_url ? 'Change photo' : 'Add photo'}
-          <input
-            type="file"
-            accept="image/*"
-            className="visually-hidden"
-            disabled={busy}
-            onChange={(e) => upload(e.target.files?.[0])}
-          />
-        </label>
-        {(problem || error) && (
-          <p className="admin-error" role="alert">
-            {problem || error}
-          </p>
-        )}
-      </div>
+      <PhotoPicker photo={item.photo_url} name={item.name} onChange={(photo_url) => onChange({ photo_url })} />
       <div className="item-fields">
         <label className="fld">
           Name

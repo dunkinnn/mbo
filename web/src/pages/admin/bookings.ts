@@ -44,6 +44,8 @@ export type BookingDetails = BookingRow & {
   payments: Payment[]
   payid: string
   payid_name: string
+  pickup_address: string | null
+  prep: string[]
 }
 
 export const statusText: Record<BookingStatus, { label: string; action: string; next: string }> = {
@@ -65,7 +67,7 @@ export const statusText: Record<BookingStatus, { label: string; action: string; 
   booked: {
     label: 'Paid and booked',
     action: 'View',
-    next: 'All set. Mark it completed after the event.',
+    next: 'All set. Work through the prep list, then mark it completed after the event.',
   },
   completed: { label: 'Completed', action: 'View', next: 'This event is finished.' },
   declined: { label: 'Declined', action: 'View', next: 'You declined this request.' },
@@ -80,6 +82,8 @@ export const customerEmail = (booking: BookingDetails) => {
   const deposit = formatMoney(deposit_cents)
   const payLink = `${window.location.origin}/book/pay/${ref}`
   const menu = booking.dishes.map((dish) => dish.name).join(', ')
+  const pickup =
+    booking.method === 'pickup' && booking.pickup_address ? ` Pickup is from ${booking.pickup_address}.` : ''
   const howToPay = `Please send the ${deposit} deposit by PayID to ${booking.payid} (${booking.payid_name}) with ${ref} as the description. Then enter your receipt number here: ${payLink}`
   const rejected = booking.payments[0]?.status === 'rejected' ? booking.payments[0] : null
 
@@ -97,7 +101,7 @@ export const customerEmail = (booking: BookingDetails) => {
     payment_submitted: ['We are checking your deposit', `We are checking the deposit for your ${event}. `],
     booked: [
       "You're booked",
-      `We have your ${deposit} deposit, so your ${event} at ${formatTime(booking.serve_time)} is booked. The balance of ${formatMoney(total_cents - deposit_cents)} is due on the day.`,
+      `We have your ${deposit} deposit, so your ${event} at ${formatTime(booking.serve_time)} is booked.${pickup} The balance of ${formatMoney(total_cents - deposit_cents)} is due on the day.`,
     ],
     completed: ['Thanks for booking with us', `Thanks for having us at your ${event}. We hope everyone loved the food.`],
     declined: ['About your request', `Sorry, we cannot take your ${event}. ${owner_note ?? ''}`],

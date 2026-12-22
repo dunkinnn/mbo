@@ -1,27 +1,36 @@
 import { Navigate, Route, Routes } from 'react-router'
 import Booking from './Booking.tsx'
 import Bookings from './Bookings.tsx'
+import Calendar from './Calendar.tsx'
+import Customers from './Customers.tsx'
 import DropMenu from './DropMenu.tsx'
 import DropOrder from './DropOrder.tsx'
 import DropOrders from './DropOrders.tsx'
 import Login from './Login.tsx'
+import MenuPrices from './MenuPrices.tsx'
 import Notifications from './Notifications.tsx'
+import Settings from './Settings.tsx'
+import Today from './Today.tsx'
 import './admin.css'
 
 function Admin() {
   return (
     <div className="admin">
-      <title>MBO Kitchen</title>
       <meta name="robots" content="noindex" />
       <Routes>
+        <Route index element={<Today />} />
         <Route path="login" element={<Login />} />
         <Route path="bookings" element={<Bookings />} />
         <Route path="bookings/:ref" element={<Booking />} />
         <Route path="drop" element={<DropOrders />} />
         <Route path="drop/menu" element={<DropMenu />} />
         <Route path="drop/:ref" element={<DropOrder />} />
+        <Route path="calendar" element={<Calendar />} />
+        <Route path="menu" element={<MenuPrices />} />
+        <Route path="customers" element={<Customers />} />
         <Route path="notifications" element={<Notifications />} />
-        <Route path="*" element={<Navigate to="/admin/bookings" replace />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </div>
   )

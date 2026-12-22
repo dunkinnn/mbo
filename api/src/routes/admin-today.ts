@@ -1,17 +1,11 @@
 import { Hono } from 'hono'
-import { addDays, melbourneDate } from '../../../shared/melbourne.ts'
+import { addDays, addMonths, melbourneDate } from '../../../shared/melbourne.ts'
 import type { OwnerEnv } from '../lib/auth.ts'
 
 type BoardRow = { id: number; ref: string; status: string; event_date: string }
 type MonthRow = { month: string; total_cents: number; count: number; guests: number }
 
 const MONTHS_SHOWN = 6
-
-// Moves a month such as 2030-01 forward or back.
-const addMonths = (month: string, count: number) => {
-  const [year, number] = month.split('-').map(Number)
-  return new Date(Date.UTC(year, number - 1 + count, 1)).toISOString().slice(0, 7)
-}
 
 // Lists pickup days with their paid orders, and leaves out drafts.
 const pickupDays = (db: D1Database, from: string, to: string) =>

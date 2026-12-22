@@ -7,10 +7,11 @@ function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { busy, error, send } = useAction(() => navigate('/admin/bookings', { replace: true }))
+  const { busy, error, send } = useAction(() => navigate('/admin', { replace: true }))
 
   return (
     <main className="admin-login">
+      <title>Sign in | MBO Kitchen</title>
       <form
         className="panel"
         onSubmit={(e) => {

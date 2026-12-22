@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { BookingStatus } from '../../../../shared/status.ts'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { statusText, type BookingRow } from './bookings.ts'
+import SearchBox from './SearchBox.tsx'
 import StatusBadge from './StatusBadge.tsx'
 
 type List = { bookings: BookingRow[]; counts: Partial<Record<BookingStatus, number>> }
@@ -12,31 +12,12 @@ type List = { bookings: BookingRow[]; counts: Partial<Record<BookingStatus, numb
 const tabs = ['requested', 'quoted', 'payment_submitted', 'booked', 'completed'] as const
 
 function Bookings() {
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const status = params.get('status') ?? ''
   const search = params.get('q') ?? ''
-  const [typed, setTyped] = useState(search)
   const request = useApi<List>(`/api/admin/bookings?${new URLSearchParams({ status, q: search })}`)
   const { bookings = [], counts = {} } = request.data ?? {}
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
-
-  // Waits until the owner stops typing before searching.
-  useEffect(() => {
-    if (typed === search) return
-    const timer = setTimeout(
-      () =>
-        setParams(
-          (old) => {
-            if (typed) old.set('q', typed)
-            else old.delete('q')
-            return old
-          },
-          { replace: true },
-        ),
-      300,
-    )
-    return () => clearTimeout(timer)
-  }, [typed, search, setParams])
 
   const tabLink = (tab: string) => {
     const next = new URLSearchParams(tab && { status: tab })
@@ -51,13 +32,7 @@ function Bookings() {
           <h1>Bookings</h1>
           <p className="muted">Every catering request, from first message to the day of the event.</p>
         </div>
-        <input
-          type="search"
-          aria-label="Search bookings"
-          placeholder="Search name or MBO number"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-        />
+        <SearchBox label="Search bookings" placeholder="Search name or MBO number" />
       </div>
 
       <nav className="tabs" aria-label="Filter by status">

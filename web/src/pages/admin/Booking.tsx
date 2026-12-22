@@ -6,6 +6,7 @@ import AdminLayout from './AdminLayout.tsx'
 import { customerEmail, type BookingDetails } from './bookings.ts'
 import CheckPayment from './CheckPayment.tsx'
 import ConfirmMenu from './ConfirmMenu.tsx'
+import PrepList from './PrepList.tsx'
 import Progress from './Progress.tsx'
 import ReasonForm from './ReasonForm.tsx'
 import Rows from './Rows.tsx'
@@ -102,6 +103,12 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
                   Email deposit details
                 </a>
               </div>
+            </section>
+          )}
+
+          {status === 'booked' && (
+            <section className="panel">
+              <PrepList reference={ref} saved={booking.prep} />
             </section>
           )}
 

@@ -7,11 +7,15 @@ export type WeekStatus = 'draft' | 'live' | 'closed'
 
 export type WeekRow = { id: number; week_start: string; status: WeekStatus }
 
+// One pickup day with its number of paid orders.
+export type PickupDay = { day: string; week_id: number; orders: number }
+
 export type DropOrderDetails = {
   ref: string
   status: OrderStatus
   pickup_day: string
   pickup_window: string
+  pickup_address: string | null
   total_cents: number
   created_at: string
   name: string
@@ -44,7 +48,7 @@ export const listFood = (lines: OrderLine[]) => lines.map((line) => `${line.qty}
 export const orderEmail = (order: DropOrderDetails) => {
   const { ref, status, name, payment } = order
   const food = listFood(order.lines)
-  const pickup = `${formatLongDay(order.pickup_day)}, ${order.pickup_window}, in Cranbourne`
+  const pickup = `${formatLongDay(order.pickup_day)}, ${order.pickup_window}, at ${order.pickup_address ?? 'Cranbourne'}`
   const total = formatMoney(order.total_cents)
   const texts: Record<OrderStatus, string> = {
     awaiting_payment:

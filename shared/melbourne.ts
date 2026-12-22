@@ -24,6 +24,12 @@ export const addDays = (date: string, days: number) =>
 
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
 
+// Moves a month such as 2030-01 forward or back.
+export const addMonths = (month: string, count: number) => {
+  const [year, number] = month.split('-').map(Number)
+  return new Date(Date.UTC(year, number - 1 + count, 1)).toISOString().slice(0, 7)
+}
+
 // Drop weeks start on Monday.
 export const mondayOf = (date: string) => addDays(date, -((new Date(date).getUTCDay() + 6) % 7))
 

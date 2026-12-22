@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
-import { Link, Navigate, NavLink, useNavigate } from 'react-router'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router'
 import logo from '../../assets/logo.jpg'
 import { useApi, type Loadable } from '../../lib/api.ts'
 import { useAction } from './use-action.ts'
@@ -10,18 +10,25 @@ type Props = {
   children: ReactNode
 }
 
-const links = [
-  { path: 'bookings', label: 'Bookings', count: 'bookings', about: 'to do' },
-  { path: 'drop', label: 'Weekly drop', count: 'orders', about: 'payments to check' },
-  { path: 'notifications', label: 'Notifications', count: 'notifications', about: 'unread' },
-] as const
+type Counts = Record<'bookings' | 'orders' | 'notifications', number>
 
-type Counts = Record<(typeof links)[number]['count'], number>
+const links: { path: string; label: string; count?: keyof Counts; about?: string }[] = [
+  { path: '', label: 'Today' },
+  { path: 'bookings', label: 'Bookings', count: 'bookings', about: 'to do' },
+  { path: 'calendar', label: 'Calendar' },
+  { path: 'menu', label: 'Menu & prices' },
+  { path: 'drop', label: 'Weekly drop', count: 'orders', about: 'payments to check' },
+  { path: 'customers', label: 'Customers' },
+  { path: 'notifications', label: 'Notifications', count: 'notifications', about: 'unread' },
+  { path: 'settings', label: 'Settings' },
+]
 
 const REFRESH_MS = 60_000
 
 function AdminLayout({ request, children }: Props) {
   const navigate = useNavigate()
+  const page = useLocation().pathname.split('/')[2] ?? ''
+  const [open, setOpen] = useState(false)
   const { busy, error, send } = useAction(() => navigate('/admin/login', { replace: true }))
 
   const { data: counts, reload } = useApi<Counts>('/api/admin/counts')
@@ -38,19 +45,35 @@ function AdminLayout({ request, children }: Props) {
 
   return (
     <div className="admin-shell">
+      <title>{`${links.find(({ path }) => path === page)?.label} | MBO Kitchen`}</title>
       <header className="admin-side">
-        <Link to="/admin/bookings" className="admin-brand">
+        <Link to="/admin" className="admin-brand">
           <img src={logo} alt="" width="36" height="36" />
           <span>
             <strong>MBO Kitchen</strong>
             <small>Catering admin</small>
           </span>
         </Link>
-        <nav aria-label="Main">
+        <button
+          type="button"
+          className="btn btn-plain admin-menu"
+          aria-expanded={open}
+          aria-controls="admin-nav"
+          onClick={() => setOpen(!open)}
+        >
+          Menu
+          {Boolean(counts?.notifications) && (
+            <span className="nav-count">
+              {counts?.notifications}
+              <span className="visually-hidden"> unread notifications</span>
+            </span>
+          )}
+        </button>
+        <nav id="admin-nav" aria-label="Main" className={open ? 'open' : undefined}>
           {links.map(({ path, label, count, about }) => (
-            <NavLink key={path} to={`/admin/${path}`}>
+            <NavLink key={path} to={path ? `/admin/${path}` : '/admin'} end={!path} onClick={() => setOpen(false)}>
               {label}
-              {Boolean(counts?.[count]) && (
+              {count && Boolean(counts?.[count]) && (
                 <span className="nav-count">
                   {counts?.[count]}
                   <span className="visually-hidden"> {about}</span>
