@@ -53,7 +53,7 @@ export const stockText = (item: DropItem) => {
   return isLow(item) ? `Only ${item.left} left` : `${item.left} left`
 }
 
-export type Loadable<T> = { data?: T; failed: boolean }
+export type Loadable<T> = { data?: T; failed: boolean; status?: number }
 
 export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
   const [state, setState] = useState<Loadable<T>>({ failed: false })
@@ -61,14 +61,16 @@ export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(import.meta.env.VITE_API_URL + path, { signal: controller.signal })
+    let status: number | undefined
+    fetch(import.meta.env.VITE_API_URL + path, { signal: controller.signal, credentials: 'include' })
       .then((res) => {
+        status = res.status
         if (!res.ok) throw new Error(`Request failed with ${res.status}`)
         return res.json()
       })
       .then((data: T) => setState({ data, failed: false }))
       .catch(() => {
-        if (!controller.signal.aborted) setState((old) => ({ ...old, failed: true }))
+        if (!controller.signal.aborted) setState((old) => ({ ...old, failed: true, status }))
       })
     return () => controller.abort()
   }, [path, version])
@@ -81,10 +83,11 @@ export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
   return { ...state, reload }
 }
 
-// Throws an error with a message that is safe to show the customer.
+// Throws an error with a message that is safe to show on the page.
 export async function postApi<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(import.meta.env.VITE_API_URL + path, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   }).catch(() => null)

@@ -30,6 +30,17 @@ const eventDateFormat = new Intl.DateTimeFormat('en-AU', {
 
 export const formatEventDate = (date: string) => eventDateFormat.format(new Date(date))
 
+const dateTimeFormat = new Intl.DateTimeFormat('en-AU', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Australia/Melbourne',
+})
+
+export const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso))
+
 const timeFormat = new Intl.DateTimeFormat('en-AU', {
   hour: 'numeric',
   minute: '2-digit',
