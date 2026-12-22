@@ -22,6 +22,15 @@ const typeOf = ({ bookings, orders }: Customer) => {
   return orders ? 'Weekly drop' : 'Nothing confirmed yet'
 }
 
+// Someone with both kinds of order shows under Catering and Weekly drop.
+const filters: { id: string; label: string; test: (customer: Customer) => boolean }[] = [
+  { id: '', label: 'All', test: () => true },
+  { id: 'catering', label: 'Catering', test: ({ bookings }) => bookings > 0 },
+  { id: 'drop', label: 'Weekly drop', test: ({ orders }) => orders > 0 },
+  { id: 'repeat', label: 'Ordered more than once', test: ({ bookings, orders }) => bookings + orders > 1 },
+  { id: 'none', label: 'Nothing confirmed yet', test: ({ bookings, orders }) => bookings + orders === 0 },
+]
+
 const initials = (name: string) =>
   name
     .split(' ')
@@ -31,10 +40,18 @@ const initials = (name: string) =>
     .toUpperCase()
 
 function Customers() {
-  const search = useSearchParams()[0].get('q') ?? ''
+  const [params] = useSearchParams()
+  const search = params.get('q') ?? ''
+  const filter = filters.find(({ id }) => id === params.get('show')) ?? filters[0]
   const request = useApi<{ customers: Customer[] }>(`/api/admin/customers?${new URLSearchParams({ q: search })}`)
-  const customers = request.data?.customers ?? []
-  const repeat = customers.filter(({ bookings, orders }) => bookings + orders > 1).length
+  const found = request.data?.customers ?? []
+  const customers = found.filter(filter.test)
+
+  const filterLink = (id: string) => {
+    const next = new URLSearchParams(id && { show: id })
+    if (search) next.set('q', search)
+    return `/admin/customers?${next}`
+  }
 
   return (
     <AdminLayout request={request}>
@@ -42,9 +59,13 @@ function Customers() {
 
       <section className="panel booking-table">
         <div className="table-bar">
-          <p className="muted" role="status">
-            {customers.length} shown · {repeat} ordered more than once
-          </p>
+          <nav className="tabs" aria-label="Filter customers">
+            {filters.map(({ id, label, test }) => (
+              <Link key={label} to={filterLink(id)} aria-current={id === filter.id ? 'page' : undefined}>
+                {label} <span>{found.filter(test).length}</span>
+              </Link>
+            ))}
+          </nav>
           <SearchBox label="Search customers" placeholder="Search name or mobile" />
         </div>
         {customers.length ? (
@@ -106,7 +127,7 @@ function Customers() {
           </table>
         ) : (
           <p className="table-empty muted" role="status">
-            {search ? 'No customers match. Try another name or number.' : 'No customers yet.'}
+            {search || filter.id ? 'No customers match. Try another filter or search.' : 'No customers yet.'}
           </p>
         )}
       </section>
