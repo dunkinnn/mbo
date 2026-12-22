@@ -7,7 +7,7 @@ import AdminLayout from './AdminLayout.tsx'
 import PageTitle from './PageTitle.tsx'
 import PhotoPicker from './PhotoPicker.tsx'
 import SaveMessage from './SaveMessage.tsx'
-import { buttonRow, card } from './styles.ts'
+import { buttonRow, card, cardGroup } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 type AlertKind = (typeof alertKinds)[number]['id']
@@ -94,7 +94,7 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
   }
 
   return (
-    <form className={`${card} grid gap-4 p-3 sm:p-5 [&>section]:shadow-none`} onSubmit={submit}>
+    <form className={cardGroup} onSubmit={submit}>
       <Section title="Business" note="Your logo, name and Instagram on the website.">
         <div className="sm:col-span-2">
           <PhotoPicker

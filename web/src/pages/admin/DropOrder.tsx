@@ -13,7 +13,7 @@ import Facts from './Facts.tsx'
 import PageTitle from './PageTitle.tsx'
 import Rows from './Rows.tsx'
 import StatusBadge from './StatusBadge.tsx'
-import { buttonRow, columns, stack } from './styles.ts'
+import { buttonRow, cardGroup, columns } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 const paymentText = { submitted: 'To check', confirmed: 'Paid', rejected: 'Did not match' }
@@ -51,7 +51,7 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
       </p>
 
       <div className={columns}>
-        <div className={stack}>
+        <div className={cardGroup}>
           {status === 'payment_submitted' && payment && (
             <CheckPayment
               reference={ref}
@@ -89,7 +89,8 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
             </p>
           )}
           {cancelling ? (
-            <Card title="Cancel this order?">
+            <div className="grid gap-4 p-2" role="group" aria-labelledby="cancel-title">
+              <h2 id="cancel-title">Cancel this order?</h2>
               <p>
                 The portions go back on sale. Call the customer to tell them, and send any refund in your
                 bank app.
@@ -107,9 +108,9 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
                   Yes, cancel it
                 </button>
               </div>
-            </Card>
+            </div>
           ) : (
-            <div className={buttonRow}>
+            <div className={`${buttonRow} empty:hidden`}>
               {canMoveOrder(status, 'cancelled') && (
                 <button type="button" className="btn btn-danger" onClick={() => setCancelling(true)}>
                   Cancel order
