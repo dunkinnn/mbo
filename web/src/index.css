@@ -14,7 +14,7 @@
   --blue-soft: #eef2fd;
   --link: #2449d8;
   --link-hover: #1a36a8;
-  /* Panels that stay dark in both themes. */
+  /* Dark panels, such as the footer. */
   --night: #141414;
   --error: #b42318;
   --error-soft: #fdecea;
@@ -31,37 +31,12 @@
   background: var(--cream);
   /* Keeps focused items and section links clear of the top and bottom bars. */
   scroll-padding-block: 100px;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 /* Titles take focus only so screen readers start there. */
 h1:focus {
   outline: none;
-}
-
-/* Follows the light or dark setting of the phone or computer. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --cream: #131210;
-    --surface: #1e1d1a;
-    --soft: #2a2824;
-    --slot: #35322c;
-    --line: #3d3a33;
-    --line-strong: #8f8778;
-    --ink: #f7f3ec;
-    --text: #d9d4ca;
-    --muted: #b5afa3;
-    --blue-soft: #222b4d;
-    --link: #a3b6ff;
-    --link-hover: #c6d2ff;
-    --night: #2a2824;
-    --error: #ffa298;
-    --error-soft: #46201c;
-    --warn: #ffc680;
-    --warn-soft: #46300f;
-    --good: #a9e5bb;
-    --good-soft: #17371f;
-  }
 }
 
 *,
