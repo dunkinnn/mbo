@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import birthdays from '../../assets/birthdays.jpg'
 import dietary from '../../assets/dietary.jpg'
@@ -18,8 +19,15 @@ import './home.css'
 
 const photo = (url: string) => ({ '--photo': `url(${url})` })
 
+// Stays true until the site is refreshed, so the entrance plays once per visit.
+let opened = false
+
 function Home() {
   const { data, failed, reload } = useApi<Menu>('/api/menu')
+  const [opening] = useState(() => !opened)
+  useEffect(() => {
+    opened = true
+  }, [])
   const tiers = data?.tiers ?? []
   const first = tiers.at(0)
   const last = tiers.at(-1)
@@ -51,7 +59,7 @@ function Home() {
       <SiteHeader />
 
       <main>
-        <section className="container hero" aria-labelledby="hero-title">
+        <section className={opening ? 'container hero hero-opening' : 'container hero'} aria-labelledby="hero-title">
           <div className="hero-text">
             <h1 id="hero-title" className="display">
               Catering that feeds <span>the whole</span> party

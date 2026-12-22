@@ -839,4 +839,61 @@ main > section {
     display: none;
   }
 }
+
+/* People who turned off motion on their device see the page straight away. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-opening :where(h1, .hero-text p, .hero-buttons, .hero-facts, .hero-photos img) {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .hero-opening .hero-text p {
+    animation-delay: 0.12s;
+  }
+
+  .hero-opening .hero-buttons {
+    animation-delay: 0.22s;
+  }
+
+  .hero-opening .hero-facts {
+    animation-delay: 0.32s;
+  }
+
+  .hero-opening .hero-photos img {
+    animation-name: grow;
+    animation-delay: 0.15s;
+  }
+
+  .hero-opening .hero-photos img:nth-child(2) {
+    animation-delay: 0.27s;
+  }
+
+  .hero-opening .hero-photos img:nth-child(3) {
+    animation-delay: 0.39s;
+  }
+
+  .hero-opening .halal-badge {
+    animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) 0.8s backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
 }
