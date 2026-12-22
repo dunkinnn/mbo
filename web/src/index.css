@@ -172,7 +172,7 @@ button {
   top: 0;
   z-index: 5;
   border-bottom: 1.5px solid var(--line);
-  background: var(--cream);
+  background: var(--surface);
 }
 
 .site-header-bar {
@@ -317,6 +317,7 @@ button {
   .site-header {
     position: static;
     border: 0;
+    box-shadow: 0 1.5px 0 var(--line);
   }
 
   .site-header-bar {
@@ -353,10 +354,6 @@ button {
     display: flex;
     gap: 4px;
     margin: 0 auto;
-    padding: 4px;
-    border: 2px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
   }
 
   .site-nav-links a {

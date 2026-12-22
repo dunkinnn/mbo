@@ -9,6 +9,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px var(--page-gutter);
+  border-bottom: 1.5px solid var(--line);
+  background: var(--surface);
 }
 
 .book-header .brand {
@@ -24,10 +26,6 @@
 .book-header-help,
 .book-exit span {
   display: none;
-}
-
-.drop-header {
-  border-bottom: 1.5px solid var(--line);
 }
 
 .drop-tag {
@@ -102,9 +100,11 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   order: -1;
-  margin-inline: calc(-1 * var(--page-gutter));
-  padding: 6px var(--page-gutter) 14px;
+  /* Covers the header border so both read as one white bar. */
+  margin: -2px calc(-1 * var(--page-gutter)) 0;
+  padding: 8px var(--page-gutter) 14px;
   border-bottom: 1.5px solid var(--line);
+  background: var(--surface);
 }
 
 .book-steps li {
@@ -657,7 +657,6 @@
   .book-header {
     gap: 20px;
     padding: 16px calc(max(0px, (100% - var(--page-width)) / 2) + var(--page-gutter));
-    border-bottom: 1.5px solid var(--line);
   }
 
   .book-header .brand {
@@ -731,6 +730,7 @@
     margin: 0 0 24px;
     padding: 0;
     border: 0;
+    background: none;
   }
 
   .book-steps button {
