@@ -13,16 +13,7 @@ const open = async () => {
   return { api, setStatus }
 }
 
-const loadMenu = async (api: ReturnType<typeof createApi>) => {
-  const { data } = await api.get('/admin/menu')
-  type Dish = { id: number | null; name: string; description: string; [key: string]: unknown }
-  const dishes: Dish[] = data.dishes.map((dish: Dish) => ({
-    ...dish,
-    item_name: dish.name,
-    item_description: dish.description,
-  }))
-  return { ...data, dishes }
-}
+const loadMenu = async (api: ReturnType<typeof createApi>) => (await api.get('/admin/menu')).data
 
 test('the new owner routes need a login', async () => {
   const api = createApi()
@@ -108,10 +99,12 @@ test('saving the menu changes the site but not old bookings', async () => {
   menu.deposit_percent = 30
   menu.lead_time_days = 7
   menu.tiers[1].price_per_head_cents = 3600
-  menu.dishes[1].active = 0
-  menu.dishes[0].item_name = 'Sample main'
-  menu.dishes.push({ kind: 'side', item_name: 'New side', active: 1 })
   assert.equal((await api.post('/admin/menu', menu)).status, 200)
+  await api.post('/admin/dishes/website', { ids: [2], active: false })
+  await api.post('/admin/dishes/1', { kind: 'main', item_name: 'Sample main' })
+  const { id } = (await api.post('/admin/dishes', { kind: 'side', item_name: 'New side' })).data
+  assert.equal((await api.get('/menu')).data.dishes.length, 6, 'a new dish waits in the list')
+  assert.equal((await api.post('/admin/dishes/website', { ids: [id], active: true })).status, 200)
 
   const { data } = await api.get('/menu')
   assert.equal(data.deposit_percent, 30)
@@ -137,12 +130,35 @@ test('a wrong menu is refused', async () => {
   await refused((menu) => (menu.lead_time_days = -1))
   await refused((menu) => (menu.tiers[0].price_per_head_cents = 0))
   await refused((menu) => (menu.tiers[0].mains_allowed = 0))
-  await refused((menu) => (menu.dishes[0].item_name = ' '))
-  await refused((menu) => (menu.dishes = menu.dishes.filter((dish) => dish.kind === 'main')))
   await refused((menu) => menu.tiers.pop(), 409)
-  await refused((menu) => (menu.dishes[0].id = 99), 409)
-  await refused((menu) => menu.dishes.shift(), 409)
-  await refused((menu) => menu.dishes.splice(1, 1), 200)
+})
+
+test('the menu list keeps dishes that are on the site or in a booking', async () => {
+  const { api } = await open()
+  const dish = { kind: 'main', item_name: 'Sample dish', drop_price_cents: 1500 }
+  assert.equal((await createApi().post('/admin/dishes', dish)).status, 401)
+  const { id } = (await api.post('/admin/dishes', dish)).data
+  const saved = (await api.get('/admin/dishes')).data.dishes.find((other: { id: number }) => other.id === id)
+  assert.equal(saved.active, 0)
+  assert.equal(saved.drop_price_cents, 1500)
+
+  assert.equal((await api.post('/admin/dishes', { ...dish, item_name: ' ' })).status, 400)
+  assert.equal((await api.post('/admin/dishes', { ...dish, kind: 'dessert' })).status, 400)
+  assert.equal((await api.post('/admin/dishes', { ...dish, drop_price_cents: 0 })).status, 400)
+  assert.equal((await api.post('/admin/dishes/99', dish)).status, 404)
+  assert.equal((await api.post('/admin/dishes/1', { ...dish, kind: 'side' })).status, 409, 'it is in a booking')
+  assert.equal((await api.post(`/admin/dishes/${id}`, { ...dish, kind: 'side' })).status, 200)
+
+  const show = (ids: number[], active: boolean) => api.post('/admin/dishes/website', { ids, active })
+  assert.equal((await show([], true)).status, 400)
+  assert.equal((await show([99], true)).status, 404)
+  assert.equal((await show([1, 2, 3], false)).status, 409, 'one main has to stay')
+  assert.equal((await show([1, 2], false)).status, 200)
+
+  assert.equal((await api.post('/admin/dishes/1/remove')).status, 409, 'it is in a booking')
+  assert.equal((await api.post('/admin/dishes/3/remove')).status, 409, 'it is on the site')
+  assert.equal((await api.post('/admin/dishes/2/remove')).status, 200)
+  assert.equal((await api.post('/admin/dishes/2/remove')).status, 404)
 })
 
 const business = {

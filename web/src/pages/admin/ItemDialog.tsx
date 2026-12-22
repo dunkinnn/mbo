@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import Icon from '../../components/Icon.tsx'
 
 export type SaveAction = { label: string; busy: boolean; error: string; run: () => void }
@@ -7,6 +7,7 @@ type Props = { title: string; save: SaveAction; onCancel: () => void; children: 
 
 function ItemDialog({ title, save, onCancel, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
 
   // Closing before it leaves the page puts the keyboard back on the edit button.
   useLayoutEffect(() => {
@@ -18,7 +19,7 @@ function ItemDialog({ title, save, onCancel, children }: Props) {
   return (
     <dialog
       ref={ref}
-      aria-labelledby="item-title"
+      aria-labelledby={titleId}
       className="m-auto max-h-[calc(100dvh-32px)] w-[min(680px,calc(100%-32px))] flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-ink backdrop:bg-black/50 open:flex"
       // The Escape key closes it too, and that counts as Cancel.
       onCancel={(e) => {
@@ -30,7 +31,7 @@ function ItemDialog({ title, save, onCancel, children }: Props) {
       onClose={(e) => !e.currentTarget.open && onCancel()}
     >
       <div className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
-        <h2 id="item-title" className="wrap-anywhere">
+        <h2 id={titleId} className="wrap-anywhere">
           {title}
         </h2>
         <button

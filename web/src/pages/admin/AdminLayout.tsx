@@ -21,6 +21,7 @@ const links: { path: string; label: string; icon: IconName; count?: keyof Counts
   { path: '', label: 'Dashboard', icon: 'home' },
   { path: 'bookings', label: 'Bookings', icon: 'board', count: 'bookings', about: 'to do' },
   { path: 'calendar', label: 'Calendar', icon: 'calendar' },
+  { path: 'dishes', label: 'Menu list', icon: 'book' },
   { path: 'menu', label: 'Menu & prices', icon: 'list' },
   { path: 'drop', label: 'Weekly drop', icon: 'star', count: 'orders', about: 'payments to check' },
   { path: 'customers', label: 'Customers', icon: 'people' },

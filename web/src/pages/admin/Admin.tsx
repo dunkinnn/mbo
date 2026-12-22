@@ -8,6 +8,7 @@ import DropMenu from './DropMenu.tsx'
 import DropOrder from './DropOrder.tsx'
 import DropOrders from './DropOrders.tsx'
 import Login from './Login.tsx'
+import MenuList from './MenuList.tsx'
 import MenuPrices from './MenuPrices.tsx'
 import NewBooking from './NewBooking.tsx'
 import Notifications from './Notifications.tsx'
@@ -28,6 +29,7 @@ function Admin() {
         <Route path="drop/menu" element={<DropMenu />} />
         <Route path="drop/:ref" element={<DropOrder />} />
         <Route path="calendar" element={<Calendar />} />
+        <Route path="dishes" element={<MenuList />} />
         <Route path="menu" element={<MenuPrices />} />
         <Route path="customers" element={<Customers />} />
         <Route path="notifications" element={<Notifications />} />

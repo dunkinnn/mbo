@@ -43,7 +43,6 @@ function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
       good={shows.endsWith('left')}
       save={save}
       onChange={onChange}
-      onRemove={onRemove}
     >
       <div className="grid grid-cols-2 gap-3">
         <label className="fld">
@@ -74,7 +73,7 @@ function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
         </button>
         {!item.ordered && (
           <button type="button" className="btn btn-danger" onClick={onRemove}>
-            Remove<span className="visually-hidden"> {item.name || 'new item'}</span>
+            Remove<span className="visually-hidden"> {item.name}</span>
           </button>
         )}
       </div>

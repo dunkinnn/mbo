@@ -42,6 +42,8 @@ export const orderText: Record<OrderStatus, { label: string; next: string }> = {
 export const weekLabel = ({ week_start, status }: WeekRow) =>
   `Week of ${formatLongDay(week_start)} (${status})`
 
+export const isWhole = (text: string) => /^\d+$/.test(text.trim())
+
 export const listFood = (lines: OrderLine[]) => lines.map((line) => `${line.qty} × ${line.name}`).join(', ')
 
 // Writes the email for where the order is now, ready for the owner to check and send.

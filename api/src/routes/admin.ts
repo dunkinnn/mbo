@@ -9,6 +9,7 @@ import { moveStatus } from '../lib/move-status.ts'
 import { checkPassword, hashPassword } from '../lib/password.ts'
 import { getSettings } from '../lib/records.ts'
 import { customerRoutes } from './admin-customers.ts'
+import { dishRoutes } from './admin-dishes.ts'
 import { menuRoutes } from './admin-menu.ts'
 import { notificationRoutes } from './admin-notifications.ts'
 import { adminOrderRoutes } from './admin-orders.ts'
@@ -69,6 +70,7 @@ adminRoutes.route('/photos', uploadPhoto)
 adminRoutes.route('/notifications', notificationRoutes)
 adminRoutes.route('/customers', customerRoutes)
 adminRoutes.route('/menu', menuRoutes)
+adminRoutes.route('/dishes', dishRoutes)
 adminRoutes.route('/settings', settingsRoutes)
 adminRoutes.route('/', todayRoutes)
 

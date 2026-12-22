@@ -6,9 +6,10 @@ import Icon from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatLongDay, toCents } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
-import { weekLabel, type WeekRow } from './drop.ts'
+import { isWhole, weekLabel, type WeekRow } from './drop.ts'
 import Card from './Card.tsx'
 import DishList from './DishList.tsx'
+import DishPicker, { type Pick } from './DishPicker.tsx'
 import DropItemEditor, { type ItemForm } from './DropItemEditor.tsx'
 import PageTitle from './PageTitle.tsx'
 import SaveMessage from './SaveMessage.tsx'
@@ -39,21 +40,6 @@ type Week = WeekRow & {
   orders_held: number
   items: SavedItem[]
 }
-
-const newItem = (): ItemForm => ({
-  key: crypto.randomUUID(),
-  id: null,
-  name: '',
-  description: '',
-  price: '',
-  stock: '',
-  held: 0,
-  ordered: false,
-  active: true,
-  photo_url: null,
-})
-
-const isWhole = (text: string) => /^\d+$/.test(text.trim())
 
 function DropMenu() {
   const [params, setParams] = useSearchParams()
@@ -198,16 +184,17 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
     })),
   )
   const [publishing, setPublishing] = useState(false)
+  const [adding, setAdding] = useState(false)
 
   const change = (key: string, update: Partial<ItemForm>) =>
     setItems((old) => old.map((item) => (item.key === key ? { ...item, ...update } : item)))
 
-  const body = {
+  const bodyWith = (list: ItemForm[]) => ({
     max_orders: limit.trim() ? Number(limit) : null,
     pickup_days: days,
     pickup_window: pickupWindow.trim(),
     cutoff,
-    items: items.map((item) => ({
+    items: list.map((item) => ({
       id: item.id,
       item_name: item.name.trim(),
       item_description: item.description.trim(),
@@ -216,7 +203,8 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
       active: item.active,
       photo_url: item.photo_url,
     })),
-  }
+  })
+  const body = bodyWith(items)
   const [before] = useState(() => JSON.stringify(body))
   const dirty = JSON.stringify(body) !== before
   const editor = useEditor(dirty, () => onProblem(''))
@@ -226,21 +214,39 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
     editor.goTo(field, { key, wrong: true })
   }
 
-  const submit = (publish: boolean) => {
+  const submit = (publish: boolean, list = items) => {
     setPublishing(false)
     if (limit.trim() && !isWhole(limit)) return problem('Enter a whole number for the order limit.', 'order-limit')
-    for (const { key, name, price, stock } of items) {
+    for (const { key, name, price, stock } of list) {
       if (!name.trim()) return problem('Give every item a name.', `${key}-name`, key)
       if (!toCents(price)) return problem(`Enter a price for ${name.trim()}, like 15.`, `${key}-price`, key)
       if (!isWhole(stock)) return problem(`Enter the portions for ${name.trim()}, like 20.`, `${key}-stock`, key)
     }
-    onSave(body, publish)
+    onSave(bodyWith(list), publish)
   }
 
-  const addItem = () => {
-    const item = newItem()
-    setItems([...items, item])
-    editor.goTo(`${item.key}-name`, { key: item.key })
+  const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+  // Each week keeps its own copy, so later changes to the list never touch ordered food.
+  const addPicks = (picks: Pick[]) => {
+    const list = [
+      ...items,
+      ...picks.map(({ dish, price, stock }) => ({
+        key: crypto.randomUUID(),
+        id: null,
+        name: dish.name,
+        description: dish.description ?? '',
+        photo_url: dish.photo_url,
+        price,
+        stock,
+        held: 0,
+        ordered: false,
+        active: true,
+      })),
+    ]
+    setItems(list)
+    setAdding(false)
+    submit(false, list)
   }
 
   const saveLabel = week.status === 'live' ? 'Save to site' : 'Save draft'
@@ -295,9 +301,9 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
         id="items-title"
         title="Menu items"
         count={items.length}
-        empty="No items yet. Press Add item to start."
+        empty="No items yet. Press Add item to pick from the menu list."
         action={
-          <button type="button" className="btn btn-plain gap-1 px-4" onClick={addItem}>
+          <button type="button" className="btn btn-plain gap-1 px-4" onClick={() => setAdding(true)}>
             <Icon name="plus" size={16} />
             Add item
           </button>
@@ -341,6 +347,17 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
           </button>
         )}
       </div>
+      {adding && (
+        <DishPicker
+          title="Add to this week"
+          priced
+          busy={busy}
+          error=""
+          isAdded={(dish) => items.some((item) => sameName(item.name, dish.name))}
+          onAdd={addPicks}
+          onClose={() => setAdding(false)}
+        />
+      )}
       {publishing && (
         <section className={`${card} grid gap-3 p-5`} role="alert">
           <h2>Publish this menu?</h2>
