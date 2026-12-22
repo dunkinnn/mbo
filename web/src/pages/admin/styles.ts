@@ -2,7 +2,7 @@
 export const card = 'min-w-0 rounded-2xl border border-line bg-surface shadow-card'
 
 // Holds a group of cards, which lose their own shadow inside it.
-export const cardGroup = `${card} grid content-start gap-4 p-3 sm:p-5 [&>section]:shadow-none`
+export const cardGroup = `${card} grid content-start gap-4 p-3 sm:p-5 [&_section]:shadow-none`
 
 export const columns = 'grid items-start gap-5 desk:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
 
