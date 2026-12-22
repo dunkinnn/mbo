@@ -15,11 +15,12 @@ type Props<T extends Item> = {
   good: boolean
   save: SaveAction
   onChange: (change: Partial<T>) => void
+  onDelete?: () => void
   children: ReactNode
 }
 
 // Shows one line for each item, and its edit button opens the rest.
-function ItemCard<T extends Item>({ item, editor, status, good, save, onChange, children }: Props<T>) {
+function ItemCard<T extends Item>({ item, editor, status, good, save, onChange, onDelete, children }: Props<T>) {
   const open = editor.openKey === item.key
   // Cancel goes back to this copy.
   const [before, setBefore] = useState(item)
@@ -43,6 +44,7 @@ function ItemCard<T extends Item>({ item, editor, status, good, save, onChange, 
           setBefore(item)
           editor.open(item.key)
         }}
+        onDelete={onDelete}
       />
       {open && (
         <ItemDialog title={`Edit ${before.name}`} save={save} onCancel={cancel}>

@@ -29,10 +29,10 @@ type Props = {
   editor: Editor
   save: SaveAction
   onChange: (change: Partial<ItemForm>) => void
-  onRemove: () => void
+  onDelete: () => void
 }
 
-function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
+function DropItemEditor({ item, editor, save, onChange, onDelete }: Props) {
   const shows = siteShows(item)
 
   return (
@@ -43,6 +43,8 @@ function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
       good={shows.endsWith('left')}
       save={save}
       onChange={onChange}
+      // Ordered food that is already hidden has nothing left to do.
+      onDelete={item.ordered && !item.active ? undefined : onDelete}
     >
       <div className="grid grid-cols-2 gap-3">
         <label className="fld">
@@ -67,16 +69,13 @@ function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
       <p className="text-muted">
         {item.held} ordered. Site shows: <strong>{shows}</strong>. It changes to Sold out by itself when every portion is ordered.
       </p>
-      <div className="flex flex-wrap gap-2.5">
-        <button type="button" className="btn btn-plain" onClick={() => onChange({ active: !item.active })}>
-          {item.active ? 'Hide from site' : 'Show on site'}
-        </button>
-        {!item.ordered && (
-          <button type="button" className="btn btn-danger" onClick={onRemove}>
-            Remove<span className="visually-hidden"> {item.name}</span>
-          </button>
-        )}
-      </div>
+      <button
+        type="button"
+        className="btn btn-plain justify-self-start"
+        onClick={() => onChange({ active: !item.active })}
+      >
+        {item.active ? 'Hide from site' : 'Show on site'}
+      </button>
     </ItemCard>
   )
 }

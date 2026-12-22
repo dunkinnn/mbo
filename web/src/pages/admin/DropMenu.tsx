@@ -11,7 +11,7 @@ import Card from './Card.tsx'
 import DishList from './DishList.tsx'
 import DishPicker, { type Pick } from './DishPicker.tsx'
 import DropItemEditor, { type ItemForm } from './DropItemEditor.tsx'
-import { useModal } from './modal.ts'
+import { useModal, type Success } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import SaveMessage from './SaveMessage.tsx'
 import { card, cardGroup, checkbox, choice } from './styles.ts'
@@ -118,12 +118,13 @@ function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }
   const { data, failed, reload } = useApi<Week>(`/api/admin/drop-weeks/${id}`)
   const { busy, error, send, setError } = useAction()
 
-  const save = async (body: unknown, publish: boolean) => {
-    const draft = data?.status === 'draft'
-    const saved = draft
-      ? { title: 'Draft saved', text: 'Customers cannot see it yet.' }
-      : { title: 'Changes saved', text: 'The website is updated.' }
-    if (!(await send(`/drop-weeks/${id}`, body, publish ? undefined : { ...saved, focus: 'save-button' }))) return
+  const save = async (body: unknown, publish: boolean, success?: Success) => {
+    const saved =
+      data?.status === 'draft'
+        ? { title: 'Draft saved', text: 'Customers cannot see it yet.' }
+        : { title: 'Changes saved', text: 'The website is updated.' }
+    const message = success ?? { ...saved, focus: 'save-button' }
+    if (!(await send(`/drop-weeks/${id}`, body, publish ? undefined : message))) return
     const published = { title: 'Menu published', text: 'Customers can order now.', focus: 'save-button' }
     if (publish && (await send(`/drop-weeks/${id}/publish`, {}, published))) onPublished()
     reload()
@@ -161,7 +162,7 @@ type FormProps = {
   week: Week
   busy: boolean
   error: string
-  onSave: (body: unknown, publish: boolean) => void
+  onSave: (body: unknown, publish: boolean, success?: Success) => void
   onProblem: (text: string) => void
 }
 
@@ -215,14 +216,14 @@ function WeekForm({ week, busy, error, onSave, onProblem }: FormProps) {
     editor.goTo(field, { key, wrong: true })
   }
 
-  const submit = (publish: boolean, list = items) => {
+  const submit = (publish: boolean, list = items, success?: Success) => {
     if (limit.trim() && !isWhole(limit)) return problem('Enter a whole number for the order limit.', 'order-limit')
     for (const { key, name, price, stock } of list) {
       if (!name.trim()) return problem('Give every item a name.', `${key}-name`, key)
       if (!toCents(price)) return problem(`Enter a price for ${name.trim()}, like 15.`, `${key}-price`, key)
       if (!isWhole(stock)) return problem(`Enter the portions for ${name.trim()}, like 20.`, `${key}-stock`, key)
     }
-    onSave(bodyWith(list), publish)
+    onSave(bodyWith(list), publish, success)
   }
 
   const publish = async () => {
@@ -257,6 +258,28 @@ function WeekForm({ week, busy, error, onSave, onProblem }: FormProps) {
     setItems(list)
     setAdding(false)
     submit(false, list)
+  }
+
+  // Ordered food stays for its orders, so it is hidden instead.
+  const remove = async ({ key, name, ordered }: ItemForm) => {
+    const sure = await ask({
+      title: ordered ? `Hide ${name}?` : `Delete ${name}?`,
+      text: ordered
+        ? 'Customers already ordered it, so it can only be hidden from the site.'
+        : "It comes off this week's menu only. Your menu list does not change.",
+      yes: ordered ? 'Hide' : 'Delete',
+      danger: true,
+    })
+    if (busy || !sure) return
+    const list = ordered
+      ? items.map((item) => (item.key === key ? { ...item, active: false } : item))
+      : items.filter((item) => item.key !== key)
+    setItems(list)
+    submit(false, list, {
+      title: ordered ? 'Item hidden' : 'Item deleted',
+      text: `${name} is ${ordered ? 'hidden from the site' : 'off the weekly menu'}.`,
+      focus: 'items-title',
+    })
   }
 
   const saveLabel = week.status === 'live' ? 'Save to site' : 'Save draft'
@@ -326,10 +349,7 @@ function WeekForm({ week, busy, error, onSave, onProblem }: FormProps) {
             editor={editor}
             save={saveItem}
             onChange={(update) => change(item.key, update)}
-            onRemove={() => {
-              setItems((old) => old.filter((other) => other.key !== item.key))
-              editor.goTo('items-title')
-            }}
+            onDelete={() => remove(item)}
           />
         ))}
       </DishList>

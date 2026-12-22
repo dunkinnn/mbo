@@ -3,7 +3,7 @@ import Icon from '../../components/Icon.tsx'
 import { useApi, type Dish } from '../../lib/api.ts'
 import AdminLayout from './AdminLayout.tsx'
 import DishDialog from './DishDialog.tsx'
-import { kinds, type ListDish } from './dishes.ts'
+import { kinds, lastWarning, type ListDish } from './dishes.ts'
 import DishList from './DishList.tsx'
 import ItemRow from './ItemRow.tsx'
 import { useModal } from './modal.ts'
@@ -19,13 +19,9 @@ function MenuList() {
   const [open, setOpen] = useState<Open>()
   const dishes = request.data?.dishes ?? []
 
-  const remove = async ({ id, name, kind, active }: ListDish) => {
-    const last = active && dishes.filter((dish) => dish.kind === kind && dish.active).length === 1
-    const effect = last
-      ? `It is the last ${kind} on the website, so nobody can book catering until you add another one.`
-      : active
-        ? 'It also comes off the website.'
-        : ''
+  const remove = async (dish: ListDish) => {
+    const { id, name, kind, active } = dish
+    const effect = lastWarning(dishes, dish) || (active ? 'It also comes off the website.' : '')
     const text = `${effect} This cannot be undone.`.trim()
     if (busy || !(await ask({ title: `Delete ${name}?`, text, yes: 'Delete', danger: true }))) return
     send(`/dishes/${id}/delete`, {}, {

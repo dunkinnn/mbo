@@ -152,8 +152,7 @@ test('the menu list adds, shows and deletes dishes', async () => {
   const show = (ids: number[], active: boolean) => api.post('/admin/dishes/website', { ids, active })
   assert.equal((await show([], true)).status, 400)
   assert.equal((await show([99], true)).status, 404)
-  assert.equal((await show([1, 2, 3], false)).status, 409, 'one main has to stay')
-  assert.equal((await show([1, 2], false)).status, 200)
+  assert.equal((await show([1, 2, 3], false)).status, 200, 'the last main can go too')
 
   await show([1], true)
   for (const dishId of [1, 2]) {

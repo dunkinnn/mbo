@@ -53,12 +53,6 @@ dishRoutes.post('/website', async (c) => {
   const ids = body.ids
   const dishes = await listDishes(db)
   if (!ids.every((id) => dishes.some((dish) => dish.id === id))) return c.json({ error: NOT_FOUND }, 404)
-  if (!body.active)
-    for (const kind of ['main', 'side']) {
-      const shown = dishes.filter((dish) => dish.kind === kind && dish.active)
-      if (shown.length && shown.every((dish) => ids.includes(dish.id)))
-        return c.json({ error: `Keep at least 1 ${kind} on the website. Add another one first.` }, 409)
-    }
   await db.batch(
     ids.map((id) =>
       db.prepare('UPDATE catering_dishes SET active = ? WHERE id = ?').bind(body.active ? 1 : 0, id),

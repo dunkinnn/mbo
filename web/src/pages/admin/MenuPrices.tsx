@@ -3,10 +3,11 @@ import Icon from '../../components/Icon.tsx'
 import { useApi, type Dish } from '../../lib/api.ts'
 import AdminLayout from './AdminLayout.tsx'
 import DishDialog from './DishDialog.tsx'
-import { kinds, type ListDish } from './dishes.ts'
+import { kinds, lastWarning, type ListDish } from './dishes.ts'
 import DishList from './DishList.tsx'
 import DishPicker from './DishPicker.tsx'
 import ItemRow from './ItemRow.tsx'
+import { useModal } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import PricesForm, { type Prices } from './PricesForm.tsx'
 import { useAction } from './use-action.ts'
@@ -48,6 +49,7 @@ function MenuPrices() {
 // Picks which dishes from the menu list customers can book, and saves straight away.
 function WebsiteDishes({ dishes, onChange }: { dishes: ListDish[]; onChange: () => void }) {
   const { busy, error, send, setError } = useAction(onChange)
+  const { ask } = useModal()
   const [adding, setAdding] = useState<Dish['kind']>()
   const [editing, setEditing] = useState<ListDish>()
 
@@ -57,15 +59,33 @@ function WebsiteDishes({ dishes, onChange }: { dishes: ListDish[]; onChange: () 
     setEditing(undefined)
   }
 
-  const show = async (ids: number[], kind: Dish['kind'], active: boolean) => {
-    const success = active
-      ? { title: 'Added to the website', text: 'Customers can pick it when they book.' }
-      : { title: 'Taken off the website', text: 'It is still in the menu list.' }
-    if (await send('/dishes/website', { ids, active }, { ...success, focus: `${kind}-title` })) close()
+  const add = async (ids: number[], kind: Dish['kind']) => {
+    const success = {
+      title: 'Added to the website',
+      text: 'Customers can pick it when they book.',
+      focus: `${kind}-title`,
+    }
+    if (await send('/dishes/website', { ids, active: true }, success)) close()
+  }
+
+  const remove = async (dish: ListDish) => {
+    const { id, name, kind } = dish
+    const text = `${lastWarning(dishes, dish)} It stays in the menu list, so you can add it again.`.trim()
+    if (busy || !(await ask({ title: `Delete ${name} from the website?`, text, yes: 'Delete', danger: true }))) return
+    send('/dishes/website', { ids: [id], active: false }, {
+      title: 'Taken off the website',
+      text: `${name} is still in the menu list.`,
+      focus: `${kind}-title`,
+    })
   }
 
   return (
     <>
+      {error && !adding && (
+        <p className="admin-error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="grid items-start gap-5 min-[81.25rem]:grid-cols-2">
         {kinds.map(({ kind, title, one }) => {
           const list = dishes.filter((dish) => dish.kind === kind && dish.active)
@@ -91,6 +111,7 @@ function WebsiteDishes({ dishes, onChange }: { dishes: ListDish[]; onChange: () 
                   description={dish.description}
                   photo={dish.photo_url}
                   onEdit={() => setEditing(dish)}
+                  onDelete={() => remove(dish)}
                 />
               ))}
             </DishList>
@@ -104,7 +125,7 @@ function WebsiteDishes({ dishes, onChange }: { dishes: ListDish[]; onChange: () 
           busy={busy}
           error={error}
           isAdded={(dish) => Boolean(dish.active)}
-          onAdd={(picks) => show(picks.map(({ dish }) => dish.id), adding, true)}
+          onAdd={(picks) => add(picks.map(({ dish }) => dish.id), adding)}
           onClose={close}
         />
       )}
@@ -117,19 +138,7 @@ function WebsiteDishes({ dishes, onChange }: { dishes: ListDish[]; onChange: () 
             close()
             onChange()
           }}
-        >
-          <div className="grid justify-items-start gap-2">
-            <button type="button" className="btn btn-danger" disabled={busy} onClick={() => show([editing.id], editing.kind, false)}>
-              Take off the website
-            </button>
-            <p className="text-sm text-muted">It stays in the menu list, so you can add it again later.</p>
-            {error && (
-              <p className="admin-error" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        </DishDialog>
+        />
       )}
     </>
   )

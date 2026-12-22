@@ -8,4 +8,10 @@ export const kinds = [
   { kind: 'side', title: 'Sides', one: 'side' },
 ] as const
 
+// Warns before a kind has no dish left for customers to pick.
+export const lastWarning = (dishes: ListDish[], { id, kind, active }: ListDish) =>
+  active && !dishes.some((dish) => dish.kind === kind && dish.active && dish.id !== id)
+    ? `It is the last ${kind} on the website, so nobody can book catering until you add another one.`
+    : ''
+
 export const priceText = (cents: number | null) => (cents === null ? '' : String(cents / 100))

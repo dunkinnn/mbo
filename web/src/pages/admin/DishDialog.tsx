@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { limits } from '../../../../shared/booking.ts'
 import type { Dish } from '../../lib/api.ts'
 import { toCents } from '../../lib/format.ts'
@@ -13,11 +13,10 @@ type Props = {
   kind: Dish['kind']
   onSaved: () => void
   onClose: () => void
-  children?: ReactNode
 }
 
 // Adds a dish to the menu list or changes one, and saves it straight away.
-function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props) {
+function DishDialog({ dish, kind: firstKind, onSaved, onClose }: Props) {
   const [name, setName] = useState(dish?.name ?? '')
   const [description, setDescription] = useState(dish?.description ?? '')
   const [photo, setPhoto] = useState(dish?.photo_url ?? null)
@@ -95,7 +94,6 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props
         {typeLocked && (
           <p className="text-sm text-muted">The type cannot change while the dish is on the website or in a booking.</p>
         )}
-        {children}
       </div>
     </ItemDialog>
   )
