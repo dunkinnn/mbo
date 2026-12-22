@@ -82,7 +82,7 @@
   background: var(--blue);
   box-shadow: 0 10px 24px rgb(20 20 20 / 18%);
   color: #fff;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   transform: rotate(-8deg);
 }
@@ -100,7 +100,7 @@
   padding-top: 18px;
   border-top: 1.5px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 
@@ -109,6 +109,11 @@
   margin-bottom: 4px;
   color: var(--ink);
   font-size: 28px;
+}
+
+/* Stops a strip of the previous section showing under the navbar. */
+main > section {
+  scroll-margin-top: -24px;
 }
 
 .quote {
@@ -139,6 +144,9 @@
 }
 
 .quote-status {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
   font-size: 18px;
   font-weight: 600;
 }
@@ -148,7 +156,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   align-items: end;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -179,8 +187,8 @@
 }
 
 .ladder-note {
-  min-height: 15px;
-  font-size: 11px;
+  min-height: 16px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -222,7 +230,7 @@
 
 .quote-note {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -277,11 +285,6 @@
   margin-bottom: auto;
 }
 
-.occasion .icon-circle {
-  width: 52px;
-  height: 52px;
-}
-
 .occasion .icon-circle-ink {
   background: #141414;
 }
@@ -319,8 +322,6 @@
 }
 
 .occasion-main .icon-circle {
-  width: 64px;
-  height: 64px;
   background: #fff;
   color: var(--blue);
 }
@@ -383,6 +384,10 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.drop-intro .button {
+  align-self: flex-start;
 }
 
 .drop-intro p {
@@ -488,7 +493,7 @@
 
 .contact-text small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .faq details {
@@ -562,7 +567,7 @@
 
 .mobile-bar small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .mobile-bar strong {

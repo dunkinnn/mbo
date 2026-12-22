@@ -73,7 +73,12 @@ export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
     return () => controller.abort()
   }, [path, version])
 
-  return { ...state, reload: () => setVersion((old) => old + 1) }
+  const reload = () => {
+    setState((old) => ({ ...old, failed: false }))
+    setVersion((old) => old + 1)
+  }
+
+  return { ...state, reload }
 }
 
 // Throws an error with a message that is safe to show the customer.

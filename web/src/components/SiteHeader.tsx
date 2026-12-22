@@ -9,7 +9,7 @@ function SiteHeader() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <div className="site-header-bar">
         <Link to="/" className="brand" aria-label="Made by Ojeh home">
           <img src={logo} alt="" width="60" height="60" />

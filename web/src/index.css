@@ -19,7 +19,8 @@
   font-family: Inter, system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
-  scroll-padding-top: 100px;
+  /* Keeps focused items and section links clear of the top and bottom bars. */
+  scroll-padding-block: 100px;
 }
 
 *,
@@ -307,6 +308,16 @@ button {
   padding-block: 20px 28px;
   border-top: 1.5px solid #3a3a3a;
   font-size: 15px;
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 60px rgb(128 128 128 / 20%);
+  }
+
+  .site-nav-links a:hover {
+    color: var(--blue);
+  }
 }
 
 @media (min-width: 960px) {

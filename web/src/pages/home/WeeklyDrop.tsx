@@ -3,7 +3,7 @@ import { isLow, stockText, useApi, type Drop } from '../../lib/api.ts'
 import { formatCutoff, formatDays, formatMoney } from '../../lib/format.ts'
 
 const introText = (drop: Drop | null | undefined, failed: boolean) => {
-  if (failed) return 'We could not load the menu. Please try again soon.'
+  if (failed) return 'We could not load the menu.'
   if (drop === undefined) return "Loading this week's menu..."
   if (drop === null) return 'Pre-orders are closed right now. Check back soon for the next menu.'
   if (drop.sold_out) return "This week's menu is all gone. Check back soon for the next one."
@@ -11,7 +11,7 @@ const introText = (drop: Drop | null | undefined, failed: boolean) => {
 }
 
 function WeeklyDrop() {
-  const { data, failed } = useApi<{ drop: Drop | null }>('/api/drops/current')
+  const { data, failed, reload } = useApi<{ drop: Drop | null }>('/api/drops/current')
   const drop = data?.drop
 
   return (
@@ -25,6 +25,11 @@ function WeeklyDrop() {
             Just feeding yourself?
           </h2>
           <p>{introText(drop, failed)}</p>
+          {failed && (
+            <button type="button" className="button button-white" onClick={reload}>
+              Try again
+            </button>
+          )}
         </div>
         {drop && (
           <>

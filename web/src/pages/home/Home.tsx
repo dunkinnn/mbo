@@ -19,7 +19,7 @@ import './home.css'
 const photo = (url: string) => ({ '--photo': `url(${url})` })
 
 function Home() {
-  const { data, failed } = useApi<{ tiers: Tier[] }>('/api/menu')
+  const { data, failed, reload } = useApi<{ tiers: Tier[] }>('/api/menu')
   const tiers = data?.tiers ?? []
   const first = tiers.at(0)
   const last = tiers.at(-1)
@@ -109,9 +109,14 @@ function Home() {
             {tiers.length > 0 ? (
               <QuoteCalculator tiers={tiers} />
             ) : (
-              <p className="quote-status" role="status">
-                {failed || data ? 'We could not load prices. Please try again soon.' : 'Loading prices...'}
-              </p>
+              <div className="quote-status" role="status">
+                <p>{failed || data ? 'We could not load prices.' : 'Loading prices...'}</p>
+                {failed && (
+                  <button type="button" className="button button-white" onClick={reload}>
+                    Try again
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </section>
@@ -125,7 +130,7 @@ function Home() {
               <span className="occasion-top">
                 <span className="occasion-tag">Most booked</span>
                 <span className="icon-circle">
-                  <Icon name="cake" size={34} />
+                  <Icon name="cake" size={22} />
                 </span>
               </span>
               <strong className="display">Birthdays</strong>
@@ -134,25 +139,25 @@ function Home() {
             </Link>
             <Link to="/book/1" className="occasion occasion-wide" style={photo(workEvents)}>
               <span className="icon-circle">
-                <Icon name="briefcase" size={28} />
+                <Icon name="briefcase" size={22} />
               </span>
               <strong className="display">Work events</strong>
               <span>Team lunches, launches and end-of-year parties.</span>
             </Link>
             <Link to="/book/1" className="occasion" style={photo(parties)}>
               <span className="icon-circle icon-circle-ink">
-                <Icon name="party" size={28} />
+                <Icon name="party" size={22} />
               </span>
               <strong className="display">Parties</strong>
               <span>Any celebration.</span>
             </Link>
-            <div className="occasion" style={photo(dietary)}>
+            <Link to="/book/1" className="occasion" style={photo(dietary)}>
               <span className="icon-circle">
-                <Icon name="leaf" size={28} />
+                <Icon name="leaf" size={22} />
               </span>
               <strong className="display">Dietary needs</strong>
               <span>Tell us when you book; MBO confirms before you pay.</span>
-            </div>
+            </Link>
           </div>
         </section>
 

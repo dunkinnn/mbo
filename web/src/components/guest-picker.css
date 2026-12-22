@@ -91,7 +91,7 @@
   border-radius: 18px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .tier-buttons small {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   visibility: hidden;
 }
