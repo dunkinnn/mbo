@@ -133,7 +133,7 @@ test('a wrong menu is refused', async () => {
   await refused((menu) => menu.tiers.pop(), 409)
 })
 
-test('the menu list keeps dishes that are on the site or in a booking', async () => {
+test('the menu list adds, shows and deletes dishes', async () => {
   const { api } = await open()
   const dish = { kind: 'main', item_name: 'Sample dish', drop_price_cents: 1500 }
   assert.equal((await createApi().post('/admin/dishes', dish)).status, 401)
@@ -155,10 +155,17 @@ test('the menu list keeps dishes that are on the site or in a booking', async ()
   assert.equal((await show([1, 2, 3], false)).status, 409, 'one main has to stay')
   assert.equal((await show([1, 2], false)).status, 200)
 
-  assert.equal((await api.post('/admin/dishes/1/remove')).status, 409, 'it is in a booking')
-  assert.equal((await api.post('/admin/dishes/3/remove')).status, 409, 'it is on the site')
-  assert.equal((await api.post('/admin/dishes/2/remove')).status, 200)
-  assert.equal((await api.post('/admin/dishes/2/remove')).status, 404)
+  await show([1], true)
+  for (const dishId of [1, 2]) {
+    assert.equal((await api.post(`/admin/dishes/${dishId}/delete`)).status, 200)
+    assert.equal((await api.post(`/admin/dishes/${dishId}/delete`)).status, 404)
+    assert.equal((await show([dishId], true)).status, 404)
+  }
+  const names = (dishes: { name: string }[]) => dishes.map((other) => other.name)
+  assert.ok(!names((await api.get('/admin/dishes')).data.dishes).includes('[Main 1]'))
+  assert.ok(!names((await api.get('/menu')).data.dishes).includes('[Main 1]'))
+  assert.ok(names((await api.get('/admin/bookings/MBO-1041')).data.dishes).includes('[Main 1]'), 'the booking keeps it')
+  assert.equal(api.sqlite.prepare('SELECT 1 FROM catering_dishes WHERE id = 2').get(), undefined)
 })
 
 const business = {

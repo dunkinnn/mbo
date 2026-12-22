@@ -11,9 +11,10 @@ type Props = {
   // Colours the status green when customers can see and order it.
   good?: boolean
   onEdit: () => void
+  onDelete?: () => void
 }
 
-function ItemRow({ id, name, description, photo, status, good, onEdit }: Props) {
+function ItemRow({ id, name, description, photo, status, good, onEdit, onDelete }: Props) {
   return (
     <div className="flex items-center gap-3.5 border-t border-line px-5 py-3">
       <ItemPhoto photo={photo} />
@@ -24,10 +25,19 @@ function ItemRow({ id, name, description, photo, status, good, onEdit }: Props) 
         </p>
         {status && <span className={good ? 'badge badge-booked' : 'badge'}>{status}</span>}
       </div>
-      <span className="flex w-11 flex-none max-desk:[&_.action-name]:sr-only">
+      <span className="grid flex-none auto-cols-[44px] grid-flow-col gap-2 max-desk:[&_.action-name]:sr-only">
         <button type="button" id={id} className={iconButton} onClick={onEdit}>
           <ActionLabel action="Edit" of={name} />
         </button>
+        {onDelete && (
+          <button
+            type="button"
+            className={`${iconButton} text-error! hover:border-error! hover:bg-(--error-soft)!`}
+            onClick={onDelete}
+          >
+            <ActionLabel action="Delete" of={name} />
+          </button>
+        )}
       </span>
     </div>
   )

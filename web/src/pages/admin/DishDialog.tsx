@@ -26,6 +26,7 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props
   const nameField = useRef<HTMLInputElement>(null)
   const priceField = useRef<HTMLInputElement>(null)
   const { busy, error, send, setError } = useAction()
+  const typeLocked = Boolean(dish?.active || dish?.used)
 
   const save = async () => {
     if (!name.trim()) {
@@ -72,7 +73,7 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props
             Type
             <select
               value={kind}
-              disabled={Boolean(dish?.active || dish?.used)}
+              disabled={typeLocked}
               onChange={(e) => setKind(e.target.value as Dish['kind'])}
             >
               <option value="main">Main</option>
@@ -84,6 +85,9 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props
             <input ref={priceField} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
           </label>
         </div>
+        {typeLocked && (
+          <p className="text-sm text-muted">The type cannot change while the dish is on the website or in a booking.</p>
+        )}
         {children}
       </div>
     </ItemDialog>

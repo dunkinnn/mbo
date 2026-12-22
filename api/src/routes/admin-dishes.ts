@@ -9,7 +9,7 @@ const NOT_FOUND = 'There is no dish like that.'
 
 const LIST = `SELECT id, kind, name, description, photo_url, active, drop_price_cents,
     EXISTS (SELECT 1 FROM booking_dishes b WHERE b.dish_id = d.id) AS used
-  FROM catering_dishes d`
+  FROM catering_dishes d WHERE deleted = 0`
 
 export const listDishes = async (db: D1Database) =>
   (await db.prepare(`${LIST} ORDER BY kind, sort_order, id`).all<SavedDish>()).results
@@ -67,7 +67,7 @@ dishRoutes.post('/website', async (c) => {
   return c.json({ ok: true })
 })
 
-const findDish = (db: D1Database, id: string) => db.prepare(`${LIST} WHERE id = ?`).bind(id).first<SavedDish>()
+const findDish = (db: D1Database, id: string) => db.prepare(`${LIST} AND id = ?`).bind(id).first<SavedDish>()
 
 // Bookings and weekly drops keep the name they were made with.
 dishRoutes.post('/:id', async (c) => {
@@ -88,12 +88,16 @@ dishRoutes.post('/:id', async (c) => {
   return c.json({ id: dish.id })
 })
 
-dishRoutes.post('/:id/remove', async (c) => {
+// Deleting also takes the dish off the website, and bookings that have it keep showing it.
+dishRoutes.post('/:id/delete', async (c) => {
   const db = c.env.DB
   const dish = await findDish(db, c.req.param('id'))
   if (!dish) return c.json({ error: NOT_FOUND }, 404)
-  if (dish.used) return c.json({ error: `${dish.name} is in a booking, so it stays in the list.` }, 409)
-  if (dish.active) return c.json({ error: `Take ${dish.name} off the website first.` }, 409)
-  await db.prepare('DELETE FROM catering_dishes WHERE id = ?').bind(dish.id).run()
+  await db.batch([
+    db.prepare('UPDATE catering_dishes SET active = 0, deleted = 1 WHERE id = ?').bind(dish.id),
+    db
+      .prepare('DELETE FROM catering_dishes WHERE id = ?1 AND id NOT IN (SELECT dish_id FROM booking_dishes)')
+      .bind(dish.id),
+  ])
   return c.json({ ok: true })
 })

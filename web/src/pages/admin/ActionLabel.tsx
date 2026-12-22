@@ -3,6 +3,7 @@ import type { IconName } from '../../components/icon-paths.ts'
 
 const icons = {
   Edit: 'edit',
+  Delete: 'trash',
   Reply: 'reply',
   View: 'eye',
   'Check payment': 'receipt',
