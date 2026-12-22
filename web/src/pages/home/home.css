@@ -188,12 +188,6 @@ main > section {
   line-height: 1.25;
 }
 
-.ladder-note {
-  min-height: 16px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .quote-card {
   display: flex;
   flex-direction: column;

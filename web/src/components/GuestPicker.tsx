@@ -73,7 +73,6 @@ function GuestPicker({ tiers, guests, onChange }: Props) {
             >
               <strong>{formatMoney(tier.price_per_head_cents)}</strong>
               <span>{tierLabel(tier)}</span>
-              <small>Selected</small>
             </button>
           ))}
         </div>

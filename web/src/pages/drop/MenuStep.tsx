@@ -68,7 +68,6 @@ function MenuStep({ drop, day, quantities, onDay, onQuantity }: Props) {
           {drop.pickup_days.map((date) => (
             <button key={date} type="button" aria-pressed={date === day} onClick={() => onDay(date)}>
               <strong>{formatDays([date])}</strong>
-              <small>Selected</small>
             </button>
           ))}
         </div>

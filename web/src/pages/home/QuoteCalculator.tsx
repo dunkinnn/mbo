@@ -16,7 +16,7 @@ function QuoteCalculator({ tiers }: { tiers: Tier[] }) {
     <>
       <ul className="ladder" aria-label="Price per head by guest count">
         {tiers.map((tier) => (
-          <li key={tier.id} className={tier === current ? 'on' : undefined}>
+          <li key={tier.id} className={tier === current ? 'on' : undefined} aria-current={tier === current || undefined}>
             <span
               className="ladder-bar display"
               style={{ '--price': tier.price_per_head_cents / 100 }}
@@ -24,7 +24,6 @@ function QuoteCalculator({ tiers }: { tiers: Tier[] }) {
               {formatMoney(tier.price_per_head_cents)}
             </span>
             <span className="ladder-label">{tierLabel(tier)} guests</span>
-            <span className="ladder-note">{tier === current && 'YOUR PRICE'}</span>
           </li>
         ))}
       </ul>

@@ -41,7 +41,6 @@ function DishGroup({ title, dishes, picked, max, onChange }: GroupProps) {
               )}
               <strong>{dish.name}</strong>
               <span>{dish.description}</span>
-              <small>Selected</small>
             </button>
           )
         })}
