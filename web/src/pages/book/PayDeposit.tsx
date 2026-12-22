@@ -8,7 +8,7 @@ import PayPanel from '../../components/checkout/PayPanel.tsx'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { email } from '../../lib/contact.ts'
-import { formatEventDate, formatMoney, replyTime } from '../../lib/format.ts'
+import { formatEventDate, formatMoney, replyWithin } from '../../lib/format.ts'
 import { emptyPayment, isPaymentReady, sendPayment } from '../../lib/payment.ts'
 import BookingLayout from './BookingLayout.tsx'
 import BookingSummary from './BookingSummary.tsx'
@@ -104,8 +104,8 @@ function PayDeposit() {
         ]}
         status="Waiting for MBO to check"
       >
-        Thanks! MBO will check your {deposit} deposit and email you once your {occasion} is confirmed,
-        usually within {replyTime(booking.reply_hours)}.
+        Thanks! MBO will check your {deposit} deposit and email you once your {occasion} is confirmed
+        {booking.reply_hours && `, usually${replyWithin(booking.reply_hours)}`}.
       </Outcome>
     )
 

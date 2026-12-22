@@ -51,9 +51,9 @@ export const formatMonth = (month: string, style: 'long' | 'short' = 'long') =>
     timeZone: 'UTC',
   })
 
-// Stays in brackets until the owner sets the reply time.
-export const replyTime = (hours: number | null | undefined) =>
-  hours ? `${hours} hour${hours === 1 ? '' : 's'}` : '[24 hours]'
+// Says nothing until the owner sets the reply time.
+export const replyWithin = (hours: number | null | undefined) =>
+  hours ? ` within ${hours} hour${hours === 1 ? '' : 's'}` : ''
 
 const dateTimeFormat = new Intl.DateTimeFormat('en-AU', {
   weekday: 'short',

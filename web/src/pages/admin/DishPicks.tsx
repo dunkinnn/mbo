@@ -24,6 +24,9 @@ function DishPicks({ dishes, picked, allowed, guests, onChange }: Props) {
           ({allowed[kind]} included for {guests} guests)
         </span>
       </legend>
+      {!dishes.some((dish) => dish.kind === kind) && (
+        <p className="text-sm text-muted">No {title.toLowerCase()} yet. Add them in Menu & prices.</p>
+      )}
       {dishes
         .filter((dish) => dish.kind === kind)
         .map((dish) => (

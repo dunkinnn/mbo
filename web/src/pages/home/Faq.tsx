@@ -12,13 +12,13 @@ const questions = (
   { question: 'Is everything halal?', answer: 'Yes. Everything MBO makes is 100% halal.' },
   {
     question: 'Do you deliver?',
-    answer: `Pickup is from Cranbourne. Delivery: ${menu?.delivery_info ?? 'South East Melbourne, [fee details from MBO]'}.`,
+    answer: `Pickup is from Cranbourne. Delivery: ${menu?.delivery_info ?? 'South East Melbourne. MBO confirms any fee before you pay'}.`,
   },
   {
     question: 'How far ahead should I book?',
     answer: menu?.lead_time_days
       ? `Book at least ${menu.lead_time_days} day${menu.lead_time_days === 1 ? '' : 's'} before your event.`
-      : '[Lead time from MBO, for example at least 7 days before your event.]',
+      : 'As early as you can. MBO confirms your date before you pay.',
   },
   {
     question: 'Can you handle allergies?',

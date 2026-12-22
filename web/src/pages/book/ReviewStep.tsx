@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { Dish, Tier } from '../../lib/api.ts'
 import type { Draft } from '../../lib/booking-draft.ts'
-import { formatEventDate, formatMoney, formatTime, replyTime } from '../../lib/format.ts'
+import { formatEventDate, formatMoney, formatTime, replyWithin } from '../../lib/format.ts'
 import { methodText } from './labels.ts'
 
 type Props = {
@@ -9,13 +9,13 @@ type Props = {
   tier: Tier
   mains: Dish[]
   sides: Dish[]
-  depositPercent: string
+  depositText: string
   replyHours: number | null
 }
 
 const names = (dishes: Dish[]) => dishes.map((dish) => dish.name).join(', ')
 
-function ReviewStep({ draft, tier, mains, sides, depositPercent, replyHours }: Props) {
+function ReviewStep({ draft, tier, mains, sides, depositText, replyHours }: Props) {
   const rows = [
     {
       label: 'Guests',
@@ -55,8 +55,8 @@ function ReviewStep({ draft, tier, mains, sides, depositPercent, replyHours }: P
         ))}
       </dl>
       <p className="book-note">
-        Nothing is charged yet. MBO checks your request and emails you within {replyTime(replyHours)} to confirm
-        the menu. You then pay a {depositPercent} deposit to lock in the date.
+        Nothing is charged yet. MBO checks your request and emails you{replyWithin(replyHours)} to confirm
+        the menu. You then pay {depositText} to lock in the date.
       </p>
     </>
   )

@@ -76,7 +76,7 @@ function MenuStep({ drop, day, quantities, onDay, onQuantity }: Props) {
       {drop.sold_out && (
         <div className="order-sold-out" role="status">
           <strong className="display">Sold out this week</strong>
-          <p>This week's drop is all gone. The next drop menu goes up on [Mon 6 PM].</p>
+          <p>This week's drop is all gone. Check back soon for the next menu.</p>
           <Link to="/book/1">Feeding 20 or more? Book catering</Link>
         </div>
       )}

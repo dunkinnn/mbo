@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { cleanPhone, earliestEventDate, isEmail } from '../../../../shared/booking.ts'
 import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
+import StepTitle from '../../components/checkout/StepTitle.tsx'
 import GuestPicker from '../../components/GuestPicker.tsx'
 import { postApi, useApi, type Dish, type Menu } from '../../lib/api.ts'
 import { clearDraft, loadDraft, saveDraft, type Draft } from '../../lib/booking-draft.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
+import { useSite } from '../../lib/site.ts'
 import { tierFor } from '../../lib/tiers.ts'
 import BookingLayout from './BookingLayout.tsx'
 import BookingSummary from './BookingSummary.tsx'
@@ -38,7 +40,6 @@ function BookingForm({ menu }: { menu: Menu }) {
   const tier = tierFor(tiers, draft.guests)
   const total = draft.guests * tier.price_per_head_cents
   const earliest = earliestEventDate(menu.lead_time_days)
-  const depositPercent = percent === null ? '[30%]' : `${percent}%`
 
   // Drops the last picks when a lower guest count allows fewer dishes.
   const pick = (ids: number[], max: number) =>
@@ -114,10 +115,11 @@ function BookingForm({ menu }: { menu: Menu }) {
           ]}
           totalLabel="Estimated total"
           total={formatMoney(total)}
-          deposit={[
-            `Deposit to lock in ${depositPercent}`,
-            percent === null ? '[TBC]' : formatMoney(Math.round((total * percent) / 100)),
-          ]}
+          deposit={
+            percent === null
+              ? ['Deposit to lock in', 'Sent by email']
+              : [`Deposit to lock in ${percent}%`, formatMoney(Math.round((total * percent) / 100))]
+          }
         />
       }
     >
@@ -163,7 +165,7 @@ function BookingForm({ menu }: { menu: Menu }) {
               tier={tier}
               mains={mains}
               sides={sides}
-              depositPercent={depositPercent}
+              depositText={percent === null ? 'a deposit' : `a ${percent}% deposit`}
               replyHours={menu.reply_hours}
             />
           )}
@@ -175,15 +177,30 @@ function BookingForm({ menu }: { menu: Menu }) {
 
 function Book() {
   const { data, failed } = useApi<Menu>('/api/menu')
-  if (data?.tiers.length) return <BookingForm menu={data} />
+  const [email] = useSite().contacts
+  const has = (kind: Dish['kind']) => data?.dishes.some((dish) => dish.kind === kind)
+  const noDishes = data && !(has('main') && has('side'))
+  if (data?.tiers.length && !noDishes) return <BookingForm menu={data} />
 
   return (
     <div className="book">
       <CheckoutHeader title="Book catering" />
       <main className="outcome">
-        <p role="status">
-          {failed || data ? 'We could not load the menu. Please try again soon.' : 'Loading the menu...'}
-        </p>
+        {noDishes ? (
+          <>
+            <StepTitle text="Menu coming soon" />
+            <p>
+              Our catering menu is not online yet. Email <a href={email.href}>{email.text}</a> to plan your event.
+            </p>
+            <Link to="/" className="button button-ink">
+              Back to home
+            </Link>
+          </>
+        ) : (
+          <p role="status">
+            {failed || data ? 'We could not load the menu. Please try again soon.' : 'Loading the menu...'}
+          </p>
+        )}
       </main>
     </div>
   )

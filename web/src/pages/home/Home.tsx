@@ -39,7 +39,7 @@ function Home() {
     },
     {
       title: 'We confirm by email',
-      text: `Final menu and price, pay the ${data?.deposit_percent ? `${data.deposit_percent}% deposit` : '[deposit]'}, and you're booked.`,
+      text: `Final menu and price, pay the ${data?.deposit_percent ? `${data.deposit_percent}% ` : ''}deposit, and you're booked.`,
     },
   ]
 
@@ -79,8 +79,8 @@ function Home() {
               per head {last && `at ${last.min_guests}+ guests`}
             </li>
             <li>
-              <strong className="display">{data?.reply_hours ? `${data.reply_hours}h` : '[24h]'}</strong>
-              to confirm by email
+              <strong className="display">{data?.reply_hours ? `${data.reply_hours}h` : 'Email'}</strong>
+              {data?.reply_hours ? 'to confirm by email' : 'to confirm your booking'}
             </li>
           </ul>
           <div className="hero-photos">
