@@ -42,6 +42,17 @@ export const orderText: Record<OrderStatus, { label: string; next: string }> = {
 export const weekLabel = ({ week_start, status }: WeekRow) =>
   `Week of ${formatLongDay(week_start)} (${status})`
 
+// The question before an order is handed over, and the message after.
+export const pickUp = ({ ref, name }: DropOrderDetails) => ({
+  question: {
+    title: `Mark ${ref} as picked up?`,
+    text: 'This cannot be undone.',
+    yes: 'Yes, picked up',
+    icon: 'check' as const,
+  },
+  success: { title: 'Order picked up', text: `${name} has the food.` },
+})
+
 export const isWhole = (text: string) => /^\d+$/.test(text.trim())
 
 export const listFood = (lines: OrderLine[]) => lines.map((line) => `${line.qty} × ${line.name}`).join(', ')

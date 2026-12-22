@@ -3,7 +3,8 @@ import { useApi } from '../../lib/api.ts'
 import { formatDateTime, formatEventDate, formatMoney } from '../../lib/format.ts'
 import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
-import { listFood, weekLabel, type DropOrderDetails, type WeekRow } from './drop.ts'
+import { listFood, pickUp, weekLabel, type DropOrderDetails, type WeekRow } from './drop.ts'
+import { useModal } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import Person from './Person.tsx'
 import Stats from './Stats.tsx'
@@ -30,6 +31,7 @@ function DropOrders() {
   const [params, setParams] = useSearchParams()
   const request = useApi<List>(`/api/admin/orders?${params}`)
   const { busy, error, send } = useAction(request.reload)
+  const { ask } = useModal()
   const { week, weeks = [], orders = [], before = { orders: 0, paid_cents: 0 } } = request.data ?? {}
   const days = week?.pickup_days ?? []
   const toMake = orders.filter((order) => order.status === 'paid' || order.status === 'payment_submitted')
@@ -134,9 +136,9 @@ function DropOrders() {
                       type="button"
                       className={`${iconButton} w-full`}
                       disabled={busy}
-                      onClick={() =>
-                        window.confirm(`Mark ${order.ref} as picked up? This cannot be undone.`) &&
-                        send(`/orders/${order.ref}/picked-up`)
+                      onClick={async () =>
+                        (await ask(pickUp(order).question)) &&
+                        send(`/orders/${order.ref}/picked-up`, {}, pickUp(order).success)
                       }
                     >
                       <ActionLabel action="Mark picked up" of={order.ref} />

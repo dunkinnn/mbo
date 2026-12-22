@@ -3,9 +3,10 @@ import Icon from '../../components/Icon.tsx'
 import { useApi, type Dish } from '../../lib/api.ts'
 import AdminLayout from './AdminLayout.tsx'
 import DishDialog from './DishDialog.tsx'
-import { focusTitle, kinds, type ListDish } from './dishes.ts'
+import { kinds, type ListDish } from './dishes.ts'
 import DishList from './DishList.tsx'
 import ItemRow from './ItemRow.tsx'
+import { useModal } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import { useAction } from './use-action.ts'
 
@@ -14,18 +15,24 @@ type Open = { dish?: ListDish; kind: Dish['kind'] }
 function MenuList() {
   const request = useApi<{ dishes: ListDish[] }>('/api/admin/dishes')
   const { busy, error, send } = useAction(request.reload)
+  const { ask } = useModal()
   const [open, setOpen] = useState<Open>()
   const dishes = request.data?.dishes ?? []
 
   const remove = async ({ id, name, kind, active }: ListDish) => {
     const last = active && dishes.filter((dish) => dish.kind === kind && dish.active).length === 1
     const effect = last
-      ? ` It is the last ${kind} on the website, so nobody can book catering until you add another one.`
+      ? `It is the last ${kind} on the website, so nobody can book catering until you add another one.`
       : active
-        ? ' It also comes off the website.'
+        ? 'It also comes off the website.'
         : ''
-    if (busy || !window.confirm(`Delete ${name}?${effect} This cannot be undone.`)) return
-    if (await send(`/dishes/${id}/delete`)) focusTitle(kind)
+    const text = `${effect} This cannot be undone.`.trim()
+    if (busy || !(await ask({ title: `Delete ${name}?`, text, yes: 'Delete', danger: true }))) return
+    send(`/dishes/${id}/delete`, {}, {
+      title: 'Dish deleted',
+      text: `${name} is no longer in the menu list.`,
+      focus: `${kind}-title`,
+    })
   }
 
   return (

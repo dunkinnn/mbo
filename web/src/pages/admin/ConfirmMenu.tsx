@@ -38,7 +38,11 @@ function ConfirmMenu({ booking, onDone }: Props) {
     if (!total) return setError('Enter a price per head, like 35 or 35.50.')
     if (!depositCents || depositCents > total)
       return setError('Enter a deposit that is not more than the total.')
-    send(`${path}/quote`, { dishes: picked, price_per_head_cents: priceCents, deposit_cents: depositCents })
+    send(
+      `${path}/quote`,
+      { dishes: picked, price_per_head_cents: priceCents, deposit_cents: depositCents },
+      { title: 'Menu and price confirmed', text: 'Next, email the deposit details to the customer.' },
+    )
   }
 
   return (
@@ -73,7 +77,9 @@ function ConfirmMenu({ booking, onDone }: Props) {
           label="Why can't you take it? The customer sees this in the email."
           submit="Decline request"
           busy={busy}
-          onSend={(reason) => send(`${path}/decline`, { reason })}
+          onSend={(reason) => 
+            send(`${path}/decline`, { reason }, { title: 'Request declined', text: 'Email the customer to tell them.' })
+          }
         />
         <button type="button" className="btn btn-main" disabled={busy} onClick={confirm}>
           {busy ? 'Saving...' : 'Confirm menu and price'}

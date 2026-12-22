@@ -69,28 +69,22 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
     delivery_info: saved.delivery_info ?? '',
     reply_hours: saved.reply_hours ? String(saved.reply_hours) : '',
   })
-  const [done, setDone] = useState(false)
   const { busy, error, send } = useAction(site.reload)
 
   const hours = form.reply_hours.trim()
   const body = { ...form, ...alerts, logo_url: logo, reply_hours: hours ? Number(hours) : null }
   const [before, setBefore] = useState(() => JSON.stringify(body))
   const dirty = JSON.stringify(body) !== before
-  const message = done ? 'Saved. The website is updated.' : ''
 
   const field = (name: keyof typeof form) => ({
     value: form[name],
-    onChange: (e: { target: { value: string } }) => {
-      setForm({ ...form, [name]: e.target.value })
-      setDone(false)
-    },
+    onChange: (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value }),
   })
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!(await send('/settings', body))) return
-    setBefore(JSON.stringify(body))
-    setDone(true)
+    const saved = await send('/settings', body, { title: 'Settings saved', text: 'The website is updated.' })
+    if (saved) setBefore(JSON.stringify(body))
   }
 
   return (
@@ -101,10 +95,7 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
             round
             photo={logo ?? site.logo}
             name="logo"
-            onChange={(url) => {
-              setLogo(url)
-              setDone(false)
-            }}
+            onChange={setLogo}
           />
         </div>
         <label className="fld">
@@ -157,23 +148,20 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
                 role="switch"
                 className="switch"
                 checked={alerts[id]}
-                onChange={(e) => {
-                  setAlerts({ ...alerts, [id]: e.target.checked })
-                  setDone(false)
-                }}
+                onChange={(e) => setAlerts({ ...alerts, [id]: e.target.checked })}
               />
             </label>
           ))}
         </fieldset>
       </Section>
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <SaveMessage error={error} saved={message} dirty={dirty} className="flex-[1_1_200px]" />
+        <SaveMessage error={error} dirty={dirty} className="flex-[1_1_200px]" />
         <button type="submit" className="btn btn-main" disabled={busy}>
           {busy ? 'Saving...' : 'Save settings'}
         </button>
       </div>
       <p className="visually-hidden" aria-live="polite">
-        {error || message}
+        {error}
       </p>
     </form>
   )
@@ -182,14 +170,12 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
 function PasswordForm({ email }: { email: string }) {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
-  const [done, setDone] = useState(false)
   const { busy, error, send } = useAction()
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    setDone(false)
-    if (!(await send('/settings/password', { current, next }))) return
-    setDone(true)
+    const success = { title: 'Password changed', text: 'Other devices are signed out.' }
+    if (!(await send('/settings/password', { current, next }, success))) return
     setCurrent('')
     setNext('')
   }
@@ -222,7 +208,6 @@ function PasswordForm({ email }: { email: string }) {
         </label>
         <div aria-live="polite" className="empty:hidden sm:col-span-2">
           {error && <p className="admin-error">{error}</p>}
-          {done && <p className="admin-saved">Password changed. Other devices are signed out.</p>}
         </div>
         <div className={`${buttonRow} sm:col-span-2`}>
           <button type="submit" className="btn btn-plain" disabled={busy}>

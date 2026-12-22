@@ -37,13 +37,20 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props
       setError('Enter the price like 15, or leave it empty.')
       return priceField.current?.focus()
     }
-    const saved = await send(dish ? `/dishes/${dish.id}` : '/dishes', {
+    const body = {
       kind,
       item_name: name.trim(),
       item_description: description.trim(),
       photo_url: photo,
       drop_price_cents: price.trim() ? toCents(price) : null,
-    })
+    }
+    const saved = dish
+      ? await send(`/dishes/${dish.id}`, body, { title: 'Changes saved', focus: `dish-${dish.id}` })
+      : await send('/dishes', body, {
+          title: 'Dish added',
+          text: `${name.trim()} is in the menu list now.`,
+          focus: `${kind}-title`,
+        })
     if (saved) onSaved()
   }
 

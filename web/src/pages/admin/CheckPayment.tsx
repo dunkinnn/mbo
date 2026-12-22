@@ -79,13 +79,23 @@ function CheckPayment({ reference, name, payment, after, rejectNote, onDone }: P
           label={`What doesn't match? ${rejectNote}`}
           submit="Ask the customer to check"
           busy={busy}
-          onSend={(reason) => send(`/payments/${payment.id}/reject`, { reason })}
+          onSend={(reason) => 
+            send(`/payments/${payment.id}/reject`, { reason }, {
+              title: 'Payment marked as not matching',
+              text: rejectNote,
+            })
+          }
         />
         <button
           type="button"
           className="btn btn-main"
           disabled={busy || ticked.length < checks.length}
-          onClick={() => send(`/payments/${payment.id}/confirm`)}
+          onClick={() =>
+            send(`/payments/${payment.id}/confirm`, {}, {
+              title: 'Payment confirmed',
+              text: `${amount} from ${name}`,
+            })
+          }
         >
           {busy ? 'Saving...' : 'Confirm payment'}
         </button>

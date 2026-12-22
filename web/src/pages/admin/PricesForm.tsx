@@ -20,12 +20,11 @@ type Props = {
   menu: Prices
   busy: boolean
   error: string
-  saved: string
   onSave: (body: unknown) => void
   onProblem: (text: string) => void
 }
 
-function PricesForm({ menu, busy, error, saved, onSave, onProblem }: Props) {
+function PricesForm({ menu, busy, error, onSave, onProblem }: Props) {
   const [deposit, setDeposit] = useState(toText(menu.deposit_percent))
   const [lead, setLead] = useState(toText(menu.lead_time_days))
   const [tiers, setTiers] = useState(() =>
@@ -51,7 +50,7 @@ function PricesForm({ menu, busy, error, saved, onSave, onProblem }: Props) {
   }
   const [before] = useState(() => JSON.stringify(body))
   const dirty = JSON.stringify(body) !== before
-  const editor = useEditor(dirty, () => onProblem(''), saved && 'save-button')
+  const editor = useEditor(dirty, () => onProblem(''))
 
   const problem = (text: string, field: string) => {
     onProblem(text)
@@ -140,7 +139,7 @@ function PricesForm({ menu, busy, error, saved, onSave, onProblem }: Props) {
             onChange={(e) => setLead(e.target.value)}
           />
         </label>
-        <SaveMessage error={error} saved={saved} dirty={dirty} />
+        <SaveMessage error={error} dirty={dirty} />
         <button
           type="button"
           id="save-button"

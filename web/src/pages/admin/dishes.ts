@@ -8,7 +8,4 @@ export const kinds = [
   { kind: 'side', title: 'Sides', one: 'side' },
 ] as const
 
-// The row is gone after a dish leaves, so its list title takes the focus once the dialog has closed.
-export const focusTitle = (kind: Dish['kind']) => setTimeout(() => document.getElementById(`${kind}-title`)?.focus())
-
 export const priceText = (cents: number | null) => (cents === null ? '' : String(cents / 100))

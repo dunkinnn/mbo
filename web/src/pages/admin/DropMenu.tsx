@@ -11,9 +11,10 @@ import Card from './Card.tsx'
 import DishList from './DishList.tsx'
 import DishPicker, { type Pick } from './DishPicker.tsx'
 import DropItemEditor, { type ItemForm } from './DropItemEditor.tsx'
+import { useModal } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import SaveMessage from './SaveMessage.tsx'
-import { buttonRow, card, cardGroup, checkbox, choice } from './styles.ts'
+import { card, cardGroup, checkbox, choice } from './styles.ts'
 import { Empty } from './Table.tsx'
 import { useAction } from './use-action.ts'
 import { useEditor } from './use-editor.ts'
@@ -56,7 +57,10 @@ function DropMenu() {
   const canStart = !weeks.length || (weeks[0].status !== 'draft' && hasEnded(weeks[0]))
 
   const startNext = async () => {
-    const made = await start.send<{ id: number }>('/drop-weeks')
+    const made = await start.send<{ id: number }>('/drop-weeks', {}, {
+      title: 'New menu started',
+      text: 'It is a draft, so customers cannot see it yet.',
+    })
     if (made) setParams({ week: String(made.id) })
   }
 
@@ -113,15 +117,15 @@ function WeekBadge({ status, ended }: { status: WeekRow['status']; ended: boolea
 function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }) {
   const { data, failed, reload } = useApi<Week>(`/api/admin/drop-weeks/${id}`)
   const { busy, error, send, setError } = useAction()
-  const [message, setMessage] = useState('')
 
   const save = async (body: unknown, publish: boolean) => {
-    setMessage('')
-    if (!(await send(`/drop-weeks/${id}`, body))) return
-    if (publish && (await send(`/drop-weeks/${id}/publish`))) {
-      setMessage('Published. Customers can order now.')
-      onPublished()
-    } else if (!publish) setMessage('Saved.')
+    const draft = data?.status === 'draft'
+    const saved = draft
+      ? { title: 'Draft saved', text: 'Customers cannot see it yet.' }
+      : { title: 'Changes saved', text: 'The website is updated.' }
+    if (!(await send(`/drop-weeks/${id}`, body, publish ? undefined : { ...saved, focus: 'save-button' }))) return
+    const published = { title: 'Menu published', text: 'Customers can order now.', focus: 'save-button' }
+    if (publish && (await send(`/drop-weeks/${id}/publish`, {}, published))) onPublished()
     reload()
   }
 
@@ -143,13 +147,11 @@ function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }
         week={data}
         busy={busy}
         error={error}
-        saved={message}
         onSave={save}
         onProblem={setError}
       />
-      {/* Stays on the page while the form fills again, so screen readers hear the message. */}
       <p className="visually-hidden" aria-live="polite">
-        {error || message}
+        {error}
       </p>
     </>
   )
@@ -159,12 +161,11 @@ type FormProps = {
   week: Week
   busy: boolean
   error: string
-  saved: string
   onSave: (body: unknown, publish: boolean) => void
   onProblem: (text: string) => void
 }
 
-function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
+function WeekForm({ week, busy, error, onSave, onProblem }: FormProps) {
   const [limit, setLimit] = useState(week.max_orders === null ? '' : String(week.max_orders))
   const [days, setDays] = useState(week.pickup_days)
   const [pickupWindow, setPickupWindow] = useState(week.pickup_window)
@@ -183,7 +184,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
       photo_url: item.photo_url,
     })),
   )
-  const [publishing, setPublishing] = useState(false)
+  const { ask } = useModal()
   const [adding, setAdding] = useState(false)
 
   const change = (key: string, update: Partial<ItemForm>) =>
@@ -215,7 +216,6 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
   }
 
   const submit = (publish: boolean, list = items) => {
-    setPublishing(false)
     if (limit.trim() && !isWhole(limit)) return problem('Enter a whole number for the order limit.', 'order-limit')
     for (const { key, name, price, stock } of list) {
       if (!name.trim()) return problem('Give every item a name.', `${key}-name`, key)
@@ -223,6 +223,16 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
       if (!isWhole(stock)) return problem(`Enter the portions for ${name.trim()}, like 20.`, `${key}-stock`, key)
     }
     onSave(bodyWith(list), publish)
+  }
+
+  const publish = async () => {
+    const sure = await ask({
+      title: 'Publish this menu?',
+      text: 'Customers will see it right away. The week that is live now closes for new orders.',
+      yes: 'Yes, publish it',
+      icon: 'star',
+    })
+    if (sure) submit(true)
   }
 
   const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
@@ -325,13 +335,12 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
       </DishList>
 
       <div className="flex flex-wrap items-center justify-end gap-2.5">
-        <SaveMessage error={error} saved={saved} dirty={dirty} className="flex-[1_1_200px]" />
+        <SaveMessage error={error} dirty={dirty} className="flex-[1_1_200px]" />
         <button
           type="button"
+          id="save-button"
           className={`btn px-4 ${week.status === 'live' ? 'btn-main' : 'btn-plain'}`}
           aria-disabled={busy}
-          // The form fills again after saving, so this keeps the keyboard in place.
-          autoFocus={Boolean(saved)}
           onClick={() => !busy && submit(false)}
         >
           {busy ? 'Saving...' : saveLabel}
@@ -341,7 +350,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
             type="button"
             className="btn btn-main px-4"
             disabled={busy}
-            onClick={() => setPublishing(true)}
+            onClick={publish}
           >
             Publish to site
           </button>
@@ -357,20 +366,6 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
           onAdd={addPicks}
           onClose={() => setAdding(false)}
         />
-      )}
-      {publishing && (
-        <section className={`${card} grid gap-3 p-5`} role="alert">
-          <h2>Publish this menu?</h2>
-          <p>Customers will see it right away. The week that is live now closes for new orders.</p>
-          <div className={buttonRow}>
-            <button type="button" className="btn btn-plain" autoFocus onClick={() => setPublishing(false)}>
-              Go back
-            </button>
-            <button type="button" className="btn btn-main" onClick={() => submit(true)}>
-              Yes, publish it
-            </button>
-          </div>
-        </section>
       )}
     </div>
   )

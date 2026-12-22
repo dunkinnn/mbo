@@ -396,11 +396,6 @@
   padding: 24px 16px 48px;
 }
 
-.admin-saved {
-  color: var(--good);
-  font-weight: 600;
-}
-
 .nav-count {
   margin-left: auto;
   padding: 1px 8px;

@@ -11,6 +11,7 @@ import CheckPayment from './CheckPayment.tsx'
 import ConfirmMenu from './ConfirmMenu.tsx'
 import CustomerCard from './CustomerCard.tsx'
 import Facts from './Facts.tsx'
+import { useModal } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import PrepList from './PrepList.tsx'
 import Progress from './Progress.tsx'
@@ -41,8 +42,18 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
   const { name } = useSite()
   const { ref, status, guests, total_cents, deposit_cents } = booking
   const { busy, error, send } = useAction(onDone)
+  const { ask } = useModal()
   const waiting = booking.payments.find((payment) => payment.status === 'submitted')
   const email = booking.email && customerEmail(booking, name)
+  const complete = async () => {
+    const sure = await ask({
+      title: 'Mark this event completed?',
+      text: 'This cannot be undone.',
+      yes: 'Yes, completed',
+      icon: 'check',
+    })
+    if (sure) send(`/bookings/${ref}/complete`, {}, { title: 'Event completed' })
+  }
   const place =
     booking.method === 'delivery'
       ? [booking.address, booking.suburb].filter(Boolean).join(', ')
@@ -138,7 +149,12 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
                 label="Why is it cancelled? The customer sees this in the email. Send any refund in your bank app."
                 submit="Cancel booking"
                 busy={busy}
-                onSend={(reason) => send(`/bookings/${ref}/cancel`, { reason })}
+                onSend={(reason) => 
+                  send(`/bookings/${ref}/cancel`, { reason }, {
+                    title: 'Booking cancelled',
+                    text: 'Email the customer to tell them.',
+                  })
+                }
               />
             )}
             {status === 'booked' && (
@@ -146,7 +162,7 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
                 type="button"
                 className="btn btn-main"
                 disabled={busy}
-                onClick={() => send(`/bookings/${ref}/complete`)}
+                onClick={complete}
               >
                 {busy ? 'Saving...' : 'Mark event completed'}
               </button>

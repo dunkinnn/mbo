@@ -50,7 +50,11 @@ function BookingForm({ menu }: { menu: OwnerMenu }) {
     e.preventDefault()
     const [mains, sides] = [idsOf('main'), idsOf('side')]
     if (!mains.length || !sides.length) return setError('Pick at least 1 main and 1 side.')
-    const saved = await send<{ ref: string }>('/bookings', { ...draft, guests: count, mains, sides })
+    const saved = await send<{ ref: string }>(
+      '/bookings',
+      { ...draft, guests: count, mains, sides },
+      { title: 'Booking added' },
+    )
     if (saved) navigate(`/admin/bookings/${saved.ref}`, { replace: true })
   }
 

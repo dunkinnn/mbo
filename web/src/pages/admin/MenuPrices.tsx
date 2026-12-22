@@ -3,7 +3,7 @@ import Icon from '../../components/Icon.tsx'
 import { useApi, type Dish } from '../../lib/api.ts'
 import AdminLayout from './AdminLayout.tsx'
 import DishDialog from './DishDialog.tsx'
-import { focusTitle, kinds, type ListDish } from './dishes.ts'
+import { kinds, type ListDish } from './dishes.ts'
 import DishList from './DishList.tsx'
 import DishPicker from './DishPicker.tsx'
 import ItemRow from './ItemRow.tsx'
@@ -14,12 +14,9 @@ import { useAction } from './use-action.ts'
 function MenuPrices() {
   const request = useApi<Prices & { dishes: ListDish[] }>('/api/admin/menu')
   const { busy, error, send, setError } = useAction(request.reload)
-  const [saved, setSaved] = useState('')
 
-  const save = async (body: unknown) => {
-    setSaved('')
-    if (await send('/menu', body)) setSaved('Saved. The website is updated.')
-  }
+  const save = (body: unknown) =>
+    send('/menu', body, { title: 'Changes saved', text: 'The website is updated.', focus: 'save-button' })
 
   return (
     <AdminLayout request={request}>
@@ -35,19 +32,14 @@ function MenuPrices() {
             menu={request.data}
             busy={busy}
             error={error}
-            saved={saved}
             onSave={save}
-            onProblem={(text) => {
-              setSaved('')
-              setError(text)
-            }}
+            onProblem={setError}
           />
           <WebsiteDishes dishes={request.data.dishes} onChange={request.reload} />
         </>
       )}
-      {/* Stays on the page while the form fills again, so screen readers hear the message. */}
       <p className="visually-hidden" aria-live="polite">
-        {error || saved}
+        {error}
       </p>
     </AdminLayout>
   )
@@ -66,9 +58,10 @@ function WebsiteDishes({ dishes, onChange }: { dishes: ListDish[]; onChange: () 
   }
 
   const show = async (ids: number[], kind: Dish['kind'], active: boolean) => {
-    if (!(await send('/dishes/website', { ids, active }))) return
-    close()
-    focusTitle(kind)
+    const success = active
+      ? { title: 'Added to the website', text: 'Customers can pick it when they book.' }
+      : { title: 'Taken off the website', text: 'It is still in the menu list.' }
+    if (await send('/dishes/website', { ids, active }, { ...success, focus: `${kind}-title` })) close()
   }
 
   return (

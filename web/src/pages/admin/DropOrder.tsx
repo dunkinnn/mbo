@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useParams } from 'react-router'
 import { canMoveOrder } from '../../../../shared/status.ts'
 import { useApi } from '../../lib/api.ts'
@@ -8,12 +7,13 @@ import AdminLayout from './AdminLayout.tsx'
 import Card from './Card.tsx'
 import CheckPayment from './CheckPayment.tsx'
 import CustomerCard from './CustomerCard.tsx'
-import { orderEmail, orderText, type DropOrderDetails } from './drop.ts'
+import { orderEmail, orderText, pickUp, type DropOrderDetails } from './drop.ts'
 import Facts from './Facts.tsx'
+import { useModal } from './modal.ts'
 import PageTitle from './PageTitle.tsx'
 import Rows from './Rows.tsx'
 import StatusBadge from './StatusBadge.tsx'
-import { buttonRow, cardGroup, columns } from './styles.ts'
+import { cardGroup, columns } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 const paymentText = { submitted: 'To check', confirmed: 'Paid', rejected: 'Did not match' }
@@ -35,7 +35,23 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
   const { ref, status, payment } = order
   const { busy, error, send } = useAction(onDone)
   const { name } = useSite()
-  const [cancelling, setCancelling] = useState(false)
+  const { ask } = useModal()
+
+  const markPickedUp = async () => {
+    const { question, success } = pickUp(order)
+    if (await ask(question)) send(`/orders/${ref}/picked-up`, {}, success)
+  }
+
+  const cancel = async () => {
+    const sure = await ask({
+      title: 'Cancel this order?',
+      text: 'The portions go back on sale. Call the customer to tell them, and send any refund in your bank app.',
+      yes: 'Yes, cancel it',
+      danger: true,
+      icon: 'close',
+    })
+    if (sure) send(`/orders/${ref}/cancel`, {}, { title: 'Order cancelled', text: 'The portions are back on sale.' })
+  }
 
   return (
     <>
@@ -88,46 +104,23 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
               {error}
             </p>
           )}
-          {cancelling ? (
-            <div className="grid gap-4 p-2" role="group" aria-labelledby="cancel-title">
-              <h2 id="cancel-title">Cancel this order?</h2>
-              <p>
-                The portions go back on sale. Call the customer to tell them, and send any refund in your
-                bank app.
-              </p>
-              <div className={buttonRow}>
-                <button type="button" className="btn btn-plain" onClick={() => setCancelling(false)}>
-                  Go back
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger-main"
-                  disabled={busy}
-                  onClick={() => send(`/orders/${ref}/cancel`)}
-                >
-                  Yes, cancel it
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="grid gap-2.5 empty:hidden">
-              {status === 'paid' && (
-                <button
-                  type="button"
-                  className="btn btn-main"
-                  disabled={busy}
-                  onClick={() => send(`/orders/${ref}/picked-up`)}
-                >
-                  {busy ? 'Saving...' : 'Mark picked up'}
-                </button>
-              )}
-              {canMoveOrder(status, 'cancelled') && (
-                <button type="button" className="btn btn-danger-main" onClick={() => setCancelling(true)}>
-                  Cancel order
-                </button>
-              )}
-            </div>
-          )}
+          <div className="grid gap-2.5 empty:hidden">
+            {status === 'paid' && (
+              <button
+                type="button"
+                className="btn btn-main"
+                disabled={busy}
+                onClick={markPickedUp}
+              >
+                {busy ? 'Saving...' : 'Mark picked up'}
+              </button>
+            )}
+            {canMoveOrder(status, 'cancelled') && (
+              <button type="button" className="btn btn-danger-main" disabled={busy} onClick={cancel}>
+                Cancel order
+              </button>
+            )}
+          </div>
         </div>
 
         <CustomerCard

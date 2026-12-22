@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-
-const LEAVE = 'You have changes that are not saved. Leave without saving?'
+import { useNavigate } from 'react-router'
+import { useModal } from './modal.ts'
 
 // Shared by the two menu pages, and keeps the open item and the field that needs fixing.
-export const useEditor = (dirty: boolean, onFixed: () => void, firstFocus = '') => {
+export const useEditor = (dirty: boolean, onFixed: () => void) => {
+  const navigate = useNavigate()
+  const { ask } = useModal()
   const [openKey, setOpenKey] = useState('')
-  const [target, setTarget] = useState<{ id: string; wrong: boolean } | undefined>(
-    firstFocus ? { id: firstFocus, wrong: false } : undefined,
-  )
+  const [target, setTarget] = useState<{ id: string; wrong: boolean }>()
 
   useEffect(() => {
     const field = target && document.getElementById(target.id)
@@ -20,9 +20,19 @@ export const useEditor = (dirty: boolean, onFixed: () => void, firstFocus = '') 
   useEffect(() => {
     if (!dirty) return
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault()
-    const onClick = (e: MouseEvent) => {
+    const onClick = async (e: MouseEvent) => {
       const link = (e.target as Element).closest('a')
-      if (link && link.target !== '_blank' && !window.confirm(LEAVE)) e.preventDefault()
+      const newTab = link?.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey
+      if (!link || newTab || link.origin !== window.location.origin) return
+      e.preventDefault()
+      const leave = await ask({
+        title: 'Leave without saving?',
+        text: 'You have changes that are not saved.',
+        yes: 'Leave',
+        danger: true,
+        icon: 'logout',
+      })
+      if (leave) navigate(link.pathname + link.search)
     }
     window.addEventListener('beforeunload', onLeave)
     document.addEventListener('click', onClick, true)
@@ -30,7 +40,7 @@ export const useEditor = (dirty: boolean, onFixed: () => void, firstFocus = '') 
       window.removeEventListener('beforeunload', onLeave)
       document.removeEventListener('click', onClick, true)
     }
-  }, [dirty])
+  }, [dirty, ask, navigate])
 
   return {
     openKey,
