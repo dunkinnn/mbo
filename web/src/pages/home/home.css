@@ -251,8 +251,7 @@ main > section {
   gap: 10px;
 }
 
-.occasion,
-.occasion:hover {
+.occasion {
   --shade: 20 20 20;
 
   display: flex;
@@ -269,6 +268,10 @@ main > section {
   font-size: 15px;
   line-height: 1.4;
   text-decoration: none;
+}
+
+.occasion:hover {
+  color: #fff;
 }
 
 .occasion strong {
@@ -298,8 +301,7 @@ main > section {
   font-size: 32px;
 }
 
-.occasion-main,
-.occasion-main:hover {
+.occasion-main {
   --shade: 14 24 80;
 
   min-height: 340px;
@@ -706,8 +708,7 @@ main > section {
     gap: 16px;
   }
 
-  .occasion,
-  .occasion:hover {
+  .occasion {
     padding: 28px;
     border-radius: 32px;
   }
@@ -720,8 +721,7 @@ main > section {
     font-size: 40px;
   }
 
-  .occasion-main,
-  .occasion-main:hover {
+  .occasion-main {
     grid-row: span 2;
     min-height: 436px;
     padding: 32px;
