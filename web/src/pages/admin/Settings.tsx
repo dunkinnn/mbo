@@ -6,7 +6,7 @@ import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
 import PageTitle from './PageTitle.tsx'
 import PhotoPicker from './PhotoPicker.tsx'
-import SaveBar from './SaveBar.tsx'
+import SaveMessage from './SaveMessage.tsx'
 import { buttonRow, card } from './styles.ts'
 import { useAction } from './use-action.ts'
 
@@ -94,7 +94,7 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
   }
 
   return (
-    <form className="grid gap-5" onSubmit={submit}>
+    <form className={`${card} grid gap-4 p-3 sm:p-5 [&>section]:shadow-none`} onSubmit={submit}>
       <Section title="Business" note="Your logo, name and Instagram on the website.">
         <div className="sm:col-span-2">
           <PhotoPicker
@@ -166,11 +166,12 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
           ))}
         </fieldset>
       </Section>
-      <SaveBar error={error} saved={message} dirty={dirty}>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <SaveMessage error={error} saved={message} dirty={dirty} className="flex-[1_1_200px]" />
         <button type="submit" className="btn btn-main" disabled={busy}>
           {busy ? 'Saving...' : 'Save settings'}
         </button>
-      </SaveBar>
+      </div>
       <p className="visually-hidden" aria-live="polite">
         {error || message}
       </p>
