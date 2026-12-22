@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { secureHeaders } from 'hono/secure-headers'
 import { deleteExpired, webOrigins } from './lib/auth.ts'
 import { addReminders } from './lib/reminders.ts'
 import { cancelUnpaidOrders } from './lib/unpaid-orders.ts'
@@ -10,6 +11,8 @@ import { publicRoutes } from './routes/public.ts'
 
 const app = new Hono<{ Bindings: Env }>()
 
+// The dev website runs on another port, so its photos need same-site.
+app.use('/api/*', secureHeaders({ crossOriginResourcePolicy: 'same-site' }))
 app.use('/api/*', cors({ origin: webOrigins, credentials: true }))
 
 app.route('/api', publicRoutes)

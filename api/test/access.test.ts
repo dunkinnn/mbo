@@ -59,3 +59,24 @@ for (const from of Object.keys(orderMoves) as OrderStatus[])
     const res = await api.pay('/orders/MBO-1042', { phone: '0491570156', receipt_no: '7AB1 22CD' })
     assert.equal(res.status, from === 'awaiting_payment' ? 200 : 409)
   })
+
+test('new bookings and orders stop after 20 in an hour', async () => {
+  const api = createApi()
+  for (let i = 0; i < 20; i++) assert.equal((await api.post(i % 2 ? '/orders' : '/bookings')).status, 400)
+  assert.equal((await api.post('/orders')).status, 429)
+  assert.equal((await api.post('/bookings')).status, 429)
+  assert.equal((await api.get('/drops/current')).status, 200)
+})
+
+test('a very long form is refused', async () => {
+  const api = createApi()
+  const body = { name: 'x'.repeat(60_000) }
+  for (const path of ['/orders', '/bookings', '/orders/MBO-1042/lookup', '/bookings/MBO-1043/lookup', '/admin/login'])
+    assert.equal((await api.post(path, body)).status, 413)
+})
+
+test('every answer tells the browser not to guess or frame it', async () => {
+  const { headers } = await createApi().get('/menu')
+  assert.equal(headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(headers.get('x-frame-options'), 'SAMEORIGIN')
+})

@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { cleanPhone } from '../../../shared/booking.ts'
 import { canMoveOrder, type OrderStatus } from '../../../shared/status.ts'
 import { isObject, readText } from '../lib/input.ts'
-import { limitTries } from '../lib/limit-tries.ts'
+import { limitNew, limitText, limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, readWhenOff, saveCustomer } from '../lib/records.ts'
 import { limitUpload } from '../lib/images.ts'
@@ -61,7 +61,7 @@ const NOT_FOUND = 'We could not find an order with that number and mobile number
 
 export const orderRoutes = new Hono<{ Bindings: Env }>()
 
-orderRoutes.post('/', async (c) => {
+orderRoutes.post('/', limitNew, limitText, async (c) => {
   const input = parseOrder(await c.req.json().catch(() => null))
   if (typeof input === 'string') return c.json({ error: input }, 400)
 
@@ -134,7 +134,7 @@ orderRoutes.post('/', async (c) => {
 })
 
 // This is a POST so the mobile number stays out of the URL.
-orderRoutes.post('/:ref/lookup', limitTries, async (c) => {
+orderRoutes.post('/:ref/lookup', limitTries, limitText, async (c) => {
   const db = c.env.DB
   const order = await findOrder(db, c.req.param('ref'), await c.req.json().catch(() => null))
   if (!order) return c.json({ error: NOT_FOUND }, 404)

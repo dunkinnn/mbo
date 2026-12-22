@@ -3,7 +3,7 @@ import { cleanPhone, type Method } from '../../../shared/booking.ts'
 import { canMoveBooking, type BookingStatus } from '../../../shared/status.ts'
 import { createBooking } from '../lib/create-booking.ts'
 import { isObject, readText } from '../lib/input.ts'
-import { limitTries } from '../lib/limit-tries.ts'
+import { limitNew, limitText, limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { getSettings } from '../lib/records.ts'
 import { limitUpload } from '../lib/images.ts'
@@ -42,13 +42,13 @@ const NOT_FOUND = 'We could not find a booking with that reference and mobile nu
 
 export const bookingRoutes = new Hono<{ Bindings: Env }>()
 
-bookingRoutes.post('/', async (c) => {
+bookingRoutes.post('/', limitNew, limitText, async (c) => {
   const saved = await createBooking(c.env.DB, await c.req.json().catch(() => null), 'customer')
   return 'error' in saved ? c.json(saved, 400) : c.json(saved, 201)
 })
 
 // This is a POST so the mobile number stays out of the URL.
-bookingRoutes.post('/:ref/lookup', limitTries, async (c) => {
+bookingRoutes.post('/:ref/lookup', limitTries, limitText, async (c) => {
   const db = c.env.DB
   const booking = await findBooking(db, c.req.param('ref'), await c.req.json().catch(() => null))
   if (!booking) return c.json({ error: NOT_FOUND }, 404)

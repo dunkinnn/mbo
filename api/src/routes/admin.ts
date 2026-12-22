@@ -4,7 +4,7 @@ import { bookingMoves, canMoveBooking, type BookingStatus } from '../../../share
 import { checkOrigin, endSession, requireOwner, startSession, type OwnerEnv } from '../lib/auth.ts'
 import { createBooking } from '../lib/create-booking.ts'
 import { isIdList, isObject, likeText, readText } from '../lib/input.ts'
-import { isOverLimit, visitorKey } from '../lib/limit-tries.ts'
+import { isOverLimit, limitText, visitorKey } from '../lib/limit-tries.ts'
 import { moveStatus } from '../lib/move-status.ts'
 import { checkPassword, hashPassword } from '../lib/password.ts'
 import { getSettings } from '../lib/records.ts'
@@ -31,7 +31,7 @@ export const adminRoutes = new Hono<OwnerEnv>()
 
 adminRoutes.use(checkOrigin)
 
-adminRoutes.post('/login', async (c) => {
+adminRoutes.post('/login', limitText, async (c) => {
   const db = c.env.DB
   const key = visitorKey(c, 'login')
   if (await isOverLimit(db, key, 5, 15 * 60))
