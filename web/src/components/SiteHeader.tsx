@@ -20,20 +20,18 @@ function SiteHeader() {
           aria-controls="main-nav"
           onClick={() => setOpen(!open)}
         >
-          <Icon name={open ? 'close' : 'menu'} size={22} strokeWidth={2.5} />
+          <Icon name={open ? 'close' : 'menu'} size={24} />
         </button>
         <nav id="main-nav" aria-label="Main" className={open ? 'site-nav open' : 'site-nav'}>
           <div className="site-nav-links">
             {navLinks.map((link) => (
               <NavItem key={link.href} href={link.href} onClick={() => setOpen(false)}>
                 {link.text}
-                <Icon name="arrow" size={18} />
               </NavItem>
             ))}
           </div>
           <Link to="/book/1" className="button button-blue">
             Plan my event
-            <Icon name="arrow" size={18} strokeWidth={2.5} />
           </Link>
         </nav>
       </div>

@@ -251,40 +251,48 @@ button {
   border-radius: 50%;
 }
 
+/* Pulled right, so the icon lines up with the edge of the page. */
 .menu-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -12px;
   padding: 0;
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
+  border: 0;
+  background: none;
   color: var(--ink);
 }
 
+/* The open menu fills the screen below the header bar. */
 .site-nav {
   display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  flex-direction: column;
   width: 100%;
-  padding-bottom: 8px;
+  height: calc(100dvh - 100%);
+  overflow-y: auto;
+  padding: 12px var(--page-gutter) 24px;
+  background: var(--surface);
 }
 
 .site-nav.open {
-  display: block;
+  display: flex;
 }
 
 .site-nav-links {
-  margin-bottom: 16px;
+  display: grid;
+  gap: 4px;
+  margin-bottom: auto;
+  padding-bottom: 24px;
 }
 
 .site-nav-links a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  padding: 0 4px;
-  border-bottom: 1.5px solid var(--line);
+  min-height: 52px;
   color: var(--ink);
   font-size: 18px;
   font-weight: 600;
@@ -375,6 +383,17 @@ button {
   }
 }
 
+/* Stops the page behind the open menu from scrolling or taking focus. */
+@media (max-width: 959.98px) {
+  :root:has(.site-nav.open) {
+    overflow: hidden;
+  }
+
+  .site-header:has(.site-nav.open) ~ * {
+    visibility: hidden;
+  }
+}
+
 @media (min-width: 960px) {
   .button {
     min-height: 60px;
@@ -407,17 +426,20 @@ button {
     height: 60px;
   }
 
-  .menu-toggle,
-  .site-nav-links svg {
+  .menu-toggle {
     display: none;
   }
 
   .site-nav,
   .site-nav.open {
     display: flex;
+    position: static;
     flex: 1;
+    flex-direction: row;
     align-items: center;
     width: auto;
+    height: auto;
+    overflow: visible;
     padding: 0;
   }
 
@@ -425,12 +447,12 @@ button {
     display: flex;
     gap: 4px;
     margin: 0 auto;
+    padding: 0;
   }
 
   .site-nav-links a {
     min-height: 48px;
     padding: 0 16px;
-    border: 0;
     border-radius: 999px;
     font-size: 15px;
   }
