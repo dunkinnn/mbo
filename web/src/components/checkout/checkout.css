@@ -655,6 +655,9 @@
 
 @media (min-width: 960px) {
   .book-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     gap: 20px;
     padding: 16px calc(max(0px, (100% - var(--page-width)) / 2) + var(--page-gutter));
   }
@@ -799,7 +802,7 @@
 
   .book-aside {
     position: sticky;
-    top: 24px;
+    top: 109px;
     display: flex;
     flex-direction: column;
     gap: 16px;
