@@ -383,7 +383,7 @@
 .dish img,
 .dish .photo-slot {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 1;
   border-radius: 14px;
   object-fit: cover;
   font-size: 12px;
@@ -794,11 +794,6 @@
 
   .dish-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .dish img,
-  .dish .photo-slot {
-    aspect-ratio: 4 / 3;
   }
 
   .review {
