@@ -66,11 +66,16 @@
   order: 1;
 }
 
-.hero-photos .photo-slot {
+/* Zero height stops the photos from stretching the hero past the screen. */
+.hero-photos img {
+  width: 100%;
+  height: 0;
+  min-height: 100%;
   border-radius: 24px;
+  object-fit: cover;
 }
 
-.hero-photos .photo-slot:first-child {
+.hero-photos img:first-child {
   grid-row: span 2;
 }
 
@@ -734,7 +739,7 @@
     gap: 16px;
   }
 
-  .hero-photos .photo-slot {
+  .hero-photos img {
     border-radius: 32px;
   }
 

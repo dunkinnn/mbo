@@ -1,6 +1,9 @@
 import { Link } from 'react-router'
 import birthdays from '../../assets/birthdays.jpg'
 import dietary from '../../assets/dietary.jpg'
+import heroChicken from '../../assets/hero-chicken.jpg'
+import heroPastaBake from '../../assets/hero-pasta-bake.jpg'
+import heroPlatter from '../../assets/hero-platter.jpg'
 import parties from '../../assets/parties.jpg'
 import workEvents from '../../assets/work-events.jpg'
 import Icon from '../../components/Icon.tsx'
@@ -81,9 +84,9 @@ function Home() {
             </li>
           </ul>
           <div className="hero-photos">
-            <div className="photo-slot">Catering spread photo</div>
-            <div className="photo-slot">Spring rolls photo</div>
-            <div className="photo-slot">Event setup photo</div>
+            <img src={heroPlatter} alt="Tray of tacos, glazed wings and seasoned fries" />
+            <img src={heroChicken} alt="Crispy chicken pieces in a sticky glaze" />
+            <img src={heroPastaBake} alt="Two trays of cheesy bake in the oven" />
             <span className="halal-badge">
               <strong className="display">100%</strong>
               HALAL
