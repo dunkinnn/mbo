@@ -83,6 +83,16 @@ test('the orders page shows one week with its food and payment', async () => {
   assert.equal((await api.get('/admin/orders?week=99')).status, 404)
 })
 
+test('the orders page compares a week with the one before it', async () => {
+  const api = await setStatus('paid')
+  assert.deepEqual((await api.get('/admin/orders')).data.before, { orders: 0, paid_cents: 0 })
+  const { id } = (await api.post('/admin/drop-weeks')).data
+  await api.post(`/admin/drop-weeks/${id}/publish`)
+  const { data } = await api.get('/admin/orders')
+  assert.equal(data.week.id, id)
+  assert.deepEqual(data.before, { orders: 1, paid_cents: 3000 })
+})
+
 test('a new order adds an alert', async () => {
   const api = createApi()
   const { data } = await api.post('/orders', {

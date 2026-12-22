@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../../lib/api.ts'
-import { formatDateTime, formatEventDate, formatLongDay, formatMoney } from '../../lib/format.ts'
+import { formatDateTime, formatEventDate, formatMoney } from '../../lib/format.ts'
 import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import { listFood, weekLabel, type DropOrderDetails, type WeekRow } from './drop.ts'
@@ -12,22 +12,31 @@ import StatusBadge from './StatusBadge.tsx'
 import Steps from './Steps.tsx'
 import { cell, iconButton } from './styles.ts'
 import { Empty, Table, TableCard, TableRow } from './Table.tsx'
+import Trend from './Trend.tsx'
 import { useAction } from './use-action.ts'
 
 type Week = WeekRow & { cutoff_at: string; pickup_days: string[] }
-type List = { week: Week | null; weeks: WeekRow[]; orders: DropOrderDetails[] }
+type List = {
+  week: Week | null
+  weeks: WeekRow[]
+  orders: DropOrderDetails[]
+  // The week before this one.
+  before: { orders: number; paid_cents: number }
+}
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+const countItems = (orders: DropOrderDetails[]) =>
+  orders.flatMap((order) => order.lines).reduce((sum, line) => sum + line.qty, 0)
 
 function DropOrders() {
   const [params, setParams] = useSearchParams()
   const request = useApi<List>(`/api/admin/orders?${params}`)
   const { busy, error, send } = useAction(request.reload)
-  const { week, weeks = [], orders = [] } = request.data ?? {}
+  const { week, weeks = [], orders = [], before = { orders: 0, paid_cents: 0 } } = request.data ?? {}
   const days = week?.pickup_days ?? []
   const toMake = orders.filter((order) => order.status === 'paid' || order.status === 'payment_submitted')
   const toCheck = orders.filter((order) => order.status === 'payment_submitted').length
   const paid = orders.filter((order) => order.status === 'paid' || order.status === 'picked_up')
+  const active = [...paid, ...orders.filter((order) => order.status === 'payment_submitted')]
   const paidTotal = paid.reduce((sum, order) => sum + order.total_cents, 0)
 
   return (
@@ -54,16 +63,28 @@ function DropOrders() {
         <Stats
           label="This week"
           stats={[
-            ...days.map((day) => {
-              const forDay = toMake.filter((order) => order.pickup_day === day)
-              const items = forDay.flatMap((order) => order.lines).reduce((sum, line) => sum + line.qty, 0)
-              return {
-                label: formatLongDay(day),
-                value: plural(items, 'item'),
-                note: `${plural(forDay.length, 'order')} to hand over`,
-              }
-            }),
-            { label: 'Paid this week', value: formatMoney(paidTotal), note: `${plural(toCheck, 'payment')} to check` },
+            {
+              label: 'Orders this week',
+              value: active.length,
+              note: <Trend now={active.length} before={before.orders} since="last week" />,
+            },
+            {
+              label: 'Paid this week',
+              value: formatMoney(paidTotal),
+              note: <Trend now={paidTotal} before={before.paid_cents} since="last week" money />,
+            },
+            {
+              label: 'Items to make',
+              value: countItems(toMake),
+              note: days
+                .map((day) => `${formatEventDate(day)}: ${countItems(toMake.filter((order) => order.pickup_day === day))}`)
+                .join(' · '),
+            },
+            {
+              label: 'Payments to check',
+              value: toCheck,
+              note: toCheck ? 'Find them in your bank app' : 'Nothing waiting',
+            },
           ]}
         />
       )}

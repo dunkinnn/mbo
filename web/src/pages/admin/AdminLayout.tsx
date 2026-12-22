@@ -79,10 +79,6 @@ function AdminLayout({ request, children }: Props) {
           )}
         </button>
         <nav id="admin-nav" aria-label="Main" className={open ? 'open' : undefined}>
-          <Link to="/admin/bookings/new" className="btn btn-main new-booking" onClick={() => setOpen(false)}>
-            <Icon name="plus" size={16} strokeWidth={2.5} />
-            New booking
-          </Link>
           {links.map(({ path, label, icon, count, about }) => (
             <NavLink key={path} to={path ? `/admin/${path}` : '/admin'} end={!path} onClick={() => setOpen(false)}>
               <Icon name={icon} size={18} />

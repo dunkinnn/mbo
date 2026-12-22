@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { daysBetween, melbourneDate } from '../../../../shared/melbourne.ts'
 import type { BookingStatus } from '../../../../shared/status.ts'
+import Icon from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
 import ActionLabel from './ActionLabel.tsx'
@@ -13,12 +14,11 @@ import SearchBox from './SearchBox.tsx'
 import StatusBadge from './StatusBadge.tsx'
 import Steps from './Steps.tsx'
 import { cell, iconButton } from './styles.ts'
-import Tab from './Tab.tsx'
 import { Empty, Table, TableCard, TableRow } from './Table.tsx'
 
 type List = { bookings: BookingRow[]; counts: Partial<Record<BookingStatus, number>> }
 
-const tabs = ['requested', 'quoted', 'payment_submitted', 'booked', 'completed'] as const
+const filters = ['requested', 'quoted', 'payment_submitted', 'booked', 'completed'] as const
 
 const steps: [BookingStatus, string][] = [
   ['requested', 'You check the request and confirm the menu.'],
@@ -57,10 +57,7 @@ function Row({ row, today }: { row: BookingRow; today: string }) {
         <StatusBadge status={row.status} />
       </td>
       <td className={`${cell} col-span-2 desk:text-right`}>
-        <Link
-          to={`/admin/bookings/${row.ref}`}
-          className={`${iconButton} w-full`}
-        >
+        <Link to={`/admin/bookings/${row.ref}`} className={`${iconButton} w-full`}>
           <ActionLabel action={action} of={row.ref} />
         </Link>
       </td>
@@ -69,7 +66,7 @@ function Row({ row, today }: { row: BookingRow; today: string }) {
 }
 
 function Bookings() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const status = params.get('status') ?? ''
   const search = params.get('q') ?? ''
   const request = useApi<List>(`/api/admin/bookings?${new URLSearchParams({ status, q: search })}`)
@@ -77,16 +74,18 @@ function Bookings() {
   const [today] = useState(() => melbourneDate(Date.now()))
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
 
-  const tabLink = (tab: string) => {
-    const next = new URLSearchParams(tab && { status: tab })
-    if (search) next.set('q', search)
-    return `/admin/bookings?${next}`
-  }
+  const show = (id: string) =>
+    setParams((old) => {
+      if (id) old.set('status', id)
+      else old.delete('status')
+      return old
+    })
 
   return (
     <AdminLayout request={request}>
       <PageTitle title="Bookings" note="Every catering request, from first message to the day of the event.">
-        <Link to="/admin/bookings/new" className="btn btn-main desk:hidden">
+        <Link to="/admin/bookings/new" className="btn btn-main gap-2">
+          <Icon name="plus" size={16} strokeWidth={2.5} />
           New booking
         </Link>
       </PageTitle>
@@ -95,18 +94,17 @@ function Bookings() {
         label="Bookings"
         bar={
           <>
-            <nav className="flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none]" aria-label="Filter by status">
-              <Tab to={tabLink('')} active={!status} label="All" count={total} />
-              {tabs.map((tab) => (
-                <Tab
-                  key={tab}
-                  to={tabLink(tab)}
-                  active={status === tab}
-                  label={statusText[tab].label}
-                  count={counts[tab] ?? 0}
-                />
-              ))}
-            </nav>
+            <label className="fld w-full sm:w-auto">
+              <span className="visually-hidden">Filter bookings</span>
+              <select value={status} onChange={(e) => show(e.target.value)}>
+                <option value="">All bookings ({total})</option>
+                {filters.map((id) => (
+                  <option key={id} value={id}>
+                    {statusText[id].label} ({counts[id] ?? 0})
+                  </option>
+                ))}
+              </select>
+            </label>
             <SearchBox label="Search bookings by name or MBO number" placeholder="Name or MBO number" />
           </>
         }

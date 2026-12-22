@@ -44,11 +44,25 @@ adminOrderRoutes.get('/', async (c) => {
       `SELECT id, week_start, cutoff_at, pickup_days, status FROM drop_weeks
        WHERE status <> 'draft' ORDER BY status = 'live' DESC, week_start DESC LIMIT 12`,
     )
-    .all<{ id: number; pickup_days: string }>()
+    .all<{ id: number; week_start: string; pickup_days: string }>()
   const wanted = c.req.query('week')
   const week = wanted ? weeks.find((other) => other.id === Number(wanted)) : weeks[0]
   if (wanted && !week) return c.json({ error: 'There is no week like that.' }, 404)
+  // The published week before this one, so the page can show if sales went up.
+  const before =
+    week &&
+    (await db
+      .prepare(
+        `SELECT COUNT(*) AS orders,
+           COALESCE(SUM(CASE WHEN status IN ('paid', 'picked_up') THEN total_cents END), 0) AS paid_cents
+         FROM orders WHERE status IN ('payment_submitted', 'paid', 'picked_up') AND drop_week_id = (
+           SELECT id FROM drop_weeks WHERE status <> 'draft' AND week_start < ? ORDER BY week_start DESC LIMIT 1
+         )`,
+      )
+      .bind(week.week_start)
+      .first<{ orders: number; paid_cents: number }>())
   return c.json({
+    before: before ?? { orders: 0, paid_cents: 0 },
     week: week ? { ...week, pickup_days: JSON.parse(week.pickup_days) as string[] } : null,
     weeks,
     orders: week ? await listOrders(db, 'o.drop_week_id = ?', week.id) : [],

@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react'
 import { card } from './styles.ts'
 
-type Stat = { label: string; value: ReactNode; note?: ReactNode }
+type Stat = { label: string; value: ReactNode; note: ReactNode }
 
-// Shows the main numbers of a page in one row.
+// Shows the main numbers of a page as a row of cards.
 function Stats({ label, stats }: { label: string; stats: Stat[] }) {
   return (
-    <section aria-label={label} className={`${card} overflow-hidden`}>
-      <dl className="flex flex-wrap gap-px bg-line">
+    <section aria-label={label}>
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 desk:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex-1 basis-36 bg-surface px-5 py-4">
+          <div key={stat.label} className={`${card} p-4 sm:px-6 sm:py-5`}>
             <dt className="text-sm text-muted">{stat.label}</dt>
-            <dd className="text-[26px] leading-tight font-semibold tracking-tight tabular-nums">{stat.value}</dd>
-            {stat.note && <dd className="mt-0.5 text-sm text-muted">{stat.note}</dd>}
+            <dd className="mt-1.5 text-[26px] leading-tight font-semibold tracking-tight tabular-nums wrap-anywhere sm:text-[32px]">
+              {stat.value}
+            </dd>
+            <dd className="mt-2 text-sm text-muted">{stat.note}</dd>
           </div>
         ))}
       </dl>

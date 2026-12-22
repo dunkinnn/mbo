@@ -12,6 +12,7 @@ import PageTitle from './PageTitle.tsx'
 import PrepList from './PrepList.tsx'
 import Stats from './Stats.tsx'
 import { card } from './styles.ts'
+import Trend from './Trend.tsx'
 
 type SentPayment = { amount_cents: number | null; receipt_no: string | null }
 
@@ -184,44 +185,19 @@ function NextEvent({ next, today }: Pick<DashboardData, 'next' | 'today'>) {
   )
 }
 
-function Change({ now, before }: { now: number; before: number }) {
-  const percent = before ? Math.round(((now - before) / before) * 100) : 0
-  if (!percent) return null
-  return (
-    <span className={`ml-1.5 text-sm font-medium ${percent > 0 ? 'text-good' : 'text-error'}`}>
-      <span aria-hidden="true">{percent > 0 ? '▲' : '▼'}</span>
-      <span className="visually-hidden">{percent > 0 ? 'up' : 'down'}</span> {Math.abs(percent)}%
-      <span className="visually-hidden"> from last month</span>
-    </span>
-  )
-}
-
 function ThisMonth({ months }: Pick<DashboardData, 'months'>) {
   const [last, now] = months.slice(-2)
+  const trend = (key: 'catering_cents' | 'events' | 'guests' | 'orders') => (
+    <Trend now={now[key]} before={last[key]} since="last month" money={key === 'catering_cents'} />
+  )
   return (
     <Stats
       label="This month"
       stats={[
-        {
-          label: 'Catering this month',
-          value: (
-            <>
-              {formatMoney(now.catering_cents)}
-              <Change now={now.catering_cents} before={last.catering_cents} />
-            </>
-          ),
-        },
-        { label: 'Events', value: now.events },
-        { label: 'Guests fed', value: now.guests },
-        {
-          label: 'Drop pre-orders',
-          value: (
-            <>
-              {now.orders}
-              <Change now={now.orders} before={last.orders} />
-            </>
-          ),
-        },
+        { label: 'Catering this month', value: formatMoney(now.catering_cents), note: trend('catering_cents') },
+        { label: 'Events', value: now.events, note: trend('events') },
+        { label: 'Guests fed', value: now.guests, note: trend('guests') },
+        { label: 'Drop pre-orders', value: now.orders, note: trend('orders') },
       ]}
     />
   )
