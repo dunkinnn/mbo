@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 16px;
+  padding: 8px var(--page-gutter);
 }
 
 .book-header .brand {
@@ -83,7 +83,7 @@
 }
 
 .book-layout {
-  padding-inline: 16px;
+  padding-inline: var(--page-gutter);
 }
 
 .book-main h1 {
@@ -102,8 +102,8 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   order: -1;
-  margin-inline: -16px;
-  padding: 6px 16px 14px;
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: 6px var(--page-gutter) 14px;
   border-bottom: 1.5px solid var(--line);
 }
 
@@ -165,8 +165,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: auto -16px 0;
-  padding: 12px 16px 20px;
+  margin: auto calc(-1 * var(--page-gutter)) 0;
+  padding: 12px var(--page-gutter) 20px;
   border-top: 1.5px solid var(--line);
   background: var(--cream);
 }
@@ -656,7 +656,7 @@
 @media (min-width: 960px) {
   .book-header {
     gap: 20px;
-    padding: 16px max(24px, (100% - 1192px) / 2);
+    padding: 16px calc(max(0px, (100% - var(--page-width)) / 2) + var(--page-gutter));
     border-bottom: 1.5px solid var(--line);
   }
 
@@ -708,9 +708,9 @@
     gap: 32px;
     align-items: start;
     width: 100%;
-    max-width: 1240px;
+    max-width: var(--page-width);
     margin: 0 auto;
-    padding: 32px 24px 80px;
+    padding: 32px var(--page-gutter) 80px;
   }
 
   .book-step {
