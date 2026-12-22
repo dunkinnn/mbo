@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../../lib/api.ts'
-import { formatEventDate, formatMoney } from '../../lib/format.ts'
+import { formatEventDate, formatMoney, initials } from '../../lib/format.ts'
 import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import SearchBox from './SearchBox.tsx'
@@ -30,14 +30,6 @@ const filters: { id: string; label: string; test: (customer: Customer) => boolea
   { id: 'repeat', label: 'Ordered more than once', test: ({ bookings, orders }) => bookings + orders > 1 },
   { id: 'none', label: 'Nothing confirmed yet', test: ({ bookings, orders }) => bookings + orders === 0 },
 ]
-
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase()
 
 function Customers() {
   const [params, setParams] = useSearchParams()

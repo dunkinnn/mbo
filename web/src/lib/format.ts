@@ -73,3 +73,11 @@ const timeFormat = new Intl.DateTimeFormat('en-AU', {
 })
 
 export const formatTime = (time: string) => timeFormat.format(new Date(`1970-01-01T${time}Z`))
+
+export const initials = (name: string) =>
+  name
+    .split(' ')
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()

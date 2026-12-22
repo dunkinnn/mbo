@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
+type Props = { label: string; placeholder: string; className?: string }
+
 // Keeps the search in the address, so going back shows the same list.
-function SearchBox({ label, placeholder }: { label: string; placeholder: string }) {
+function SearchBox({ label, placeholder, className }: Props) {
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
   const [typed, setTyped] = useState(search)
@@ -28,6 +30,7 @@ function SearchBox({ label, placeholder }: { label: string; placeholder: string 
   return (
     <input
       type="search"
+      className={className}
       aria-label={label}
       placeholder={placeholder}
       value={typed}
