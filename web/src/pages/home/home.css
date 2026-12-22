@@ -468,18 +468,23 @@ main > section {
   gap: 10px;
 }
 
-.contact-link,
-.contact-link:hover {
-  display: flex;
+.contact-link {
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  min-height: 64px;
-  padding: 10px 16px;
-  border: 2px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
+  gap: 16px;
+  min-height: 52px;
   color: var(--ink);
   text-decoration: none;
+}
+
+.contact-link svg {
+  flex: none;
+  color: var(--link);
+}
+
+.contact-link:hover strong {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .contact-text {

@@ -49,9 +49,7 @@ function Faq({ menu }: { menu?: Menu }) {
           {contacts.map((contact) => (
             <li key={contact.label}>
               <a href={contact.href} className="contact-link">
-                <span className="icon-circle">
-                  <Icon name={contact.icon} />
-                </span>
+                <Icon name={contact.icon} size={26} />
                 <span className="contact-text">
                   <small>{contact.label}</small>
                   <strong>{contact.text}</strong>
