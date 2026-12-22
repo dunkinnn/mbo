@@ -10,6 +10,8 @@ export default defineConfig({
     triggers: [triggers.scheduled({ schedule: '*/5 * * * *' })],
     env: {
       DB: bindings.d1({ id: '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b' }),
+      // Keeps receipt screenshots private, so only the owner's pages can open them.
+      FILES: bindings.r2({ name: 'mbo-files' }),
     },
   },
 })

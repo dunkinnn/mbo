@@ -52,15 +52,30 @@ export const createApi = () => {
     .prepare('INSERT INTO owner_users (id, email, password_hash) VALUES (1, ?, ?)')
     .run(OWNER.email, passwordHash)
 
-  const env = { DB: asD1(sqlite) }
+  const files = new Map<string, { bytes: ArrayBuffer; httpMetadata: { contentType: string } }>()
+  // Keeps files in memory with the few R2 methods that the API uses.
+  const bucket = {
+    put: async (key: string, bytes: ArrayBuffer, { httpMetadata }: { httpMetadata: { contentType: string } }) => {
+      files.set(key, { bytes, httpMetadata })
+    },
+    get: async (key: string) => {
+      const file = files.get(key)
+      return file ? { ...file, body: new Blob([file.bytes]).stream() } : null
+    },
+    delete: async (key: string) => {
+      files.delete(key)
+    },
+  }
+  const env = { DB: asD1(sqlite), FILES: bucket }
   let cookie = ''
 
   const send = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const isForm = body instanceof FormData
     const res = await app.fetch(
       new Request(`http://localhost/api${path}`, {
         method,
-        headers: { origin: ORIGIN, cookie, 'content-type': 'application/json', ...headers },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers: { origin: ORIGIN, cookie, ...(isForm ? {} : { 'content-type': 'application/json' }), ...headers },
+        body: isForm || body === undefined ? body : JSON.stringify(body),
       }),
       env as never,
     )
@@ -70,6 +85,14 @@ export const createApi = () => {
   return {
     sqlite,
     env,
+    files,
+    fetch: (path: string) =>
+      app.fetch(new Request(`http://localhost/api${path}`, { headers: { cookie } }), env as never),
+    pay: (path: string, fields: Record<string, string | File>) => {
+      const form = new FormData()
+      for (const [name, value] of Object.entries(fields)) form.set(name, value)
+      return send('POST', `${path}/payment`, form)
+    },
     get: (path: string) => send('GET', path),
     post: (path: string, body: unknown = {}, headers?: Record<string, string>) => send('POST', path, body, headers),
     signIn: async () => {

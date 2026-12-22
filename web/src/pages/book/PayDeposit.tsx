@@ -7,9 +7,9 @@ import Outcome from '../../components/checkout/Outcome.tsx'
 import PayPanel from '../../components/checkout/PayPanel.tsx'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
-import { postApi } from '../../lib/api.ts'
 import { contacts } from '../../lib/contact.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
+import { emptyPayment, isPaymentReady, sendPayment } from '../../lib/payment.ts'
 import BookingLayout from './BookingLayout.tsx'
 import BookingSummary from './BookingSummary.tsx'
 import { methodText } from './labels.ts'
@@ -62,7 +62,7 @@ function PayDeposit() {
   const bookingRef = (useParams().ref ?? '').toUpperCase()
   const [phone, setPhone] = useState('')
   const [booking, setBooking] = useState<Booking>()
-  const [receipt, setReceipt] = useState('')
+  const [payment, setPayment] = useState(emptyPayment)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -121,8 +121,8 @@ function PayDeposit() {
     setBusy(true)
     setError('')
     try {
-      await postApi(`/api/bookings/${bookingRef}/payment`, { phone, receipt_no: receipt })
-      setBooking({ ...booking, status: 'payment_submitted', receipt_no: receipt.trim() })
+      await sendPayment(`/api/bookings/${bookingRef}`, phone, payment)
+      setBooking({ ...booking, status: 'payment_submitted', receipt_no: payment.receipt.trim() })
       window.scrollTo({ top: 0, behavior: 'instant' })
     } catch (e) {
       setError((e as Error).message)
@@ -137,7 +137,7 @@ function PayDeposit() {
       barLabel="Deposit to send"
       barAmount={deposit}
       cta="I've sent it"
-      invalid={!receipt.trim()}
+      invalid={!isPaymentReady(payment)}
       error={error}
       busy={busy}
       onNext={send}
@@ -183,10 +183,10 @@ function PayDeposit() {
             reference={bookingRef}
             payid={booking.payid}
             payidName={booking.payid_name}
-            receipt={receipt}
+            payment={payment}
             showErrors={showErrors}
             onChange={(value) => {
-              setReceipt(value)
+              setPayment(value)
               setError('')
             }}
           />

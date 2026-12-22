@@ -10,6 +10,7 @@ import { postApi } from '../../lib/api.ts'
 import { contacts } from '../../lib/contact.ts'
 import { formatCutoff, formatDays, formatMoney } from '../../lib/format.ts'
 import { countItems, type Order } from '../../lib/order.ts'
+import { emptyPayment, isPaymentReady, sendPayment } from '../../lib/payment.ts'
 import DropLayout from './DropLayout.tsx'
 import OrderCard from './OrderCard.tsx'
 
@@ -50,7 +51,7 @@ function PayOrder() {
   // The details step passes the number along, so nobody types it twice.
   const [phone, setPhone] = useState<string>(useLocation().state?.phone ?? '')
   const [order, setOrder] = useState<PlacedOrder>()
-  const [receipt, setReceipt] = useState('')
+  const [payment, setPayment] = useState(emptyPayment)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -125,8 +126,8 @@ function PayOrder() {
     setBusy(true)
     setError('')
     try {
-      await postApi(`${path}/payment`, { phone, receipt_no: receipt })
-      setOrder({ ...order, status: 'payment_submitted', receipt_no: receipt.trim() })
+      await sendPayment(path, phone, payment)
+      setOrder({ ...order, status: 'payment_submitted', receipt_no: payment.receipt.trim() })
       window.scrollTo({ top: 0, behavior: 'instant' })
     } catch (e) {
       // The order may have been cancelled while this page was open.
@@ -142,7 +143,7 @@ function PayOrder() {
       step={3}
       order={order}
       cta="I've sent it"
-      invalid={!receipt.trim()}
+      invalid={!isPaymentReady(payment)}
       error={error}
       busy={busy}
       onNext={send}
@@ -161,10 +162,10 @@ function PayOrder() {
             reference={orderRef}
             payid={order.payid}
             payidName={order.payid_name}
-            receipt={receipt}
+            payment={payment}
             showErrors={showErrors}
             onChange={(value) => {
-              setReceipt(value)
+              setPayment(value)
               setError('')
             }}
           />

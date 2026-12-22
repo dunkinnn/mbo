@@ -14,6 +14,7 @@ import { isIdList, isObject, readText } from '../lib/input.ts'
 import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
+import { limitUpload } from '../lib/screenshots.ts'
 
 type Tier = { id: number; price_per_head_cents: number; mains_allowed: number; sides_allowed: number }
 
@@ -204,14 +205,14 @@ bookingRoutes.post('/:ref/lookup', limitTries, async (c) => {
   })
 })
 
-bookingRoutes.post('/:ref/payment', limitTries, async (c) => {
+bookingRoutes.post('/:ref/payment', limitTries, limitUpload, async (c) => {
   const db = c.env.DB
   const ref = c.req.param('ref')
-  const body: unknown = await c.req.json().catch(() => null)
+  const body = await c.req.parseBody().catch(() => null)
   const booking = await findBooking(db, ref, body)
   if (!booking) return c.json({ error: NOT_FOUND }, 404)
 
-  const receipt = isObject(body) && readText(body, 'receipt_no')
+  const receipt = body && readText(body, 'receipt_no')
   if (!receipt) return c.json({ error: 'Enter the receipt number from your bank.' }, 400)
 
   if (!canMoveBooking(booking.status, 'payment_submitted'))
@@ -219,6 +220,6 @@ bookingRoutes.post('/:ref/payment', limitTries, async (c) => {
 
   const { id, status, deposit_cents } = booking
   const target = { entity: 'booking' as const, id, ref, amountCents: deposit_cents, from: status }
-  const error = await submitPayment(db, target, receipt)
+  const error = await submitPayment(c.env, target, receipt, body.screenshot)
   return error ? c.json({ error }, 409) : c.json({ status: 'payment_submitted' })
 })

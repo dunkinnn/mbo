@@ -460,6 +460,20 @@
   font-size: 14px;
 }
 
+.receipt-shot {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.receipt-shot img {
+  max-width: 100%;
+  max-height: 320px;
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+}
+
 .booking-total {
   font-size: 32px;
   font-weight: 700;

@@ -20,6 +20,7 @@ export type Payment = {
   receipt_no: string
   status: 'submitted' | 'confirmed' | 'rejected'
   reject_reason: string | null
+  has_screenshot: 0 | 1
   created_at: string
 }
 

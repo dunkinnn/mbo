@@ -65,7 +65,7 @@ for (const from of statuses)
   test(`customer payment from ${from} is ${from === 'quoted' ? 'allowed' : 'refused'}`, async () => {
     const api = createApi()
     api.sqlite.prepare("UPDATE bookings SET status = ? WHERE ref = 'MBO-1043'").run(from)
-    const res = await api.post('/bookings/MBO-1043/payment', { phone: PHONE, receipt_no: '7AB1 22CD' })
+    const res = await api.pay('/bookings/MBO-1043', { phone: PHONE, receipt_no: '7AB1 22CD' })
     assert.equal(res.status, from === 'quoted' ? 200 : 409)
   })
 
@@ -79,7 +79,7 @@ test('a booking goes from request to completed', async () => {
   const path = `/admin/bookings/${data.ref}`
   assert.equal((await api.post(`${path}/quote`, { ...quote, dishes: [2, 5, 6], price_per_head_cents: 3400 })).status, 200)
 
-  const pay = (receipt_no: string) => api.post(`/bookings/${data.ref}/payment`, { phone: PHONE, receipt_no })
+  const pay = (receipt_no: string) => api.pay(`/bookings/${data.ref}`, { phone: PHONE, receipt_no })
   assert.equal((await pay('7AB1 22CD')).status, 200)
   assert.equal((await pay('7AB1 22CD')).status, 409, 'only one payment waits at a time')
 

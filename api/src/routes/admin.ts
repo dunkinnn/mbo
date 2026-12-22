@@ -109,6 +109,7 @@ adminRoutes.get('/bookings/:ref', async (c) => {
     db
       .prepare(
         `SELECT id, kind, amount_cents, receipt_no, status, reject_reason,
+           screenshot_url IS NOT NULL AS has_screenshot,
            strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
          FROM payments WHERE booking_id = ? ORDER BY id DESC`,
       )
@@ -256,6 +257,19 @@ const checkPayment = (result: 'confirmed' | 'rejected') => async (c: Context<Own
     return c.json({ error: 'That receipt number is already confirmed on another payment.' }, 409)
   }
 }
+
+adminRoutes.get('/payments/:id/screenshot', async (c) => {
+  const payment = await c.env.DB.prepare('SELECT screenshot_url FROM payments WHERE id = ?')
+    .bind(c.req.param('id'))
+    .first<{ screenshot_url: string | null }>()
+  const file = payment?.screenshot_url && (await c.env.FILES.get(payment.screenshot_url))
+  if (!file) return c.json({ error: 'There is no screenshot for this payment.' }, 404)
+  return c.body(file.body, 200, {
+    'Content-Type': file.httpMetadata?.contentType ?? 'application/octet-stream',
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+  })
+})
 
 adminRoutes.post('/payments/:id/confirm', checkPayment('confirmed'))
 adminRoutes.post('/payments/:id/reject', checkPayment('rejected'))

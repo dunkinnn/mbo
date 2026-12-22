@@ -13,6 +13,7 @@ function CheckPayment({ booking, payment, onDone }: Props) {
     `The description says ${booking.ref}`,
     `The sender name matches ${booking.name}`,
   ]
+  const screenshot = `${import.meta.env.VITE_API_URL}/api/admin/payments/${payment.id}/screenshot`
   const [ticked, setTicked] = useState<string[]>([])
   const { busy, error, send } = useAction(onDone)
 
@@ -34,6 +35,14 @@ function CheckPayment({ booking, payment, onDone }: Props) {
           <dd>{payment.receipt_no}</dd>
         </div>
       </dl>
+      {payment.has_screenshot ? (
+        <a href={screenshot} target="_blank" rel="noreferrer" className="receipt-shot">
+          <img src={screenshot} alt="" />
+          Open the customer's screenshot
+        </a>
+      ) : (
+        <p className="muted">The customer did not add a screenshot.</p>
+      )}
       <fieldset>
         <legend>Tick each one as you check</legend>
         {checks.map((check) => (

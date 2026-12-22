@@ -1,3 +1,5 @@
+import { saveScreenshot } from './screenshots.ts'
+
 type Target = { entity: 'booking' | 'order'; id: number; ref: string; amountCents: number; from: string }
 
 const kinds = { booking: 'deposit', order: 'drop' }
@@ -11,7 +13,8 @@ export const getWaitingReceipt = async (db: D1Database, entity: Target['entity']
 }
 
 // Saves the receipt for the owner to check, and returns a message when it cannot.
-export const submitPayment = async (db: D1Database, target: Target, receipt: string) => {
+export const submitPayment = async (env: Env, target: Target, receipt: string, file: unknown) => {
+  const db = env.DB
   const { entity, id, ref, amountCents, from } = target
 
   const used = await db
@@ -20,16 +23,19 @@ export const submitPayment = async (db: D1Database, target: Target, receipt: str
     .first()
   if (used) return 'That receipt number was already used. Check it and try again.'
 
+  const screenshot = await saveScreenshot(env.FILES, file)
+  if ('error' in screenshot) return screenshot.error
+
   const amount = (amountCents / 100).toLocaleString('en-AU')
   // Every insert checks the status again, so a second submit at the same moment saves nothing.
   const stillWaiting = `FROM ${entity}s WHERE id = ? AND status = ?`
   const results = await db.batch([
     db
       .prepare(
-        `INSERT INTO payments (kind, ${entity}_id, amount_cents, reference, receipt_no)
-         SELECT ?, id, ?, ref, ? ${stillWaiting}`,
+        `INSERT INTO payments (kind, ${entity}_id, amount_cents, reference, receipt_no, screenshot_url)
+         SELECT ?, id, ?, ref, ?, ? ${stillWaiting}`,
       )
-      .bind(kinds[entity], amountCents, receipt, id, from),
+      .bind(kinds[entity], amountCents, receipt, screenshot.key, id, from),
     db
       .prepare(
         `INSERT INTO status_history (entity, entity_id, from_status, to_status, actor)
@@ -46,5 +52,7 @@ export const submitPayment = async (db: D1Database, target: Target, receipt: str
       .prepare(`UPDATE ${entity}s SET status = 'payment_submitted' WHERE id = ? AND status = ?`)
       .bind(id, from),
   ])
-  return results.at(-1)?.meta.changes ? null : `This ${entity} is not waiting for a payment.`
+  if (results.at(-1)?.meta.changes) return null
+  if (screenshot.key) await env.FILES.delete(screenshot.key)
+  return `This ${entity} is not waiting for a payment.`
 }

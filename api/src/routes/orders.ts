@@ -6,6 +6,7 @@ import { isObject, readText } from '../lib/input.ts'
 import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
+import { limitUpload } from '../lib/screenshots.ts'
 
 type Line = { item_id: number; qty: number }
 
@@ -153,20 +154,20 @@ orderRoutes.post('/:ref/lookup', limitTries, async (c) => {
   })
 })
 
-orderRoutes.post('/:ref/payment', limitTries, async (c) => {
+orderRoutes.post('/:ref/payment', limitTries, limitUpload, async (c) => {
   const db = c.env.DB
   const ref = c.req.param('ref')
-  const body: unknown = await c.req.json().catch(() => null)
+  const body = await c.req.parseBody().catch(() => null)
   const order = await findOrder(db, ref, body)
   if (!order) return c.json({ error: NOT_FOUND }, 404)
 
-  const receipt = isObject(body) && readText(body, 'receipt_no')
+  const receipt = body && readText(body, 'receipt_no')
   if (!receipt) return c.json({ error: 'Enter the receipt number from your bank.' }, 400)
   if (!canMoveOrder(order.status, 'payment_submitted'))
     return c.json({ error: 'This order is not waiting for a payment.' }, 409)
 
   const { id, status, total_cents } = order
   const target = { entity: 'order' as const, id, ref, amountCents: total_cents, from: status }
-  const error = await submitPayment(db, target, receipt)
+  const error = await submitPayment(c.env, target, receipt, body.screenshot)
   return error ? c.json({ error }, 409) : c.json({ status: 'payment_submitted' })
 })

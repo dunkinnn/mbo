@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { limits } from '../../../../shared/booking.ts'
+import { screenshotTypes } from '../../../../shared/screenshot.ts'
+import { screenshotProblem, type PaymentForm } from '../../lib/payment.ts'
 import Field from './Field.tsx'
 
 type CopyRowProps = { label: string; value: string; note?: string }
@@ -33,12 +35,12 @@ type Props = {
   reference: string
   payid: string
   payidName: string
-  receipt: string
+  payment: PaymentForm
   showErrors: boolean
-  onChange: (receipt: string) => void
+  onChange: (payment: PaymentForm) => void
 }
 
-function PayPanel({ amount, reference, payid, payidName, receipt, showErrors, onChange }: Props) {
+function PayPanel({ amount, reference, payid, payidName, payment, showErrors, onChange }: Props) {
   return (
     <div className="pay-grid">
       <div className="payid">
@@ -50,19 +52,30 @@ function PayPanel({ amount, reference, payid, payidName, receipt, showErrors, on
         <CopyRow label="PayID (mobile)" value={payid} note={`Name: ${payidName}`} />
         <CopyRow label="Put this in the description" value={reference} />
       </div>
-      <Field
-        label="Receipt or transaction number from your bank"
-        hint="required"
-        autoComplete="off"
-        placeholder="e.g. 8XK2 29QA"
-        help="It's on your bank's payment confirmation. MBO uses it to match your payment."
-        maxLength={limits.receipt_no}
-        value={receipt}
-        onChange={(e) => onChange(e.target.value)}
-        error={
-          showErrors && !receipt.trim() && 'enter the receipt number so MBO can find your payment.'
-        }
-      />
+      <div className="pay-fields">
+        <Field
+          label="Receipt or transaction number from your bank"
+          hint="required"
+          autoComplete="off"
+          placeholder="e.g. 8XK2 29QA"
+          help="It's on your bank's payment confirmation. MBO uses it to match your payment."
+          maxLength={limits.receipt_no}
+          value={payment.receipt}
+          onChange={(e) => onChange({ ...payment, receipt: e.target.value })}
+          error={
+            showErrors && !payment.receipt.trim() && 'enter the receipt number so MBO can find your payment.'
+          }
+        />
+        <Field
+          label="Screenshot of the receipt"
+          hint="optional"
+          type="file"
+          accept={screenshotTypes.join()}
+          help="Only MBO can see it."
+          onChange={(e) => onChange({ ...payment, screenshot: e.target.files?.[0] ?? null })}
+          error={screenshotProblem(payment.screenshot)}
+        />
+      </div>
     </div>
   )
 }

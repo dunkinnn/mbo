@@ -85,11 +85,13 @@ export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
 
 // Throws an error with a message that is safe to show on the page.
 export async function postApi<T>(path: string, body: unknown): Promise<T> {
+  const isForm = body instanceof FormData
   const res = await fetch(import.meta.env.VITE_API_URL + path, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    // The browser sets its own content type for a form with a file.
+    headers: isForm ? undefined : { 'Content-Type': 'application/json' },
+    body: isForm ? body : JSON.stringify(body),
   }).catch(() => null)
   const data = await res?.json().catch(() => null)
   if (!res?.ok || !data) throw new Error(data?.error ?? 'Something went wrong. Please try again.')
