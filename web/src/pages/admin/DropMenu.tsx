@@ -226,6 +226,9 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
     editor.goTo(`${item.key}-name`, { key: item.key })
   }
 
+  const saveLabel = week.status === 'live' ? 'Save to site' : 'Save draft'
+  const saveItem = { label: saveLabel, busy, error, run: () => (dirty ? submit(false) : editor.close()) }
+
   if (week.status === 'closed') return <p className={`${card} p-5`}>This week is closed, so it cannot change.</p>
 
   return (
@@ -277,6 +280,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
             key={item.key}
             item={item}
             editor={editor}
+            save={saveItem}
             onChange={(update) => change(item.key, update)}
             onRemove={() => {
               setItems((old) => old.filter((other) => other.key !== item.key))
@@ -299,7 +303,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
           autoFocus={Boolean(saved)}
           onClick={() => !busy && submit(false)}
         >
-          {busy ? 'Saving...' : week.status === 'live' ? 'Save to site' : 'Save draft'}
+          {busy ? 'Saving...' : saveLabel}
         </button>
         {week.status === 'draft' && (
           <button

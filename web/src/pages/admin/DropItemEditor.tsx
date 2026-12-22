@@ -1,5 +1,6 @@
 import { LOW_STOCK } from '../../lib/api.ts'
 import ItemCard from './ItemCard.tsx'
+import type { SaveAction } from './ItemDialog.tsx'
 import type { Editor } from './use-editor.ts'
 
 export type ItemForm = {
@@ -23,13 +24,27 @@ const siteShows = ({ active, stock, held }: ItemForm) => {
   return left <= LOW_STOCK ? `Only ${left} left` : `${left} left`
 }
 
-type Props = { item: ItemForm; editor: Editor; onChange: (change: Partial<ItemForm>) => void; onRemove: () => void }
+type Props = {
+  item: ItemForm
+  editor: Editor
+  save: SaveAction
+  onChange: (change: Partial<ItemForm>) => void
+  onRemove: () => void
+}
 
-function DropItemEditor({ item, editor, onChange, onRemove }: Props) {
+function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
   const shows = siteShows(item)
 
   return (
-    <ItemCard item={item} editor={editor} status={shows} good={shows.endsWith('left')} onChange={onChange}>
+    <ItemCard
+      item={item}
+      editor={editor}
+      status={shows}
+      good={shows.endsWith('left')}
+      save={save}
+      onChange={onChange}
+      onRemove={onRemove}
+    >
       <div className="grid grid-cols-2 gap-3">
         <label className="fld">
           Price ($)

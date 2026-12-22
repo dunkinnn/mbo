@@ -97,7 +97,9 @@ todayRoutes.get('/calendar', async (c) => {
   const month = c.req.query('month') || melbourneDate(Date.now()).slice(0, 7)
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return c.json({ error: 'Unknown month.' }, 400)
   const [from, to] = [`${month}-01`, `${month}-31`]
-  const [bookings, pickups, range] = await Promise.all([
+  const today = melbourneDate(Date.now())
+  const thisMonth = today.slice(0, 7)
+  const [bookings, pickups, first, planned] = await Promise.all([
     db
       .prepare(
         `SELECT ref, status, occasion, event_date, guests FROM bookings
@@ -109,20 +111,26 @@ todayRoutes.get('/calendar', async (c) => {
     pickupDays(db, from, to),
     db
       .prepare(
-        `SELECT (SELECT MIN(created_at) FROM (SELECT created_at FROM bookings UNION ALL SELECT created_at FROM orders)) AS started,
-           (SELECT MAX(event_date) FROM bookings WHERE status NOT IN ('declined', 'cancelled')) AS last_event`,
+        `SELECT MIN(created_at) AS started
+         FROM (SELECT created_at FROM bookings UNION ALL SELECT created_at FROM orders)`,
       )
-      .first<{ started: string | null; last_event: string | null }>(),
+      .first<{ started: string | null }>(),
+    db
+      .prepare(
+        `SELECT substr(event_date, 1, 7) AS month FROM bookings WHERE status NOT IN ('declined', 'cancelled')
+         UNION
+         SELECT substr(d.value, 1, 7) FROM drop_weeks w JOIN json_each(w.pickup_days) d WHERE w.status <> 'draft'`,
+      )
+      .all<{ month: string }>(),
   ])
-  const today = melbourneDate(Date.now())
   // The database saves times in UTC.
-  const started = range?.started ? melbourneDate(Date.parse(`${range.started.replace(' ', 'T')}Z`)) : today
-  const nextYear = addMonths(today.slice(0, 7), 12)
-  const lastEvent = range?.last_event?.slice(0, 7) ?? ''
+  const started = first?.started ? melbourneDate(Date.parse(`${first.started.replace(' ', 'T')}Z`)) : today
+  const months = new Set([month, thisMonth, ...planned.results.map((row) => row.month)])
+  for (let past = started.slice(0, 7); past < thisMonth; past = addMonths(past, 1)) months.add(past)
   return c.json({
     month,
-    first_month: started.slice(0, 7),
-    last_month: lastEvent > nextYear ? lastEvent : nextYear,
+    // Every month so far, and later ones only when something is planned.
+    months: [...months].sort(),
     today,
     bookings: bookings.results,
     pickups: pickups.results,

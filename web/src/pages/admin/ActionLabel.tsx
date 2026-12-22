@@ -2,6 +2,7 @@ import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 
 const icons = {
+  Edit: 'edit',
   Reply: 'reply',
   View: 'eye',
   'Check payment': 'receipt',

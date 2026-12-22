@@ -11,9 +11,8 @@ import { card } from './styles.ts'
 type CalendarData = {
   month: string
   today: string
-  // The first booking or order, up to the last event or a year ahead.
-  first_month: string
-  last_month: string
+  // Every month so far, and later ones only when something is planned.
+  months: string[]
   bookings: Omit<BookingRow, 'name' | 'total_cents'>[]
   pickups: PickupDay[]
 }
@@ -27,22 +26,14 @@ const blanks = (count: number) =>
 
 const countText = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
-// Also lists a month outside the range when its address is opened.
-const monthsBetween = (first: string, last: string, open: string) => {
-  const months = open < first ? [open] : []
-  for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month)
-  return open > last ? [...months, open] : months
-}
-
 function Calendar() {
   const month = useSearchParams()[0].get('month') ?? ''
   const request = useApi<CalendarData>(`/api/admin/calendar?${new URLSearchParams({ month })}`)
   return <AdminLayout request={request}>{request.data && <Month {...request.data} />}</AdminLayout>
 }
 
-function Month({ month, today, first_month, last_month, bookings, pickups }: CalendarData) {
+function Month({ month, today, months, bookings, pickups }: CalendarData) {
   const navigate = useNavigate()
-  const months = monthsBetween(first_month, last_month, month)
   const first = `${month}-01`
   const days = Array.from({ length: daysBetween(first, `${addMonths(month, 1)}-01`) }, (_, i) => addDays(first, i))
   const before = daysBetween(mondayOf(first), first)
@@ -59,10 +50,7 @@ function Month({ month, today, first_month, last_month, bookings, pickups }: Cal
       <PageTitle title="Calendar" note={summary.join(' · ') || 'Nothing planned this month'}>
         <label className="fld">
           <span className="visually-hidden">Show month</span>
-          <select
-            value={month}
-            onChange={(e) => navigate(`?month=${e.target.value}`)}
-          >
+          <select value={month} onChange={(e) => navigate(`?month=${e.target.value}`)}>
             {years.map((year) => (
               <optgroup key={year} label={year}>
                 {months

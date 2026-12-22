@@ -32,10 +32,11 @@ export const useEditor = (dirty: boolean, onFixed: () => void) => {
 
   return {
     openKey,
-    toggle: (key: string, open: boolean) => setOpenKey((old) => (open ? key : old === key ? '' : old)),
-    // Opens the item when there is one, then moves to the field.
-    goTo: (id: string, { key, wrong = false }: { key?: string; wrong?: boolean } = {}) => {
-      if (key) setOpenKey(key)
+    open: setOpenKey,
+    close: () => setOpenKey(''),
+    // Opens the item the field is in, or closes the open one, then moves to the field.
+    goTo: (id: string, { key = '', wrong = false }: { key?: string; wrong?: boolean } = {}) => {
+      setOpenKey(key)
       setTarget({ id, wrong })
     },
     field: (id: string) => {
@@ -43,7 +44,7 @@ export const useEditor = (dirty: boolean, onFixed: () => void) => {
       return {
         id,
         'aria-invalid': wrong || undefined,
-        'aria-describedby': wrong ? 'save-message' : undefined,
+        'aria-describedby': wrong ? 'save-message item-message' : undefined,
         onInput: wrong
           ? () => {
               setTarget(undefined)

@@ -172,6 +172,12 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
     editor.goTo(`${dish.key}-name`, { key: dish.key })
   }
 
+  const saveDish = { label: 'Save changes', busy, error, run: () => (dirty ? submit() : editor.close()) }
+  const removeDish = ({ key, kind }: DishForm) => {
+    setDishes((old) => old.filter((other) => other.key !== key))
+    editor.goTo(`${kind}-title`)
+  }
+
   return (
     <>
       <PageTitle
@@ -273,7 +279,9 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
                   editor={editor}
                   status={dish.active ? 'On website' : 'Hidden'}
                   good={dish.active}
+                  save={saveDish}
                   onChange={(update) => changeDish(dish.key, update)}
+                  onRemove={() => removeDish(dish)}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <label className="flex min-h-11 items-center gap-2.5 font-medium">
@@ -286,14 +294,7 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
                       Show on the website
                     </label>
                     {!dish.used && (
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => {
-                          setDishes((old) => old.filter((other) => other.key !== dish.key))
-                          editor.goTo(`${kind}-title`)
-                        }}
-                      >
+                      <button type="button" className="btn btn-danger" onClick={() => removeDish(dish)}>
                         Remove<span className="visually-hidden"> {dish.name || 'new dish'}</span>
                       </button>
                     )}

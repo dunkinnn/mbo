@@ -69,8 +69,12 @@ test('the calendar shows one month without closed bookings', async () => {
   ])
   assert.equal((await api.get('/admin/calendar?month=2030-13')).status, 400)
   const { data } = await api.get('/admin/calendar')
-  assert.equal(data.first_month, data.today.slice(0, 7), 'starts at the first booking or order')
-  assert.equal(data.last_month, '2030-01', 'reaches the last event')
+  const thisMonth = data.today.slice(0, 7)
+  assert.deepEqual(data.months, [thisMonth, '2030-01'], 'leaves out later months with nothing planned')
+  api.sqlite.exec("UPDATE bookings SET created_at = datetime('now', '-70 days')")
+  const { months } = (await api.get('/admin/calendar')).data
+  assert.equal(months.at(-2), thisMonth)
+  assert.ok(months.length > 3, 'starts at the first booking or order')
 })
 
 test('customers show only confirmed bookings and orders', async () => {
