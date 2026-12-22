@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../../lib/api.ts'
 import { formatDateTime, formatEventDate, formatLongDay, formatMoney } from '../../lib/format.ts'
+import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import { listFood, weekLabel, type DropOrderDetails, type WeekRow } from './drop.ts'
 import PackingList from './PackingList.tsx'
@@ -101,7 +102,7 @@ function DropOrders() {
                 <th>Total</th>
                 <th>Status</th>
                 <th>
-                  <span className="visually-hidden">Action</span>
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -126,16 +127,21 @@ function DropOrders() {
                     {order.status === 'paid' ? (
                       <button
                         type="button"
-                        className="btn btn-plain"
+                        className="btn btn-plain btn-icon"
                         disabled={busy}
-                        onClick={() => send(`/orders/${order.ref}/picked-up`)}
+                        onClick={() =>
+                          window.confirm(`Mark ${order.ref} as picked up? This cannot be undone.`) &&
+                          send(`/orders/${order.ref}/picked-up`)
+                        }
                       >
-                        Mark picked up<span className="visually-hidden"> {order.ref}</span>
+                        <ActionLabel action="Mark picked up" of={order.ref} />
                       </button>
                     ) : (
-                      <Link to={`/admin/drop/${order.ref}`} className="btn btn-plain">
-                        {order.status === 'payment_submitted' ? 'Check payment' : 'View'}
-                        <span className="visually-hidden"> {order.ref}</span>
+                      <Link to={`/admin/drop/${order.ref}`} className="btn btn-plain btn-icon">
+                        <ActionLabel
+                          action={order.status === 'payment_submitted' ? 'Check payment' : 'View'}
+                          of={order.ref}
+                        />
                       </Link>
                     )}
                   </td>

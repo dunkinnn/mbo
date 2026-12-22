@@ -1,5 +1,6 @@
 import type { Method } from '../../../../shared/booking.ts'
 import type { BookingStatus } from '../../../../shared/status.ts'
+import type { Action } from './ActionLabel.tsx'
 import { formatEventDate, formatMoney, formatTime } from '../../lib/format.ts'
 
 export type BookingRow = {
@@ -48,7 +49,7 @@ export type BookingDetails = BookingRow & {
   prep: string[]
 }
 
-export const statusText: Record<BookingStatus, { label: string; action: string; next: string }> = {
+export const statusText: Record<BookingStatus, { label: string; action: Action; next: string }> = {
   requested: {
     label: 'Needs reply',
     action: 'Reply',

@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
+import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import SearchBox from './SearchBox.tsx'
 
@@ -57,7 +58,7 @@ function Customers() {
                 <th>Next or last</th>
                 <th>Type</th>
                 <th>
-                  <span className="visually-hidden">Action</span>
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -83,19 +84,19 @@ function Customers() {
                   <td data-label="Type">{typeOf(customer)}</td>
                   <td>
                     <div className="contact-buttons">
-                      <a href={`tel:${customer.phone.replaceAll(' ', '')}`} className="btn btn-plain">
-                        Call<span className="visually-hidden"> {customer.name}</span>
+                      <a href={`tel:${customer.phone.replaceAll(' ', '')}`} className="btn btn-plain btn-icon">
+                        <ActionLabel action="Call" of={customer.name} />
                       </a>
                       {customer.email && (
-                        <a href={`mailto:${customer.email}`} className="btn btn-plain">
-                          Email<span className="visually-hidden"> {customer.name}</span>
+                        <a href={`mailto:${customer.email}`} className="btn btn-plain btn-icon">
+                          <ActionLabel action="Email" of={customer.name} />
                         </a>
                       )}
                       <Link
                         to={`/admin/bookings?${new URLSearchParams({ q: customer.name })}`}
-                        className="btn btn-plain"
+                        className="btn btn-plain btn-icon"
                       >
-                        Bookings<span className="visually-hidden"> of {customer.name}</span>
+                        <ActionLabel action="Bookings" of={customer.name} />
                       </Link>
                     </div>
                   </td>

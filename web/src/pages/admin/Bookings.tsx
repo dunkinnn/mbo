@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { BookingStatus } from '../../../../shared/status.ts'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
+import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import { statusText, type BookingRow } from './bookings.ts'
 import SearchBox from './SearchBox.tsx'
@@ -60,7 +61,7 @@ function Bookings() {
                 <th>Total</th>
                 <th>Status</th>
                 <th>
-                  <span className="visually-hidden">Action</span>
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -81,9 +82,8 @@ function Bookings() {
                     <StatusBadge status={row.status} />
                   </td>
                   <td>
-                    <Link to={`/admin/bookings/${row.ref}`} className="btn btn-plain">
-                      {statusText[row.status].action}
-                      <span className="visually-hidden"> {row.ref}</span>
+                    <Link to={`/admin/bookings/${row.ref}`} className="btn btn-plain btn-icon">
+                      <ActionLabel action={statusText[row.status].action} of={row.ref} />
                     </Link>
                   </td>
                 </tr>
