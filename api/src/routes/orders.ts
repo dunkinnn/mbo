@@ -3,6 +3,7 @@ import { cleanPhone } from '../../../shared/booking.ts'
 import { UNPAID_HOLD_HOURS } from '../../../shared/drop.ts'
 import { canMoveOrder, type OrderStatus } from '../../../shared/status.ts'
 import { isObject, readText } from '../lib/input.ts'
+import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
 
@@ -126,7 +127,7 @@ orderRoutes.post('/', async (c) => {
 })
 
 // This is a POST so the mobile number stays out of the URL.
-orderRoutes.post('/:ref/lookup', async (c) => {
+orderRoutes.post('/:ref/lookup', limitTries, async (c) => {
   const db = c.env.DB
   const order = await findOrder(db, c.req.param('ref'), await c.req.json().catch(() => null))
   if (!order) return c.json({ error: NOT_FOUND }, 404)
@@ -152,7 +153,7 @@ orderRoutes.post('/:ref/lookup', async (c) => {
   })
 })
 
-orderRoutes.post('/:ref/payment', async (c) => {
+orderRoutes.post('/:ref/payment', limitTries, async (c) => {
   const db = c.env.DB
   const ref = c.req.param('ref')
   const body: unknown = await c.req.json().catch(() => null)

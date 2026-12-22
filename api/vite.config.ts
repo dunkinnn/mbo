@@ -3,7 +3,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [cloudflare()],
-  server: { port: 8787, strictPort: true },
+  // The API sends its own CORS headers, so the dev server must not answer first.
+  server: { port: 8787, strictPort: true, cors: false },
   build: {
     minify: true,
   },

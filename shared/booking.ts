@@ -16,6 +16,7 @@ export const limits = {
   address: 200,
   dietary_notes: 1000,
   receipt_no: 40,
+  reason: 500,
 }
 
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)

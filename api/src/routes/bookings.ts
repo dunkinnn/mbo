@@ -10,7 +10,8 @@ import {
   type Occasion,
 } from '../../../shared/booking.ts'
 import { canMoveBooking, type BookingStatus } from '../../../shared/status.ts'
-import { isObject, readText } from '../lib/input.ts'
+import { isIdList, isObject, readText } from '../lib/input.ts'
+import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
 
@@ -29,9 +30,6 @@ type BookingRow = {
   total_cents: number
   deposit_cents: number
 }
-
-const isIdList = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.every(Number.isInteger) && new Set(value).size === value.length
 
 const isRealDate = (value: string) => {
   const date = new Date(`${value}T00:00:00Z`)
@@ -188,7 +186,7 @@ bookingRoutes.post('/', async (c) => {
 })
 
 // This is a POST so the mobile number stays out of the URL.
-bookingRoutes.post('/:ref/lookup', async (c) => {
+bookingRoutes.post('/:ref/lookup', limitTries, async (c) => {
   const db = c.env.DB
   const booking = await findBooking(db, c.req.param('ref'), await c.req.json().catch(() => null))
   if (!booking) return c.json({ error: NOT_FOUND }, 404)
@@ -206,7 +204,7 @@ bookingRoutes.post('/:ref/lookup', async (c) => {
   })
 })
 
-bookingRoutes.post('/:ref/payment', async (c) => {
+bookingRoutes.post('/:ref/payment', limitTries, async (c) => {
   const db = c.env.DB
   const ref = c.req.param('ref')
   const body: unknown = await c.req.json().catch(() => null)

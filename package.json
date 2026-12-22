@@ -1,5 +1,6 @@
 {
   "name": "mbo",
   "private": true,
+  "type": "module",
   "workspaces": ["web", "api"]
 }
