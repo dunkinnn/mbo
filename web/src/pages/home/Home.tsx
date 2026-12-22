@@ -51,7 +51,7 @@ function Home() {
       <SiteHeader />
 
       <main>
-        <section id="catering" className="container hero" aria-labelledby="hero-title">
+        <section className="container hero" aria-labelledby="hero-title">
           <div className="hero-text">
             <h1 id="hero-title" className="display">
               Catering that feeds <span>the whole</span> party

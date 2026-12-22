@@ -26,6 +26,10 @@ function SiteHeader() {
         </button>
         <nav id="main-nav" aria-label="Main" className={open ? 'site-nav open' : 'site-nav'}>
           <div className="site-nav-links">
+            <Link to="/book/1">
+              Catering
+              <Icon name="arrow" size={18} />
+            </Link>
             {sectionLinks.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
                 {link.text}

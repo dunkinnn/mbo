@@ -23,6 +23,9 @@ function SiteFooter() {
         <nav aria-label="Footer">
           <h2>Explore</h2>
           <ul>
+            <li>
+              <Link to="/book/1">Catering</Link>
+            </li>
             {sectionLinks.map((link) => (
               <li key={link.href}>
                 <a href={link.href}>{link.text}</a>
