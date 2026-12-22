@@ -201,11 +201,7 @@ function MenuForm({ menu, busy, error, saved, focus, onSave, onProblem }: FormPr
       <PageTitle
         title="Menu and prices"
         note="Saved changes show on the website straight away. Old bookings keep their price."
-      >
-        <a href="/" target="_blank" className="btn btn-plain">
-          Preview site<span className="visually-hidden"> (opens a new tab)</span>
-        </a>
-      </PageTitle>
+      />
 
       <div className={columns}>
         <Card title="Price per person" note="What each guest group pays, and how many dishes that price includes.">
@@ -339,7 +335,6 @@ function MenuForm({ menu, busy, error, saved, focus, onSave, onProblem }: FormPr
           )
         })}
       </div>
-
     </>
   )
 }
