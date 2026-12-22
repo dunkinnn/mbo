@@ -109,8 +109,8 @@ function Customers() {
             {search ? 'No customers match. Try another name or number.' : 'No customers yet.'}
           </p>
         )}
+        <p className="table-foot muted">Orders and totals count booked events and paid drop orders only.</p>
       </section>
-      <p className="muted">Orders and totals count booked events and paid drop orders only.</p>
     </AdminLayout>
   )
 }

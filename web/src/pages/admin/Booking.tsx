@@ -72,126 +72,128 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
         <StatusBadge status={status} />
       </div>
 
-      <Progress status={status} />
+      <div className="panel sheet">
+        <Progress status={status} />
 
-      <div className="booking-columns">
-        <div>
-          {status === 'requested' && (
-            <>
-              {event}
-              <ConfirmMenu booking={booking} onDone={onDone} />
-            </>
-          )}
-          {status === 'payment_submitted' && waiting && (
-            <CheckPayment
-              reference={ref}
-              name={booking.name}
-              payment={waiting}
-              after="This moves the booking to Paid and booked."
-              rejectNote="The customer sees this in the email."
-              onDone={onDone}
-            />
-          )}
-          {status === 'quoted' && email && (
-            <section className="panel">
-              <h2>Email the deposit details</h2>
-              <p>
-                This opens your email app with the {formatMoney(deposit_cents)} deposit, your PayID and the
-                payment link already written. Check it, then press send.
+        <div className="booking-columns">
+          <div>
+            {status === 'requested' && (
+              <>
+                {event}
+                <ConfirmMenu booking={booking} onDone={onDone} />
+              </>
+            )}
+            {status === 'payment_submitted' && waiting && (
+              <CheckPayment
+                reference={ref}
+                name={booking.name}
+                payment={waiting}
+                after="This moves the booking to Paid and booked."
+                rejectNote="The customer sees this in the email."
+                onDone={onDone}
+              />
+            )}
+            {status === 'quoted' && email && (
+              <section className="panel">
+                <h2>Email the deposit details</h2>
+                <p>
+                  This opens your email app with the {formatMoney(deposit_cents)} deposit, your PayID and the
+                  payment link already written. Check it, then press send.
+                </p>
+                <div className="actions">
+                  <a href={email} className="btn btn-main">
+                    Email deposit details
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {status === 'booked' && (
+              <section className="panel">
+                <PrepList reference={ref} saved={booking.prep} />
+              </section>
+            )}
+
+            {status !== 'requested' && event}
+
+            {booking.payments.length > 0 && (
+              <section className="panel">
+                <h2>Payments</h2>
+                <Rows
+                  rows={booking.payments.map((payment) => [
+                    `Deposit · receipt ${payment.receipt_no}`,
+                    `${paymentText[payment.status]} · ${formatMoney(payment.amount_cents)}`,
+                  ])}
+                />
+              </section>
+            )}
+
+            {error && (
+              <p className="admin-error" role="alert">
+                {error}
               </p>
-              <div className="actions">
-                <a href={email} className="btn btn-main">
-                  Email deposit details
+            )}
+            <div className="actions">
+              {/* A new request is declined in the menu panel instead. */}
+              {status !== 'requested' && canMoveBooking(status, 'cancelled') && (
+                <ReasonForm
+                  open="Cancel booking"
+                  label="Why is it cancelled? The customer sees this in the email. Send any refund in your bank app."
+                  submit="Cancel booking"
+                  busy={busy}
+                  onSend={(reason) => send(`/bookings/${ref}/cancel`, { reason })}
+                />
+              )}
+              {status === 'booked' && (
+                <button
+                  type="button"
+                  className="btn btn-main"
+                  disabled={busy}
+                  onClick={() => send(`/bookings/${ref}/complete`)}
+                >
+                  {busy ? 'Saving...' : 'Mark event completed'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <section className="panel">
+              <h2>Customer</h2>
+              <Rows
+                rows={[
+                  ['Name', booking.name],
+                  ['Mobile', booking.phone],
+                  ['Email', booking.email],
+                  ['Instagram', booking.instagram && `@${booking.instagram}`],
+                  ['Suburb', booking.suburb],
+                  ['Other bookings', booking.other_bookings ? String(booking.other_bookings) : 'None'],
+                ]}
+              />
+              <div className="contact-buttons">
+                {email && (
+                  <a href={email} className="btn btn-plain">
+                    Email customer
+                  </a>
+                )}
+                <a href={`tel:${booking.phone.replaceAll(' ', '')}`} className="btn btn-plain">
+                  Call
                 </a>
               </div>
             </section>
-          )}
 
-          {status === 'booked' && (
             <section className="panel">
-              <PrepList reference={ref} saved={booking.prep} />
-            </section>
-          )}
-
-          {status !== 'requested' && event}
-
-          {booking.payments.length > 0 && (
-            <section className="panel">
-              <h2>Payments</h2>
+              <h2>Total</h2>
+              <p className="booking-total">{formatMoney(total_cents)}</p>
               <Rows
-                rows={booking.payments.map((payment) => [
-                  `Deposit · receipt ${payment.receipt_no}`,
-                  `${paymentText[payment.status]} · ${formatMoney(payment.amount_cents)}`,
-                ])}
+                rows={[
+                  ['Price', `${guests} × ${formatMoney(booking.price_per_head_cents)}`],
+                  ['Deposit', deposit_cents ? formatMoney(deposit_cents) : 'Not set yet'],
+                  ['Balance on the day', deposit_cents ? formatMoney(total_cents - deposit_cents) : null],
+                ]}
               />
             </section>
-          )}
-
-          {error && (
-            <p className="admin-error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="actions">
-            {/* A new request is declined in the menu panel instead. */}
-            {status !== 'requested' && canMoveBooking(status, 'cancelled') && (
-              <ReasonForm
-                open="Cancel booking"
-                label="Why is it cancelled? The customer sees this in the email. Send any refund in your bank app."
-                submit="Cancel booking"
-                busy={busy}
-                onSend={(reason) => send(`/bookings/${ref}/cancel`, { reason })}
-              />
-            )}
-            {status === 'booked' && (
-              <button
-                type="button"
-                className="btn btn-main"
-                disabled={busy}
-                onClick={() => send(`/bookings/${ref}/complete`)}
-              >
-                {busy ? 'Saving...' : 'Mark event completed'}
-              </button>
-            )}
           </div>
-        </div>
-
-        <div>
-          <section className="panel">
-            <h2>Customer</h2>
-            <Rows
-              rows={[
-                ['Name', booking.name],
-                ['Mobile', booking.phone],
-                ['Email', booking.email],
-                ['Instagram', booking.instagram && `@${booking.instagram}`],
-                ['Suburb', booking.suburb],
-                ['Other bookings', booking.other_bookings ? String(booking.other_bookings) : 'None'],
-              ]}
-            />
-            <div className="contact-buttons">
-              {email && (
-                <a href={email} className="btn btn-plain">
-                  Email customer
-                </a>
-              )}
-              <a href={`tel:${booking.phone.replaceAll(' ', '')}`} className="btn btn-plain">
-                Call
-              </a>
-            </div>
-          </section>
-
-          <section className="panel">
-            <h2>Total</h2>
-            <p className="booking-total">{formatMoney(total_cents)}</p>
-            <Rows
-              rows={[
-                ['Price', `${guests} × ${formatMoney(booking.price_per_head_cents)}`],
-                ['Deposit', deposit_cents ? formatMoney(deposit_cents) : 'Not set yet'],
-                ['Balance on the day', deposit_cents ? formatMoney(total_cents - deposit_cents) : null],
-              ]}
-            />
-          </section>
         </div>
       </div>
     </>

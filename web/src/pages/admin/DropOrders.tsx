@@ -51,28 +51,27 @@ function DropOrders() {
         </p>
       )}
 
-      {week && (
-        <dl className="stats">
-          {days.map((day) => {
-            const forDay = toMake.filter((order) => order.pickup_day === day)
-            const items = forDay.flatMap((order) => order.lines).reduce((sum, line) => sum + line.qty, 0)
-            return (
-              <div key={day} className="panel">
-                <dt>{formatLongDay(day)}</dt>
-                <dd>{plural(items, 'item')}</dd>
-                <dd className="muted">{plural(forDay.length, 'order')} to hand over</dd>
-              </div>
-            )
-          })}
-          <div className="panel">
-            <dt>Paid this week</dt>
-            <dd>{formatMoney(paidTotal)}</dd>
-            <dd className="muted">{plural(toCheck, 'payment')} to check</dd>
-          </div>
-        </dl>
-      )}
-
       <section className="panel booking-table">
+        {week && (
+          <dl className="stats">
+            {days.map((day) => {
+              const forDay = toMake.filter((order) => order.pickup_day === day)
+              const items = forDay.flatMap((order) => order.lines).reduce((sum, line) => sum + line.qty, 0)
+              return (
+                <div key={day}>
+                  <dt>{formatLongDay(day)}</dt>
+                  <dd>{plural(items, 'item')}</dd>
+                  <dd className="muted">{plural(forDay.length, 'order')} to hand over</dd>
+                </div>
+              )
+            })}
+            <div>
+              <dt>Paid this week</dt>
+              <dd>{formatMoney(paidTotal)}</dd>
+              <dd className="muted">{plural(toCheck, 'payment')} to check</dd>
+            </div>
+          </dl>
+        )}
         <div className="table-bar">
           <h2>
             Orders <span className="muted">({orders.length})</span>
