@@ -4,8 +4,12 @@ import { useApi, type Dish, type Tier } from '../../lib/api.ts'
 import { toCents } from '../../lib/format.ts'
 import { tierLabel } from '../../lib/tiers.ts'
 import AdminLayout from './AdminLayout.tsx'
+import Card from './Card.tsx'
+import DishList from './DishList.tsx'
 import ItemCard from './ItemCard.tsx'
+import PageTitle from './PageTitle.tsx'
 import SaveBar from './SaveBar.tsx'
+import { checkbox, columns } from './styles.ts'
 import { useAction } from './use-action.ts'
 import { useEditor } from './use-editor.ts'
 
@@ -170,23 +174,18 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
 
   return (
     <>
-      <div className="admin-title">
-        <div>
-          <h1>Menu and prices</h1>
-          <p className="muted">Saved changes show on the website straight away. Old bookings keep their price.</p>
-        </div>
+      <PageTitle
+        title="Menu and prices"
+        note="Saved changes show on the website straight away. Old bookings keep their price."
+      >
         <a href="/" target="_blank" className="btn btn-plain">
           Preview site<span className="visually-hidden"> (opens a new tab)</span>
         </a>
-      </div>
+      </PageTitle>
 
-      <div className="card-grid">
-        <section className="panel">
-          <div>
-            <h2 id="price-title">Price per person</h2>
-            <p className="muted">What each guest group pays, and how many dishes that price includes.</p>
-          </div>
-          <table className="price-table" aria-labelledby="price-title">
+      <div className={columns}>
+        <Card title="Price per person" note="What each guest group pays, and how many dishes that price includes.">
+          <table className="price-table" aria-label="Price per person">
             <thead>
               <tr>
                 <th scope="col">Guests</th>
@@ -230,49 +229,43 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
               ))}
             </tbody>
           </table>
-        </section>
+        </Card>
 
-        <section className="panel">
-          <h2>Booking rules</h2>
-          <div className="item-fields">
-            <label className="fld">
-              Deposit (% of the total)
-              <input
-                {...editor.field('deposit')}
-                inputMode="numeric"
-                placeholder="Not set yet"
-                value={deposit}
-                onChange={(e) => setDeposit(e.target.value)}
-              />
-            </label>
-            <label className="fld">
-              Customers must book at least (days ahead)
-              <input
-                {...editor.field('lead-time')}
-                inputMode="numeric"
-                placeholder="Not set yet"
-                value={lead}
-                onChange={(e) => setLead(e.target.value)}
-              />
-            </label>
-          </div>
-        </section>
-
+        <Card title="Booking rules" note="These apply to new requests.">
+          <label className="fld">
+            Deposit (% of the total)
+            <input
+              {...editor.field('deposit')}
+              inputMode="numeric"
+              placeholder="Not set yet"
+              value={deposit}
+              onChange={(e) => setDeposit(e.target.value)}
+            />
+          </label>
+          <label className="fld">
+            Customers must book at least (days ahead)
+            <input
+              {...editor.field('lead-time')}
+              inputMode="numeric"
+              placeholder="Not set yet"
+              value={lead}
+              onChange={(e) => setLead(e.target.value)}
+            />
+          </label>
+        </Card>
       </div>
 
-      <div className="menu-lists">
+      <div className="grid items-start gap-5 min-[81.25rem]:grid-cols-2">
         {kinds.map(({ kind, title, one }) => {
           const list = dishes.filter((dish) => dish.kind === kind)
           return (
-            <section key={kind} className="dish-list" aria-labelledby={`${kind}-title`}>
-              <h2 id={`${kind}-title`} tabIndex={-1}>
-                {title} <span className="muted">({list.length})</span>
-              </h2>
-              {!list.length && (
-                <p className="muted">
-                  No {title.toLowerCase()} yet. Press Add {one} to start.
-                </p>
-              )}
+            <DishList
+              key={kind}
+              id={`${kind}-title`}
+              title={title}
+              count={list.length}
+              empty={`No ${title.toLowerCase()} yet. Press Add ${one} to start.`}
+            >
               {list.map((dish) => (
                 <ItemCard
                   key={dish.key}
@@ -282,10 +275,11 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
                   good={dish.active}
                   onChange={(update) => changeDish(dish.key, update)}
                 >
-                  <div className="contact-buttons">
-                    <label className="tick">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <label className="flex min-h-11 items-center gap-2.5 font-medium">
                       <input
                         type="checkbox"
+                        className={checkbox}
                         checked={dish.active}
                         onChange={(e) => changeDish(dish.key, { active: e.target.checked })}
                       />
@@ -306,21 +300,21 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
                   </div>
                 </ItemCard>
               ))}
-            </section>
+            </DishList>
           )
         })}
       </div>
 
       <SaveBar error={error} saved={saved} dirty={dirty}>
         {kinds.map(({ kind, one }) => (
-          <button key={kind} type="button" className="btn btn-plain" onClick={() => addDish(kind)}>
+          <button key={kind} type="button" className="btn btn-plain flex-auto gap-1 px-3 desk:flex-none desk:px-4" onClick={() => addDish(kind)}>
             <Icon name="plus" size={16} />
             Add {one}
           </button>
         ))}
         <button
           type="button"
-          className="btn btn-main"
+          className="btn btn-main flex-auto px-3 desk:flex-none desk:px-4"
           aria-disabled={busy}
           // The form fills again after saving, so this keeps the keyboard in place.
           autoFocus={Boolean(saved)}

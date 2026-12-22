@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useApi, type Menu } from '../../lib/api.ts'
 import { formatMoney, toCents } from '../../lib/format.ts'
 import type { BookingDetails, PickedDish } from './bookings.ts'
+import Card from './Card.tsx'
 import DishPicks from './DishPicks.tsx'
 import ReasonForm from './ReasonForm.tsx'
+import { buttonRow } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 type Props = { booking: BookingDetails; onDone: () => void }
@@ -40,11 +42,13 @@ function ConfirmMenu({ booking, onDone }: Props) {
   }
 
   return (
-    <section className="panel" aria-labelledby="menu-title">
-      <h2 id="menu-title">Confirm menu and price</h2>
+    <Card
+      title="Confirm menu and price"
+      note="After you confirm, the email with the deposit details is ready to send."
+    >
       <DishPicks dishes={dishes} picked={picked} allowed={allowed} guests={booking.guests} onChange={setPicked} />
-      {menu.failed && <p className="muted">The other dishes could not load. Refresh to change the menu.</p>}
-      <div className="price-fields">
+      {menu.failed && <p className="text-muted">The other dishes could not load. Refresh to change the menu.</p>}
+      <div className="grid items-end gap-3 sm:grid-cols-3">
         <label className="fld">
           Price per head ($)
           <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
@@ -53,9 +57,9 @@ function ConfirmMenu({ booking, onDone }: Props) {
           Deposit ($)
           <input inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
         </label>
-        <p>
-          <span className="muted">Total for {booking.guests} guests</span>
-          <strong>{total ? formatMoney(total) : '-'}</strong>
+        <p className="grid rounded-xl bg-cream px-4 py-2.5">
+          <span className="text-sm text-muted">Total for {booking.guests} guests</span>
+          <strong className="text-xl leading-tight tabular-nums">{total ? formatMoney(total) : '-'}</strong>
         </p>
       </div>
       {error && (
@@ -63,7 +67,7 @@ function ConfirmMenu({ booking, onDone }: Props) {
           {error}
         </p>
       )}
-      <div className="actions">
+      <div className={buttonRow}>
         <ReasonForm
           open="Decline request"
           label="Why can't you take it? The customer sees this in the email."
@@ -75,8 +79,7 @@ function ConfirmMenu({ booking, onDone }: Props) {
           {busy ? 'Saving...' : 'Confirm menu and price'}
         </button>
       </div>
-      <p className="muted">After you confirm, the email with the deposit details is ready to send.</p>
-    </section>
+    </Card>
   )
 }
 

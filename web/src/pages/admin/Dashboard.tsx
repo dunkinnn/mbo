@@ -1,12 +1,17 @@
 import { Link } from 'react-router'
 import type { Method } from '../../../../shared/booking.ts'
 import { daysBetween } from '../../../../shared/melbourne.ts'
+import Icon from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatLongDay, formatMoney, formatMonth, formatTime } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { statusText, type BookingRow } from './bookings.ts'
+import Card from './Card.tsx'
 import type { PickupDay } from './drop.ts'
+import PageTitle from './PageTitle.tsx'
 import PrepList from './PrepList.tsx'
+import Stats from './Stats.tsx'
+import { card } from './styles.ts'
 
 type SentPayment = { amount_cents: number | null; receipt_no: string | null }
 
@@ -61,44 +66,43 @@ function Board({ data }: { data: DashboardData }) {
 
   return (
     <>
-      <div className="admin-title">
-        <div>
-          <p className="muted">{formatLongDay(today)}</p>
-          <h1>{greeting()}</h1>
-        </div>
-        <p className="muted">
-          {requests ? `${requests} ${requests === 1 ? 'request needs' : 'requests need'} a reply` : 'No requests waiting'}
-          {next && ` · next event ${inDays(today, next.event_date)}`}
-        </p>
-      </div>
+      <PageTitle
+        title={greeting()}
+        note={`${formatLongDay(today)} · ${requests ? `${requests} ${requests === 1 ? 'request needs' : 'requests need'} a reply` : 'No requests waiting'}`}
+      />
 
-      <div className="booking-columns dashboard-row">
+      <ThisMonth months={months} />
+
+      <div className="grid gap-5 desk:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <NextEvent next={next} today={today} />
-        <ThisMonth months={months} />
+        <ComingUp board={board} pickups={pickups} today={today} next={next} />
       </div>
 
-      <section className="board" aria-labelledby="board-title">
+      <section className="grid gap-3" aria-labelledby="board-title">
         <h2 id="board-title">Booking board</h2>
-        <div className="board-columns">
+        <div className="grid gap-4 sm:grid-cols-2 min-[81.25rem]:grid-cols-4">
           {columns.map((status) => {
             const bookings = board.filter((booking) => booking.status === status)
             const orders = status === 'payment_submitted' ? drops : []
             const count = bookings.length + orders.length
             return (
-              <section key={status} aria-label={statusText[status].label}>
-                <h3>
+              <section
+                key={status}
+                aria-label={statusText[status].label}
+                className="grid min-w-0 content-start gap-2.5 rounded-2xl bg-soft p-2.5"
+              >
+                <h3 className="flex items-center gap-2 px-1.5 py-1">
                   <span className={`dot dot-${status}`} />
-                  {statusText[status].label} <span className="badge">{count}</span>
+                  {statusText[status].label}
+                  <span className="ml-auto text-sm font-medium text-muted">{count}</span>
                 </h3>
                 {bookings.map((booking) => (
-                  <Card
+                  <BoardCard
                     key={booking.ref}
-                    title={booking.occasion}
+                    title={`${booking.occasion} · ${booking.guests} guests`}
+                    date={formatEventDate(booking.event_date)}
+                    name={booking.name}
                     total={booking.total_cents}
-                    lines={[
-                      `${booking.name} · ${booking.ref}`,
-                      `${formatEventDate(booking.event_date)} · ${booking.guests} guests`,
-                    ]}
                     payment={booking}
                     to={`/admin/bookings/${booking.ref}`}
                     action={statusText[status].action}
@@ -107,11 +111,12 @@ function Board({ data }: { data: DashboardData }) {
                   />
                 ))}
                 {orders.map((order) => (
-                  <Card
+                  <BoardCard
                     key={order.ref}
                     title="Weekly drop"
+                    date={`${formatEventDate(order.pickup_day)} pickup`}
+                    name={order.name}
                     total={order.total_cents}
-                    lines={[`${order.name} · ${order.ref}`, `${formatEventDate(order.pickup_day)} pickup`]}
                     payment={order}
                     to={`/admin/drop/${order.ref}`}
                     action="Check payment"
@@ -119,54 +124,55 @@ function Board({ data }: { data: DashboardData }) {
                     main
                   />
                 ))}
-                {!count && <p className="board-empty">Nothing here right now</p>}
+                {!count && (
+                  <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-sm text-muted">
+                    Nothing here right now
+                  </p>
+                )}
               </section>
             )
           })}
         </div>
       </section>
 
-      <div className="booking-columns dashboard-row">
-        <Revenue months={months} />
-        <ComingUp board={board} pickups={pickups} today={today} next={next} />
-      </div>
+      <Revenue months={months} />
     </>
   )
 }
 
 function NextEvent({ next, today }: Pick<DashboardData, 'next' | 'today'>) {
   return (
-    <section className="panel" aria-labelledby="next-title">
-      <div className="admin-title">
-        <div>
-          <span className="badge badge-quoted">Next up{next && ` · ${inDays(today, next.event_date)}`}</span>
-          <h2 id="next-title" className="next-title">
-            {next ? `${formatEventDate(next.event_date)} · ${next.occasion}` : 'No booked event yet'}
-          </h2>
-          <p className="muted">
-            {next
-              ? `${next.name} · ${next.ref} · ${next.method === 'pickup' ? 'Pickup' : 'Delivery'} at ${formatTime(next.serve_time)}`
-              : 'Your next event shows here once its deposit is confirmed.'}
+    <section className={`${card} flex flex-col`} aria-labelledby="next-title">
+      <div className="grid flex-1 content-start gap-6 p-5">
+        <div className="flex flex-wrap items-center gap-4">
+          {next && <DateTile date={next.event_date} main />}
+          <div className="min-w-0 flex-1 basis-56">
+            <p className="text-sm font-semibold text-blue">Next event{next && ` · ${inDays(today, next.event_date)}`}</p>
+            <h2 id="next-title" className="text-2xl leading-tight">
+              {next ? `${next.occasion}, ${next.guests} guests` : 'No booked event yet'}
+            </h2>
+            <p className="text-muted">
+              {next
+                ? `${next.name} · ${next.ref} · ${next.method === 'pickup' ? 'Pickup' : 'Delivery'} at ${formatTime(next.serve_time)}`
+                : 'Your next event shows here once its deposit is confirmed.'}
+            </p>
+          </div>
+          <p className="grid">
+            <span className="text-sm text-muted">Total</span>
+            <strong className="text-2xl leading-tight font-semibold tabular-nums">
+              {formatMoney(next?.total_cents ?? 0)}
+            </strong>
           </p>
         </div>
-        <dl className="next-numbers">
-          <div>
-            <dt>Guests</dt>
-            <dd>{next?.guests ?? 0}</dd>
-          </div>
-          <div>
-            <dt>Total</dt>
-            <dd>{formatMoney(next?.total_cents ?? 0)}</dd>
-          </div>
-        </dl>
+        <PrepList key={next?.ref} reference={next?.ref} saved={next?.prep ?? []} />
       </div>
-      <PrepList key={next?.ref} reference={next?.ref} saved={next?.prep ?? []} />
-      <div className="contact-buttons">
+      <div className="flex flex-wrap gap-2.5 border-t border-line px-5 py-4">
         {next?.email && (
           <a
             href={`mailto:${next.email}?subject=${encodeURIComponent(`Your booking (${next.ref})`)}`}
-            className="btn btn-dark"
+            className="btn btn-dark gap-2"
           >
+            <Icon name="mail" size={18} />
             Email customer
           </a>
         )}
@@ -182,49 +188,62 @@ function Change({ now, before }: { now: number; before: number }) {
   const percent = before ? Math.round(((now - before) / before) * 100) : 0
   if (!percent) return null
   return (
-    <small className={percent > 0 ? 'change-up' : 'change-down'}>
+    <span className={`ml-1.5 text-sm font-medium ${percent > 0 ? 'text-good' : 'text-error'}`}>
       <span aria-hidden="true">{percent > 0 ? '▲' : '▼'}</span>
       <span className="visually-hidden">{percent > 0 ? 'up' : 'down'}</span> {Math.abs(percent)}%
       <span className="visually-hidden"> from last month</span>
-    </small>
+    </span>
   )
 }
 
 function ThisMonth({ months }: Pick<DashboardData, 'months'>) {
   const [last, now] = months.slice(-2)
   return (
-    <section className="panel">
-      <h2>This month</h2>
-      <dl className="rows month-rows">
-        <div>
-          <dt>Catering booked</dt>
-          <dd>
-            {formatMoney(now.catering_cents)} <Change now={now.catering_cents} before={last.catering_cents} />
-          </dd>
-        </div>
-        <div>
-          <dt>Events</dt>
-          <dd>{now.events}</dd>
-        </div>
-        <div>
-          <dt>Guests fed</dt>
-          <dd>{now.guests}</dd>
-        </div>
-        <div>
-          <dt>Drop pre-orders</dt>
-          <dd>
-            {now.orders} <Change now={now.orders} before={last.orders} />
-          </dd>
-        </div>
-      </dl>
-    </section>
+    <Stats
+      label="This month"
+      stats={[
+        {
+          label: 'Catering this month',
+          value: (
+            <>
+              {formatMoney(now.catering_cents)}
+              <Change now={now.catering_cents} before={last.catering_cents} />
+            </>
+          ),
+        },
+        { label: 'Events', value: now.events },
+        { label: 'Guests fed', value: now.guests },
+        {
+          label: 'Drop pre-orders',
+          value: (
+            <>
+              {now.orders}
+              <Change now={now.orders} before={last.orders} />
+            </>
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+function DateTile({ date, main }: { date: string; main: boolean }) {
+  const [weekday, number, month] = formatEventDate(date).replace(',', '').split(' ')
+  return (
+    <span
+      className={`grid w-14 flex-none rounded-xl py-1.5 text-center leading-tight ${main ? 'bg-blue text-white' : 'bg-soft'}`}
+    >
+      <small className="text-xs">{weekday}</small> <strong className="text-lg leading-tight">{number}</strong>{' '}
+      <small className="text-xs">{month}</small>
+    </span>
   )
 }
 
 type CardProps = {
   title: string
+  date: string
+  name: string
   total: number
-  lines: string[]
   payment: SentPayment
   to: string
   action: string
@@ -232,26 +251,27 @@ type CardProps = {
   main: boolean
 }
 
-function Card({ title, total, lines, payment, to, action, reference, main }: CardProps) {
+function BoardCard({ title, date, name, total, payment, to, action, reference, main }: CardProps) {
   return (
-    <article className="panel board-card">
-      <h4>
-        {title} <span>{formatMoney(total)}</span>
-      </h4>
-      {lines.map((line) => (
-        <p key={line} className="muted">
-          {line}
+    <article className={`${card} grid gap-3 p-4`}>
+      <div>
+        <h4 className="flex justify-between gap-3 font-semibold">
+          {title} <span className="tabular-nums">{formatMoney(total)}</span>
+        </h4>
+        <p className="text-sm text-muted">{date}</p>
+        <p className="text-sm text-muted">
+          {name} · {reference}
         </p>
-      ))}
+      </div>
       {payment.receipt_no && payment.amount_cents !== null && (
-        <dl>
-          <div>
+        <dl className="grid gap-0.5 rounded-xl bg-warn-soft px-3 py-2 text-sm text-warn">
+          <div className="flex justify-between gap-2">
             <dt>Amount sent</dt>
-            <dd>{formatMoney(payment.amount_cents)}</dd>
+            <dd className="font-bold">{formatMoney(payment.amount_cents)}</dd>
           </div>
-          <div>
+          <div className="flex justify-between gap-2">
             <dt>Receipt no.</dt>
-            <dd>{payment.receipt_no}</dd>
+            <dd className="font-bold wrap-anywhere">{payment.receipt_no}</dd>
           </div>
         </dl>
       )}
@@ -277,37 +297,42 @@ function Revenue({ months }: Pick<DashboardData, 'months'>) {
   }
 
   return (
-    <section className="panel" aria-labelledby="revenue-title">
-      <div className="revenue-title">
-        <div>
-          <h2 id="revenue-title">Catering share of revenue</h2>
-          <p className="muted">{summary()}</p>
-        </div>
-        <p className="revenue-key">
-          <span className="sales-catering">Catering</span>
-          <span className="sales-drop">Weekly drop</span>
+    <Card
+      title="Catering share of revenue"
+      note={summary()}
+      side={
+        <p className="flex flex-wrap gap-x-4 text-sm">
+          <span className="flex items-center gap-1.5">
+            <span className="size-3 rounded-sm bg-blue" />
+            Catering
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-3 rounded-sm bg-[var(--drop-bar)]" />
+            Weekly drop
+          </span>
         </p>
-      </div>
-      <ul className="revenue">
+      }
+    >
+      <ul className="grid gap-2.5">
         {rows.map(({ month, total, share }) => (
-          <li key={month}>
-            <span>{formatMonth(month, 'short')}</span>
+          <li key={month} className="grid grid-cols-[36px_1fr_68px] items-center gap-3">
+            <span className="text-sm text-muted">{formatMonth(month, 'short')}</span>
             {total ? (
-              <span className="revenue-bar">
-                <span style={{ width: `${share}%` }} />
-                <b className={share < 15 ? 'outside' : undefined}>
+              <span className="relative flex h-7 items-center overflow-hidden rounded-lg bg-[var(--drop-bar)]">
+                <span className="self-stretch bg-blue" style={{ width: `${share}%` }} />
+                <b className={`absolute text-[13px] ${share < 15 ? 'right-2.5 text-ink' : 'left-2.5 text-white'}`}>
                   <span className="visually-hidden">Catering </span>
                   {share}%
                 </b>
               </span>
             ) : (
-              <span className="revenue-bar no-sales" />
+              <span className="h-7 rounded-lg bg-cream" />
             )}
-            <strong>{formatMoney(total)}</strong>
+            <strong className="text-right tabular-nums">{formatMoney(total)}</strong>
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   )
 }
 
@@ -336,32 +361,35 @@ function ComingUp({ board, pickups, today, next }: Omit<DashboardData, 'drops' |
     .slice(0, COMING_UP)
 
   return (
-    <section className="panel" aria-labelledby="coming-title">
-      <h2 id="coming-title">Coming up</h2>
+    <Card
+      title="Coming up"
+      side={
+        <Link to="/admin/calendar" className="inline-flex min-h-11 items-center text-sm font-semibold">
+          Calendar
+        </Link>
+      }
+    >
       {days.length ? (
-        <ol className="coming">
-          {days.map((day) => {
-            const [weekday, number, month] = formatEventDate(day.date).replace(',', '').split(' ')
-            return (
-              <li key={day.key}>
-                <span className={day.isNext ? 'date-tile next' : 'date-tile'}>
-                  <small>{weekday}</small> <strong>{number}</strong> <small>{month}</small>
+        <ol className="grid gap-1">
+          {days.map((day) => (
+            <li key={day.key}>
+              <Link
+                to={day.to}
+                className="-mx-2 flex items-center gap-3.5 rounded-xl p-2 text-ink no-underline hover:bg-cream hover:text-ink"
+              >
+                <DateTile date={day.date} main={day.isNext} />
+                <span className="grid min-w-0">
+                  <span className="font-semibold wrap-anywhere">{day.title}</span>
+                  <span className="text-sm text-muted">{day.text}</span>
                 </span>
-                <div>
-                  <Link to={day.to}>{day.title}</Link>
-                  <p className="muted">{day.text}</p>
-                </div>
-              </li>
-            )
-          })}
+              </Link>
+            </li>
+          ))}
         </ol>
       ) : (
-        <p className="board-empty">Nothing booked yet</p>
+        <p className="rounded-xl bg-cream px-4 py-10 text-center text-muted">Nothing booked yet</p>
       )}
-      <Link to="/admin/calendar" className="calendar-link">
-        Open full calendar
-      </Link>
-    </section>
+    </Card>
   )
 }
 

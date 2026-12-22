@@ -5,6 +5,8 @@ import { formatEventDate, formatMonth } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { statusText, type BookingRow } from './bookings.ts'
 import type { PickupDay } from './drop.ts'
+import PageTitle from './PageTitle.tsx'
+import { card } from './styles.ts'
 
 type CalendarData = {
   month: string
@@ -54,11 +56,10 @@ function Month({ month, today, first_month, last_month, bookings, pickups }: Cal
 
   return (
     <>
-      <div className="admin-title">
-        <div className="title-row">
-          <h1>Calendar</h1>
+      <PageTitle title="Calendar" note={summary.join(' · ') || 'Nothing planned this month'}>
+        <label className="fld">
+          <span className="visually-hidden">Show month</span>
           <select
-            aria-label="Show month"
             value={month}
             onChange={(e) => navigate(`?month=${e.target.value}`)}
           >
@@ -75,11 +76,10 @@ function Month({ month, today, first_month, last_month, bookings, pickups }: Cal
               </optgroup>
             ))}
           </select>
-        </div>
-        <p className="muted">{summary.join(' · ') || 'Nothing planned this month'}</p>
-      </div>
+        </label>
+      </PageTitle>
 
-      <section className="panel calendar" aria-label={formatMonth(month)}>
+      <section className={`${card} calendar`} aria-label={formatMonth(month)}>
         {summary.length > 0 && (
           <ul className="calendar-key">
             {shown.map((status) => (
@@ -123,14 +123,15 @@ function Month({ month, today, first_month, last_month, bookings, pickups }: Cal
                     to={`/admin/bookings/${event.ref}`}
                     className={`day-event day-event-${event.status}`}
                   >
-                    {event.occasion} · {event.guests} guests
+                    <strong className="font-semibold">{event.occasion}</strong>{' '}
+                    <span>{event.guests} guests</span>
                     <span className="visually-hidden">, {statusText[event.status].label}</span>
                   </Link>
                 ))}
                 {pickup && (
                   <Link to={`/admin/drop?week=${pickup.week_id}`} className="day-event day-event-pickup">
-                    Drop pickup · {countText(pickup.orders, 'order')}
-                    <span className="visually-hidden"> paid</span>
+                    <strong className="font-semibold">Drop pickup</strong>{' '}
+                    <span>{countText(pickup.orders, 'paid order')}</span>
                   </Link>
                 )}
               </li>

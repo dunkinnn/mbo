@@ -1,17 +1,23 @@
 import { useParams } from 'react-router'
 import { canMoveBooking } from '../../../../shared/status.ts'
+import Icon from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api.ts'
 import { formatDateTime, formatEventDate, formatMoney, formatTime } from '../../lib/format.ts'
 import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
+import Card from './Card.tsx'
 import { customerEmail, type BookingDetails } from './bookings.ts'
 import CheckPayment from './CheckPayment.tsx'
 import ConfirmMenu from './ConfirmMenu.tsx'
+import CustomerCard from './CustomerCard.tsx'
+import Facts from './Facts.tsx'
+import PageTitle from './PageTitle.tsx'
 import PrepList from './PrepList.tsx'
 import Progress from './Progress.tsx'
 import ReasonForm from './ReasonForm.tsx'
 import Rows from './Rows.tsx'
 import StatusBadge from './StatusBadge.tsx'
+import { buttonRow, card, columns, stack } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 const paymentText = { submitted: 'To check', confirmed: 'Paid', rejected: 'Did not match' }
@@ -42,48 +48,33 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
       ? [booking.address, booking.suburb].filter(Boolean).join(', ')
       : 'Cranbourne'
 
-  const paid = status === 'payment_submitted' || status === 'booked' || status === 'completed'
-  const money: [string, string | null][] = [
-    ['Price', `${guests} × ${formatMoney(booking.price_per_head_cents)}`],
-    ['Deposit', deposit_cents ? formatMoney(deposit_cents) : 'Not set yet'],
-    ['Balance on the day', deposit_cents ? formatMoney(total_cents - deposit_cents) : null],
-  ]
-
   // A new request shows this first, so allergies are read before the menu is confirmed.
   const event = (
-    <section className="panel">
-      <h2>Event</h2>
-      <Rows
+    <Card title="Event">
+      <Facts
         rows={[
-          ['Occasion', booking.occasion],
           ['Date and time', `${formatEventDate(booking.event_date)} · ${formatTime(booking.serve_time)}`],
-          ['Guests', String(guests)],
           [booking.method === 'delivery' ? 'Delivery to' : 'Pickup', place],
-          ['Menu', booking.dishes.map((dish) => dish.name).join(', ')],
+          ['Menu', booking.dishes.map((dish) => dish.name).join('\n')],
           ['Dietary notes', booking.dietary_notes ?? 'None'],
           ['Your reason', booking.owner_note],
-          ...(paid ? [['Total', formatMoney(total_cents)] as [string, string], ...money] : []),
         ]}
       />
-    </section>
+    </Card>
   )
 
   return (
     <>
-      <div className="admin-title">
-        <div>
-          <h1>
-            {ref} · {booking.occasion}, {guests} guests
-          </h1>
-          <p className="muted">Requested {formatDateTime(booking.created_at)}</p>
-        </div>
-        <StatusBadge status={status} />
-      </div>
+      <PageTitle
+        title={`${booking.occasion}, ${guests} guests`}
+        badge={<StatusBadge status={status} />}
+        note={`${ref} · Requested ${formatDateTime(booking.created_at)}`}
+      />
 
       <Progress status={status} />
 
-      <div className="booking-columns">
-        <div>
+      <div className={columns}>
+        <div className={stack}>
           {status === 'requested' && (
             <>
               {event}
@@ -101,38 +92,37 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
             />
           )}
           {status === 'quoted' && email && (
-            <section className="panel">
-              <h2>Email the deposit details</h2>
+            <Card title="Email the deposit details">
               <p>
                 This opens your email app with the {formatMoney(deposit_cents)} deposit, your PayID and the
                 payment link already written. Check it, then press send.
               </p>
-              <div className="actions">
-                <a href={email} className="btn btn-main">
+              <div className={buttonRow}>
+                <a href={email} className="btn btn-main gap-2">
+                  <Icon name="mail" size={18} />
                   Email deposit details
                 </a>
               </div>
-            </section>
+            </Card>
           )}
 
           {status === 'booked' && (
-            <section className="panel">
-              <PrepList reference={ref} saved={booking.prep} />
+            <section className={`${card} p-5`}>
+              <PrepList reference={ref} saved={booking.prep} heading="h2" />
             </section>
           )}
 
-          {status !== 'requested' && !paid && event}
+          {status !== 'requested' && event}
 
           {booking.payments.length > 0 && (
-            <section className="panel">
-              <h2>Payments</h2>
+            <Card title="Payments">
               <Rows
                 rows={booking.payments.map((payment) => [
                   `Deposit · receipt ${payment.receipt_no}`,
                   `${paymentText[payment.status]} · ${formatMoney(payment.amount_cents)}`,
                 ])}
               />
-            </section>
+            </Card>
           )}
 
           {error && (
@@ -140,7 +130,7 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
               {error}
             </p>
           )}
-          <div className="actions">
+          <div className={buttonRow}>
             {/* A new request is declined in the menu panel instead. */}
             {status !== 'requested' && canMoveBooking(status, 'cancelled') && (
               <ReasonForm
@@ -164,39 +154,28 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
           </div>
         </div>
 
-        <div>
-          {paid && event}
-          <section className="panel">
-            <h2>Customer</h2>
+        <div className={stack}>
+          <Card title="Total">
+            <p className="text-3xl leading-none font-bold tracking-tight tabular-nums">{formatMoney(total_cents)}</p>
             <Rows
               rows={[
-                ['Name', booking.name],
-                ['Mobile', booking.phone],
-                ['Email', booking.email],
-                ['Instagram', booking.instagram && `@${booking.instagram}`],
-                ['Suburb', booking.suburb],
-                ['Other bookings', booking.other_bookings ? String(booking.other_bookings) : 'None'],
+                ['Price', `${guests} × ${formatMoney(booking.price_per_head_cents)}`],
+                ['Deposit', deposit_cents ? formatMoney(deposit_cents) : 'Not set yet'],
+                ['Balance on the day', deposit_cents ? formatMoney(total_cents - deposit_cents) : null],
               ]}
             />
-            <div className="contact-buttons">
-              {email && (
-                <a href={email} className="btn btn-plain">
-                  Email customer
-                </a>
-              )}
-              <a href={`tel:${booking.phone.replaceAll(' ', '')}`} className="btn btn-plain">
-                Call
-              </a>
-            </div>
-          </section>
-
-          {!paid && (
-            <section className="panel">
-              <h2>Total</h2>
-              <p className="booking-total">{formatMoney(total_cents)}</p>
-              <Rows rows={money} />
-            </section>
-          )}
+          </Card>
+          <CustomerCard
+            name={booking.name}
+            phone={booking.phone}
+            email={booking.email}
+            mailto={email || null}
+            rows={[
+              ['Instagram', booking.instagram && `@${booking.instagram}`],
+              ['Suburb', booking.suburb],
+              ['Other bookings', booking.other_bookings ? String(booking.other_bookings) : 'None'],
+            ]}
+          />
         </div>
       </div>
     </>

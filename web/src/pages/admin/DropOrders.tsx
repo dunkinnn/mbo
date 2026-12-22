@@ -5,7 +5,13 @@ import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import { listFood, weekLabel, type DropOrderDetails, type WeekRow } from './drop.ts'
 import PackingList from './PackingList.tsx'
+import PageTitle from './PageTitle.tsx'
+import Person from './Person.tsx'
+import Stats from './Stats.tsx'
 import StatusBadge from './StatusBadge.tsx'
+import Steps from './Steps.tsx'
+import { cell, iconButton } from './styles.ts'
+import { Empty, Table, TableCard, TableRow } from './Table.tsx'
 import { useAction } from './use-action.ts'
 
 type Week = WeekRow & { cutoff_at: string; pickup_days: string[] }
@@ -26,24 +32,17 @@ function DropOrders() {
 
   return (
     <AdminLayout request={request}>
-      <div className="admin-title">
-        <div>
-          <h1>Weekly drop orders</h1>
-          {week && (
-            <p className="muted">
-              Pre-orders {week.status === 'live' ? 'close' : 'closed'} {formatDateTime(week.cutoff_at)}
-            </p>
-          )}
-        </div>
-        <div className="actions">
-          <Link to="/admin/drop/menu" className="btn btn-main">
-            Edit weekly menu
-          </Link>
-          <button type="button" className="btn btn-plain" onClick={() => window.print()}>
-            Print packing list
-          </button>
-        </div>
-      </div>
+      <PageTitle
+        title="Weekly drop orders"
+        note={week && `Pre-orders ${week.status === 'live' ? 'close' : 'closed'} ${formatDateTime(week.cutoff_at)}`}
+      >
+        <button type="button" className="btn btn-plain" onClick={() => window.print()}>
+          Print packing list
+        </button>
+        <Link to="/admin/drop/menu" className="btn btn-main">
+          Edit weekly menu
+        </Link>
+      </PageTitle>
 
       {error && (
         <p className="admin-error" role="alert">
@@ -52,116 +51,108 @@ function DropOrders() {
       )}
 
       {week && (
-        <dl className="stats">
-          {days.map((day) => {
-            const forDay = toMake.filter((order) => order.pickup_day === day)
-            const items = forDay.flatMap((order) => order.lines).reduce((sum, line) => sum + line.qty, 0)
-            return (
-              <div key={day} className="panel">
-                <dt>{formatLongDay(day)}</dt>
-                <dd>{plural(items, 'item')}</dd>
-                <dd className="muted">{plural(forDay.length, 'order')} to hand over</dd>
-              </div>
-            )
-          })}
-          <div className="panel">
-            <dt>Paid this week</dt>
-            <dd>{formatMoney(paidTotal)}</dd>
-            <dd className="muted">{plural(toCheck, 'payment')} to check</dd>
-          </div>
-        </dl>
+        <Stats
+          label="This week"
+          stats={[
+            ...days.map((day) => {
+              const forDay = toMake.filter((order) => order.pickup_day === day)
+              const items = forDay.flatMap((order) => order.lines).reduce((sum, line) => sum + line.qty, 0)
+              return {
+                label: formatLongDay(day),
+                value: plural(items, 'item'),
+                note: `${plural(forDay.length, 'order')} to hand over`,
+              }
+            }),
+            { label: 'Paid this week', value: formatMoney(paidTotal), note: `${plural(toCheck, 'payment')} to check` },
+          ]}
+        />
       )}
 
-      <section className="panel booking-table">
-        <div className="table-bar">
-          <h2>
-            Orders <span className="muted">({orders.length})</span>
-          </h2>
-          {weeks.length > 1 && week && (
-            <select
-              aria-label="Week"
-              value={week.id}
-              onChange={(e) => setParams({ week: e.target.value })}
-            >
-              {weeks.map((other) => (
-                <option key={other.id} value={other.id}>
-                  {weekLabel(other)}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+      <TableCard
+        label="Orders"
+        bar={
+          <>
+            <h2>
+              Orders <span className="font-normal text-muted">({orders.length})</span>
+            </h2>
+            {weeks.length > 1 && week && (
+              <label className="fld">
+                <span className="visually-hidden">Week</span>
+                <select value={week.id} onChange={(e) => setParams({ week: e.target.value })}>
+                  {weeks.map((other) => (
+                    <option key={other.id} value={other.id}>
+                      {weekLabel(other)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </>
+        }
+      >
         {orders.length ? (
-          <table>
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Pickup</th>
-                <th>Items</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Receipt no.</th>
-                <th>
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.ref}>
-                  <td data-label="Order">
-                    <Link to={`/admin/drop/${order.ref}`}>
-                      <strong>{order.ref}</strong>
+          <Table headings={['Customer', 'Pickup', 'Items', 'Total', 'Status', 'Actions']}>
+            {orders.map((order) => (
+              <TableRow key={order.ref}>
+                <td className={cell}>
+                  <Person name={order.name} note={order.ref} />
+                </td>
+                <td className={`${cell} col-span-2 font-medium`}>
+                  <span className="desk:hidden">Pickup </span>
+                  {formatEventDate(order.pickup_day)}
+                </td>
+                <td className={`${cell} col-span-2 wrap-anywhere`}>{listFood(order.lines)}</td>
+                <td className={`${cell} col-start-2 row-start-1 text-right desk:text-left`}>
+                  <strong className="text-base tabular-nums">{formatMoney(order.total_cents)}</strong>
+                </td>
+                <td className={`${cell} col-span-2`}>
+                  <StatusBadge status={order.status} />
+                  {order.payment && (
+                    <span className="mt-1 block text-sm text-muted">Receipt {order.payment.receipt_no}</span>
+                  )}
+                </td>
+                <td className={`${cell} col-span-2 desk:text-right`}>
+                  {order.status === 'paid' ? (
+                    <button
+                      type="button"
+                      className={`${iconButton} w-full`}
+                      disabled={busy}
+                      onClick={() =>
+                        window.confirm(`Mark ${order.ref} as picked up? This cannot be undone.`) &&
+                        send(`/orders/${order.ref}/picked-up`)
+                      }
+                    >
+                      <ActionLabel action="Mark picked up" of={order.ref} />
+                    </button>
+                  ) : (
+                    <Link to={`/admin/drop/${order.ref}`} className={`${iconButton} w-full`}>
+                      <ActionLabel
+                        action={order.status === 'payment_submitted' ? 'Check payment' : 'View'}
+                        of={order.ref}
+                      />
                     </Link>
-                  </td>
-                  <td data-label="Customer">{order.name}</td>
-                  <td data-label="Pickup">{formatEventDate(order.pickup_day)}</td>
-                  <td data-label="Items">{listFood(order.lines)}</td>
-                  <td data-label="Total">
-                    <strong>{formatMoney(order.total_cents)}</strong>
-                  </td>
-                  <td data-label="Status">
-                    <StatusBadge status={order.status} />
-                  </td>
-                  <td data-label="Receipt no.">{order.payment?.receipt_no ?? '-'}</td>
-                  <td>
-                    {order.status === 'paid' ? (
-                      <button
-                        type="button"
-                        className="btn btn-plain btn-icon"
-                        disabled={busy}
-                        onClick={() =>
-                          window.confirm(`Mark ${order.ref} as picked up? This cannot be undone.`) &&
-                          send(`/orders/${order.ref}/picked-up`)
-                        }
-                      >
-                        <ActionLabel action="Mark picked up" of={order.ref} />
-                      </button>
-                    ) : (
-                      <Link to={`/admin/drop/${order.ref}`} className="btn btn-plain btn-icon">
-                        <ActionLabel
-                          action={order.status === 'payment_submitted' ? 'Check payment' : 'View'}
-                          of={order.ref}
-                        />
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  )}
+                </td>
+              </TableRow>
+            ))}
+          </Table>
         ) : (
-          <p className="table-empty muted" role="status">
-            {week ? 'No orders for this week yet.' : 'No weekly drop is published yet.'}
-          </p>
+          <Empty
+            icon="star"
+            title={week ? 'No orders yet' : 'No weekly drop yet'}
+            text={week ? 'Pre-orders for this week show here.' : 'Publish a weekly menu, and the orders show here.'}
+          />
         )}
-      </section>
+      </TableCard>
 
-      <p className="muted workflow">
-        How an order moves: <strong>Payment to check</strong> → you confirm it → <strong>Paid</strong> → you hand
-        over the food → <strong>Picked up</strong>.
-      </p>
+      <Steps
+        title="How an order moves"
+        steps={[
+          ['payment_submitted', 'You find the payment in your bank and confirm it.'],
+          ['paid', 'You hand over the food on pickup day.'],
+          ['picked_up', 'The order is done.'],
+        ]}
+      />
 
       <PackingList days={days} orders={orders} />
     </AdminLayout>

@@ -1,11 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { limits } from '../../../../shared/booking.ts'
 import { alertKinds, MIN_PASSWORD } from '../../../../shared/owner.ts'
 import { useApi } from '../../lib/api.ts'
 import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
+import PageTitle from './PageTitle.tsx'
 import PhotoPicker from './PhotoPicker.tsx'
 import SaveBar from './SaveBar.tsx'
+import { buttonRow, card } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 type AlertKind = (typeof alertKinds)[number]['id']
@@ -27,10 +29,7 @@ function Settings() {
 
   return (
     <AdminLayout request={request}>
-      <div>
-        <h1>Settings</h1>
-        <p className="muted">Business details, payments and alerts.</p>
-      </div>
+      <PageTitle title="Settings" note="Business details, payments and alerts." />
       {request.data && (
         <>
           <SiteForm saved={request.data} />
@@ -38,6 +37,18 @@ function Settings() {
         </>
       )}
     </AdminLayout>
+  )
+}
+
+function Section({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+  return (
+    <section className={`${card} grid gap-x-12 gap-y-5 p-5 desk:grid-cols-[280px_minmax(0,1fr)] desk:p-6`}>
+      <div>
+        <h2>{title}</h2>
+        <p className="mt-1 text-sm text-muted">{note}</p>
+      </div>
+      <div className="grid items-end gap-4 sm:grid-cols-2">{children}</div>
+    </section>
   )
 }
 
@@ -83,11 +94,11 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
   }
 
   return (
-    <form className="card-grid" onSubmit={submit}>
-      <section className="panel">
-        <h2>Business</h2>
-        <div className="logo-picker">
+    <form className="grid gap-5" onSubmit={submit}>
+      <Section title="Business" note="Your logo, name and Instagram on the website.">
+        <div className="sm:col-span-2">
           <PhotoPicker
+            round
             photo={logo ?? site.logo}
             name="logo"
             onChange={(url) => {
@@ -104,9 +115,11 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
           Instagram
           <input required maxLength={limits.instagram} autoCapitalize="none" {...field('instagram')} />
         </label>
-      </section>
-      <section className="panel">
-        <h2>Payments</h2>
+      </Section>
+      <Section
+        title="Payments"
+        note="Customers send money to this PayID, so check it twice. They add their MBO number, so you can match each payment."
+      >
         <label className="fld">
           PayID
           <input required maxLength={limits.payid} {...field('payid')} />
@@ -115,14 +128,9 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
           Name shown on PayID
           <input required maxLength={limits.payid_name} {...field('payid_name')} />
         </label>
-        <p className="hint">
-          Customers send money to this PayID, so check it twice. They add their MBO number, so you can match
-          each payment.
-        </p>
-      </section>
-      <section className="panel">
-        <h2>What customers see</h2>
-        <label className="fld">
+      </Section>
+      <Section title="Pickup, delivery and replies" note="Customers see these on the website and in their booking.">
+        <label className="fld sm:col-span-2">
           Pickup address (only shown after they are booked or paid)
           <input maxLength={limits.pickup_address} {...field('pickup_address')} />
         </label>
@@ -134,28 +142,30 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
           You reply within (hours)
           <input type="number" min="1" max="168" {...field('reply_hours')} />
         </label>
-      </section>
-      <section className="panel">
-        <h2>Alerts</h2>
-        <fieldset>
-          <legend>Tell me when</legend>
+      </Section>
+      <Section title="Alerts" note="When one is off, it still shows in Notifications, but it is not marked as new.">
+        <fieldset className="sm:col-span-2">
+          <legend className="visually-hidden">Tell me when</legend>
           {alertKinds.map(({ id, label }) => (
-            <label key={id} className="tick">
+            <label
+              key={id}
+              className="flex min-h-13 cursor-pointer items-center justify-between gap-4 border-t border-line font-medium first-of-type:border-t-0"
+            >
+              {label}
               <input
                 type="checkbox"
                 role="switch"
+                className="switch"
                 checked={alerts[id]}
                 onChange={(e) => {
                   setAlerts({ ...alerts, [id]: e.target.checked })
                   setDone(false)
                 }}
               />
-              {label}
             </label>
           ))}
         </fieldset>
-        <p className="hint">When one is off, it still shows in Notifications, but it is not marked as new.</p>
-      </section>
+      </Section>
       <SaveBar error={error} saved={message} dirty={dirty}>
         <button type="submit" className="btn btn-main" disabled={busy}>
           {busy ? 'Saving...' : 'Save settings'}
@@ -184,12 +194,10 @@ function PasswordForm({ email }: { email: string }) {
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h2>Change password</h2>
-      <p className="muted">Signed in as {email}</p>
-      {/* Lets password managers save the new password under the right email. */}
-      <input type="email" autoComplete="username" value={email} readOnly hidden />
-      <div className="form-grid">
+    <form onSubmit={submit}>
+      <Section title="Change password" note={`Signed in as ${email}`}>
+        {/* Lets password managers save the new password under the right email. */}
+        <input type="email" autoComplete="username" value={email} readOnly hidden />
         <label className="fld">
           Current password
           <input
@@ -211,16 +219,16 @@ function PasswordForm({ email }: { email: string }) {
             onChange={(e) => setNext(e.target.value)}
           />
         </label>
-      </div>
-      <div aria-live="polite">
-        {error && <p className="admin-error">{error}</p>}
-        {done && <p className="admin-saved">Password changed. Other devices are signed out.</p>}
-      </div>
-      <div className="actions">
-        <button type="submit" className="btn btn-plain" disabled={busy}>
-          {busy ? 'Saving...' : 'Change password'}
-        </button>
-      </div>
+        <div aria-live="polite" className="empty:hidden sm:col-span-2">
+          {error && <p className="admin-error">{error}</p>}
+          {done && <p className="admin-saved">Password changed. Other devices are signed out.</p>}
+        </div>
+        <div className={`${buttonRow} sm:col-span-2`}>
+          <button type="submit" className="btn btn-plain" disabled={busy}>
+            {busy ? 'Saving...' : 'Change password'}
+          </button>
+        </div>
+      </Section>
     </form>
   )
 }

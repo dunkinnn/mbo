@@ -1,13 +1,20 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { limits } from '../../../../shared/booking.ts'
 import { addDays } from '../../../../shared/melbourne.ts'
+import Icon from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, toCents } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { weekLabel, type WeekRow } from './drop.ts'
+import Card from './Card.tsx'
+import DishList from './DishList.tsx'
 import DropItemEditor, { type ItemForm } from './DropItemEditor.tsx'
+import PageTitle from './PageTitle.tsx'
 import SaveBar from './SaveBar.tsx'
+import { buttonRow, card, checkbox, choice } from './styles.ts'
+import { Empty } from './Table.tsx'
+import Tab from './Tab.tsx'
 import { useAction } from './use-action.ts'
 import { useEditor } from './use-editor.ts'
 
@@ -63,39 +70,38 @@ function DropMenu() {
 
   return (
     <AdminLayout request={list}>
-      <div className="admin-title">
-        <div>
-          <h1>Weekly drop menu</h1>
-          <p className="muted">Set the food, photos, prices and how many you can make.</p>
-        </div>
+      <PageTitle title="Weekly drop menu" note="Set the food, photos, prices and how many you can make.">
         {!weeks.some((other) => other.status === 'draft') && (
           <button type="button" className="btn btn-plain" disabled={start.busy} onClick={startNext}>
             {weeks.length ? "Copy to next week's menu" : 'Start the first menu'}
           </button>
         )}
-      </div>
+      </PageTitle>
       {start.error && (
         <p className="admin-error" role="alert">
           {start.error}
         </p>
       )}
-      <nav className="tabs" aria-label="Choose a week">
-        {weeks
-          .filter((other) => other.status !== 'closed' || other.id === week?.id)
-          .map((other) => (
-            <Link
-              key={other.id}
-              to={`/admin/drop/menu?week=${other.id}`}
-              aria-current={other.id === week?.id ? 'page' : undefined}
-            >
-              {weekLabel(other)}
-            </Link>
-          ))}
-      </nav>
+      {weeks.length > 0 && (
+        <nav className="flex flex-wrap gap-1" aria-label="Choose a week">
+          {weeks
+            .filter((other) => other.status !== 'closed' || other.id === week?.id)
+            .map((other) => (
+              <Tab
+                key={other.id}
+                to={`/admin/drop/menu?week=${other.id}`}
+                active={other.id === week?.id}
+                label={weekLabel(other)}
+              />
+            ))}
+        </nav>
+      )}
       {week ? (
         <WeekEditor key={week.id} id={week.id} onPublished={list.reload} />
       ) : (
-        <p className="panel">No weekly menu yet.</p>
+        <div className={card}>
+          <Empty icon="star" title="No weekly menu yet" text="Start one with the button above, then add the food." />
+        </div>
       )}
     </AdminLayout>
   )
@@ -118,7 +124,7 @@ function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }
 
   if (failed)
     return (
-      <div className="panel admin-failed" role="alert">
+      <div className={`${card} grid justify-items-start gap-4 p-5`} role="alert">
         <p>This week could not load.</p>
         <button type="button" className="btn btn-plain" onClick={reload}>
           Try again
@@ -220,13 +226,15 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
     editor.goTo(`${item.key}-name`, { key: item.key })
   }
 
-  if (week.status === 'closed') return <p className="panel">This week is closed, so it cannot change.</p>
+  if (week.status === 'closed') return <p className={`${card} p-5`}>This week is closed, so it cannot change.</p>
 
   return (
     <>
-      <section className="panel">
-        <h2>Orders and pickup</h2>
-        <div className="price-fields">
+      <Card
+        title="Orders and pickup"
+        side={<p className="text-muted">{week.orders_held} {week.orders_held === 1 ? 'order' : 'orders'} so far</p>}
+      >
+        <div className="grid items-end gap-4 sm:grid-cols-3">
           <label className="fld">
             Order limit (empty means no limit)
             <input {...editor.field('order-limit')} inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} />
@@ -244,15 +252,15 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
             />
           </label>
         </div>
-        <p className="muted">Orders taken so far: {week.orders_held}</p>
-        <fieldset className="dish-picks">
-          <legend>Pickup days</legend>
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className="mb-2">Pickup days</legend>
           {[0, 1, 2, 3, 4, 5, 6].map((offset) => {
             const day = addDays(week.week_start, offset)
             return (
-              <label key={day} className="tick">
+              <label key={day} className={choice}>
                 <input
                   type="checkbox"
+                  className={checkbox}
                   checked={days.includes(day)}
                   onChange={(e) => setDays(e.target.checked ? [...days, day] : days.filter((d) => d !== day))}
                 />
@@ -261,13 +269,9 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
             )
           })}
         </fieldset>
-      </section>
+      </Card>
 
-      <section className="dish-list" aria-labelledby="items-title">
-        <h2 id="items-title" tabIndex={-1}>
-          Menu items <span className="muted">({items.length})</span>
-        </h2>
-        {!items.length && <p className="muted">No items yet. Press Add item to start.</p>}
+      <DishList id="items-title" title="Menu items" count={items.length} empty="No items yet. Press Add item to start.">
         {items.map((item) => (
           <DropItemEditor
             key={item.key}
@@ -280,15 +284,16 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
             }}
           />
         ))}
-      </section>
+      </DishList>
 
       <SaveBar error={error} saved={saved} dirty={dirty}>
-        <button type="button" className="btn btn-plain" onClick={addItem}>
+        <button type="button" className="btn btn-plain flex-auto gap-1 px-3 desk:flex-none desk:px-4" onClick={addItem}>
+          <Icon name="plus" size={16} />
           Add item
         </button>
         <button
           type="button"
-          className={week.status === 'live' ? 'btn btn-main' : 'btn btn-plain'}
+          className={`btn flex-auto px-3 desk:flex-none desk:px-4 ${week.status === 'live' ? 'btn-main' : 'btn-plain'}`}
           aria-disabled={busy}
           // The form fills again after saving, so this keeps the keyboard in place.
           autoFocus={Boolean(saved)}
@@ -299,7 +304,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
         {week.status === 'draft' && (
           <button
             type="button"
-            className="btn btn-main"
+            className="btn btn-main flex-auto px-3 desk:flex-none desk:px-4"
             disabled={busy}
             onClick={() => setPublishing(true)}
           >
@@ -308,10 +313,10 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
         )}
       </SaveBar>
       {publishing && (
-        <section className="panel" role="alert">
+        <section className={`${card} grid gap-3 p-5`} role="alert">
           <h2>Publish this menu?</h2>
           <p>Customers will see it right away. The week that is live now closes for new orders.</p>
-          <div className="actions">
+          <div className={buttonRow}>
             <button type="button" className="btn btn-plain" autoFocus onClick={() => setPublishing(false)}>
               Go back
             </button>

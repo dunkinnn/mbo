@@ -20,6 +20,12 @@
   --color-blue: var(--blue);
   --color-blue-dark: var(--blue-dark);
   --color-blue-soft: var(--blue-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-error: var(--error);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 4%);
 }
 
 /* Tailwind classes win over this layer. */

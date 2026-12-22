@@ -5,10 +5,15 @@ import { useApi } from '../../lib/api.ts'
 import { formatDateTime, formatLongDay, formatMoney } from '../../lib/format.ts'
 import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
+import Card from './Card.tsx'
 import CheckPayment from './CheckPayment.tsx'
+import CustomerCard from './CustomerCard.tsx'
 import { orderEmail, orderText, type DropOrderDetails } from './drop.ts'
+import Facts from './Facts.tsx'
+import PageTitle from './PageTitle.tsx'
 import Rows from './Rows.tsx'
 import StatusBadge from './StatusBadge.tsx'
+import { buttonRow, columns, stack } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 const paymentText = { submitted: 'To check', confirmed: 'Paid', rejected: 'Did not match' }
@@ -34,23 +39,19 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
 
   return (
     <>
-      <div className="admin-title">
-        <div>
-          <h1>
-            {ref} · {order.name}
-          </h1>
-          <p className="muted">Ordered {formatDateTime(order.created_at)}</p>
-        </div>
-        <StatusBadge status={status} />
-      </div>
-      <p className="panel">
+      <PageTitle
+        title={order.name}
+        badge={<StatusBadge status={status} />}
+        note={`${ref} · Ordered ${formatDateTime(order.created_at)}`}
+      />
+      <p className="rounded-2xl bg-blue-soft px-5 py-3.5">
         {status === 'awaiting_payment' && payment
           ? 'The last payment did not match. Call the customer, so they can send it again within 2 hours.'
           : orderText[status].next}
       </p>
 
-      <div className="booking-columns">
-        <div>
+      <div className={columns}>
+        <div className={stack}>
           {status === 'payment_submitted' && payment && (
             <CheckPayment
               reference={ref}
@@ -61,24 +62,26 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
               onDone={onDone}
             />
           )}
-          <section className="panel">
-            <h2>Order</h2>
-            <Rows
+          <Card title="Order">
+            <Facts
               rows={[
-                ...order.lines.map((line): [string, string] => [
-                  `${line.qty} × ${line.name}`,
-                  formatMoney(line.qty * line.price_cents),
-                ]),
-                ['Total', formatMoney(order.total_cents)],
                 ['Pickup', `${formatLongDay(order.pickup_day)} · ${order.pickup_window}`],
-                [
-                  'Last payment',
-                  payment && `${paymentText[payment.status]} · receipt ${payment.receipt_no}`,
-                ],
+                ['Last payment', payment && `${paymentText[payment.status]} · receipt ${payment.receipt_no}`],
                 ['What did not match', payment?.reject_reason ?? null],
               ]}
             />
-          </section>
+            <div>
+              <Rows
+                rows={order.lines.map((line) => [
+                  `${line.qty} × ${line.name}`,
+                  formatMoney(line.qty * line.price_cents),
+                ])}
+              />
+              <p className="mt-2.5 flex items-baseline justify-between gap-4 border-t border-line pt-3 font-semibold">
+                Total <strong className="text-2xl leading-tight tabular-nums">{formatMoney(order.total_cents)}</strong>
+              </p>
+            </div>
+          </Card>
 
           {error && (
             <p className="admin-error" role="alert">
@@ -86,13 +89,12 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
             </p>
           )}
           {cancelling ? (
-            <section className="panel">
-              <h2>Cancel this order?</h2>
+            <Card title="Cancel this order?">
               <p>
                 The portions go back on sale. Call the customer to tell them, and send any refund in your
                 bank app.
               </p>
-              <div className="actions">
+              <div className={buttonRow}>
                 <button type="button" className="btn btn-plain" onClick={() => setCancelling(false)}>
                   Go back
                 </button>
@@ -105,9 +107,9 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
                   Yes, cancel it
                 </button>
               </div>
-            </section>
+            </Card>
           ) : (
-            <div className="actions">
+            <div className={buttonRow}>
               {canMoveOrder(status, 'cancelled') && (
                 <button type="button" className="btn btn-danger" onClick={() => setCancelling(true)}>
                   Cancel order
@@ -127,26 +129,12 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
           )}
         </div>
 
-        <section className="panel">
-          <h2>Customer</h2>
-          <Rows
-            rows={[
-              ['Name', order.name],
-              ['Mobile', order.phone],
-              ['Email', order.email],
-            ]}
-          />
-          <div className="contact-buttons">
-            {order.email && (
-              <a href={orderEmail(order, name)} className="btn btn-plain">
-                Email customer
-              </a>
-            )}
-            <a href={`tel:${order.phone.replaceAll(' ', '')}`} className="btn btn-plain">
-              Call
-            </a>
-          </div>
-        </section>
+        <CustomerCard
+          name={order.name}
+          phone={order.phone}
+          email={order.email}
+          mailto={order.email && orderEmail(order, name)}
+        />
       </div>
     </>
   )

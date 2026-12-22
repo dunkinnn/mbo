@@ -1,9 +1,13 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../../lib/api.ts'
-import { formatEventDate, formatMoney, initials } from '../../lib/format.ts'
+import { formatEventDate, formatMoney } from '../../lib/format.ts'
 import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
+import PageTitle from './PageTitle.tsx'
+import Person from './Person.tsx'
 import SearchBox from './SearchBox.tsx'
+import { cell, iconButton } from './styles.ts'
+import { Empty, Table, TableCard, TableRow } from './Table.tsx'
 
 type Customer = {
   id: number
@@ -48,83 +52,78 @@ function Customers() {
 
   return (
     <AdminLayout request={request}>
-      <h1>Customers</h1>
+      <PageTitle title="Customers" note="Orders and totals count booked events and paid drop orders only." />
 
-      <section className="panel booking-table">
-        <div className="table-bar">
-          <select aria-label="Filter customers" value={filter.id} onChange={(e) => show(e.target.value)}>
-            {filters.map(({ id, label, test }) => (
-              <option key={id} value={id}>
-                {label} ({found.filter(test).length})
-              </option>
-            ))}
-          </select>
-          <SearchBox label="Search customers" placeholder="Search name or mobile" />
-        </div>
+      <TableCard
+        label="Customers"
+        bar={
+          <>
+            <label className="fld w-full sm:w-auto">
+              <span className="visually-hidden">Filter customers</span>
+              <select value={filter.id} onChange={(e) => show(e.target.value)}>
+                {filters.map(({ id, label, test }) => (
+                  <option key={id} value={id}>
+                    {label} ({found.filter(test).length})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SearchBox label="Search customers by name or mobile" placeholder="Name or mobile" />
+          </>
+        }
+      >
         {customers.length ? (
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Mobile</th>
-                <th>Orders</th>
-                <th>Total</th>
-                <th>Next or last</th>
-                <th>Type</th>
-                <th>
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {customers.map((customer) => (
-                <tr key={customer.id}>
-                  <td data-label="Name">
-                    <span className="person">
-                      <span className="initials" aria-hidden="true">
-                        {initials(customer.name)}
-                      </span>
-                      <strong>{customer.name}</strong>
-                    </span>
-                  </td>
-                  <td data-label="Mobile">{customer.phone}</td>
-                  <td data-label="Orders">{customer.bookings + customer.orders}</td>
-                  <td data-label="Total">
-                    <strong>{formatMoney(customer.total_cents)}</strong>
-                  </td>
-                  <td data-label="Next or last">
-                    {customer.last_day ? formatEventDate(customer.last_day) : '-'}
-                  </td>
-                  <td data-label="Type">{typeOf(customer)}</td>
-                  <td>
-                    <div className="contact-buttons">
-                      <a href={`tel:${customer.phone.replaceAll(' ', '')}`} className="btn btn-plain btn-icon">
-                        <ActionLabel action="Call" of={customer.name} />
+          <Table headings={['Customer', 'Type', 'Orders', 'Total', 'Next or last', 'Actions']}>
+            {customers.map((customer) => (
+              <TableRow key={customer.id}>
+                <td className={cell}>
+                  <Person name={customer.name} note={customer.phone} />
+                </td>
+                <td className={`${cell} row-start-2 text-muted desk:text-ink`}>{typeOf(customer)}</td>
+                <td className={`${cell} row-start-2 text-right desk:text-left`}>
+                  {customer.bookings + customer.orders}
+                  <span className="desk:hidden"> confirmed</span>
+                </td>
+                <td className={`${cell} col-start-2 row-start-1 text-right desk:text-left`}>
+                  <strong className="text-base tabular-nums">{formatMoney(customer.total_cents)}</strong>
+                </td>
+                <td className={`${cell} ${customer.last_day ? 'col-span-2' : 'max-desk:hidden'}`}>
+                  <span className="text-muted desk:hidden">Next or last: </span>
+                  {customer.last_day ? formatEventDate(customer.last_day) : '-'}
+                </td>
+                <td className={`${cell} col-span-2`}>
+                  <span className="flex flex-wrap gap-2 desk:flex-nowrap desk:justify-end">
+                    <a href={`tel:${customer.phone.replaceAll(' ', '')}`} className={iconButton}>
+                      <ActionLabel action="Call" of={customer.name} />
+                    </a>
+                    {customer.email && (
+                      <a href={`mailto:${customer.email}`} className={iconButton}>
+                        <ActionLabel action="Email" of={customer.name} />
                       </a>
-                      {customer.email && (
-                        <a href={`mailto:${customer.email}`} className="btn btn-plain btn-icon">
-                          <ActionLabel action="Email" of={customer.name} />
-                        </a>
-                      )}
-                      <Link
-                        to={`/admin/bookings?${new URLSearchParams({ q: customer.name })}`}
-                        className="btn btn-plain btn-icon"
-                      >
-                        <ActionLabel action="Bookings" of={customer.name} />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    )}
+                    <Link
+                      to={`/admin/bookings?${new URLSearchParams({ q: customer.name })}`}
+                      className={iconButton}
+                    >
+                      <ActionLabel action="Bookings" of={customer.name} />
+                    </Link>
+                  </span>
+                </td>
+              </TableRow>
+            ))}
+          </Table>
         ) : (
-          <p className="table-empty muted" role="status">
-            {search || filter.id ? 'No customers match. Try another filter or search.' : 'No customers yet.'}
-          </p>
+          <Empty
+            icon={search ? 'search' : 'people'}
+            title={search || filter.id ? 'No customers match' : 'No customers yet'}
+            text={
+              search || filter.id
+                ? 'Try another filter, or check the name or number.'
+                : 'Everyone who books or orders shows here.'
+            }
+          />
         )}
-      </section>
-      <p className="muted">Orders and totals count booked events and paid drop orders only.</p>
+      </TableCard>
     </AdminLayout>
   )
 }

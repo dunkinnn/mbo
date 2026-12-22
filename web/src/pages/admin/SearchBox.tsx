@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-
-type Props = { label: string; placeholder: string; className?: string }
+import Icon from '../../components/Icon.tsx'
 
 // Keeps the search in the address, so going back shows the same list.
-function SearchBox({ label, placeholder, className }: Props) {
+function SearchBox({ label, placeholder }: { label: string; placeholder: string }) {
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
   const [typed, setTyped] = useState(search)
@@ -28,14 +27,17 @@ function SearchBox({ label, placeholder, className }: Props) {
   }, [typed, search, setParams])
 
   return (
-    <input
-      type="search"
-      className={className}
-      aria-label={label}
-      placeholder={placeholder}
-      value={typed}
-      onChange={(e) => setTyped(e.target.value)}
-    />
+    <div className="relative w-full desk:w-60">
+      <Icon name="search" size={18} className="pointer-events-none absolute top-3.5 left-3 text-muted" />
+      <input
+        type="search"
+        className="min-h-11 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-10 font-sans text-base text-ink desk:text-[15px]"
+        aria-label={label}
+        placeholder={placeholder}
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+      />
+    </div>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { limits } from '../../../../shared/booking.ts'
+import { buttonRow } from './styles.ts'
 
 type Props = {
   open: string
@@ -23,7 +24,7 @@ function ReasonForm({ open, label, submit, busy, onSend }: Props) {
 
   return (
     <form
-      className="reason-form"
+      className="grid flex-[1_1_100%] gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         onSend(reason)
@@ -40,7 +41,7 @@ function ReasonForm({ open, label, submit, busy, onSend }: Props) {
           onChange={(e) => setReason(e.target.value)}
         />
       </label>
-      <div className="actions">
+      <div className={buttonRow}>
         <button type="button" className="btn btn-plain" onClick={() => setShown(false)}>
           Go back
         </button>

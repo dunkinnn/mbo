@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSite } from '../../lib/site.ts'
+import { card } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 function Login() {
@@ -11,18 +12,20 @@ function Login() {
   const { busy, error, send } = useAction(() => navigate('/admin', { replace: true }))
 
   return (
-    <main className="admin-login">
+    <main className="grid min-h-screen place-items-center p-4">
       <title>Sign in | MBO Kitchen</title>
       <form
-        className="panel"
+        className={`${card} grid w-full max-w-[400px] gap-4 p-7`}
         onSubmit={(e) => {
           e.preventDefault()
           send('/login', { email, password })
         }}
       >
-        <img src={logo} alt="" width="56" height="56" />
-        <h1>MBO Kitchen</h1>
-        <p className="muted">Sign in to see your bookings.</p>
+        <div className="mb-2 grid justify-items-center gap-1 text-center">
+          <img src={logo} alt="" width="64" height="64" className="mb-2 rounded-full" />
+          <h1>MBO Kitchen</h1>
+          <p className="text-muted">Sign in to see your bookings.</p>
+        </div>
         <label className="fld">
           Email
           <input

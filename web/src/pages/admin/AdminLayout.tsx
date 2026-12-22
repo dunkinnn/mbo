@@ -5,6 +5,7 @@ import type { IconName } from '../../components/icon-paths.ts'
 import { useApi, type Loadable } from '../../lib/api.ts'
 import { useSite } from '../../lib/site.ts'
 import AccountMenu from './AccountMenu.tsx'
+import { card } from './styles.ts'
 import { useAction } from './use-action.ts'
 
 type Props = {
@@ -99,7 +100,7 @@ function AdminLayout({ request, children }: Props) {
       </header>
       <main className="admin-main">
         {subPage && (
-          <Link to={`/admin/${page}`} className="back-link">
+          <Link to={`/admin/${page}`} className="-mb-3 inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-semibold text-muted no-underline hover:text-ink">
             <Icon name="back" size={16} />
             Back to {section}
           </Link>
@@ -110,7 +111,7 @@ function AdminLayout({ request, children }: Props) {
           </p>
         )}
         {request.failed && (
-          <div className="panel admin-failed" role="alert">
+          <div className={`${card} grid justify-items-start gap-4 p-5`} role="alert">
             <p>
               {request.status === 404 ? 'We could not find that. Check the number.' : 'This page could not load.'}
             </p>
@@ -121,7 +122,14 @@ function AdminLayout({ request, children }: Props) {
             )}
           </div>
         )}
-        {!request.data && !request.failed && <p role="status">Loading...</p>}
+        {!request.data && !request.failed && (
+          <div role="status" className="grid animate-pulse gap-5 motion-reduce:animate-none">
+            <span className="visually-hidden">Loading...</span>
+            <span className="h-9 w-56 rounded-lg bg-soft" />
+            <span className="h-24 rounded-2xl bg-soft" />
+            <span className="h-72 rounded-2xl bg-soft" />
+          </div>
+        )}
         {request.data !== undefined && children}
       </main>
     </div>
