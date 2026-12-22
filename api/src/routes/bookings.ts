@@ -4,20 +4,15 @@ import {
   cleanPhone,
   earliestEventDate,
   isEmail,
-  limits,
   methods,
   occasions,
   type Method,
   type Occasion,
 } from '../../../shared/booking.ts'
 import { canMoveBooking, type BookingStatus } from '../../../shared/status.ts'
-
-type Settings = {
-  payid: string
-  payid_name: string
-  deposit_percent: number | null
-  lead_time_days: number | null
-}
+import { isObject, readText } from '../lib/input.ts'
+import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
+import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
 
 type Tier = { id: number; price_per_head_cents: number; mains_allowed: number; sides_allowed: number }
 
@@ -35,23 +30,12 @@ type BookingRow = {
   deposit_cents: number
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
-
 const isIdList = (value: unknown): value is number[] =>
   Array.isArray(value) && value.every(Number.isInteger) && new Set(value).size === value.length
 
 const isRealDate = (value: string) => {
   const date = new Date(`${value}T00:00:00Z`)
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
-}
-
-// Returns trimmed text, or null when a field is not text or is too long.
-const readText = (body: Record<string, unknown>, field: keyof typeof limits) => {
-  const value = body[field] ?? ''
-  if (typeof value !== 'string') return null
-  const trimmed = value.trim()
-  return trimmed.length <= limits[field] ? trimmed : null
 }
 
 // Returns the checked booking, or the message to show when something is wrong.
@@ -99,14 +83,6 @@ const parseBooking = (body: unknown) => {
     address: method === 'delivery' ? address : null,
     dietaryNotes: dietaryNotes || null,
   }
-}
-
-const getSettings = async (db: D1Database) => {
-  const settings = await db
-    .prepare('SELECT payid, payid_name, deposit_percent, lead_time_days FROM settings WHERE id = 1')
-    .first<Settings>()
-  if (!settings) throw new Error('The settings row is missing')
-  return settings
 }
 
 // Refs are easy to guess, so the mobile number must match as well.
@@ -161,17 +137,10 @@ bookingRoutes.post('/', async (c) => {
   const total = input.guests * tier.price_per_head_cents
   const deposit = Math.round((total * (settings.deposit_percent ?? 0)) / 100)
 
-  const next = await db.prepare('INSERT INTO refs DEFAULT VALUES RETURNING id').first<{ id: number }>()
-  const ref = `MBO-${next!.id}`
+  const ref = await createRef(db)
 
   await db.batch([
-    db
-      .prepare(
-        `INSERT INTO customers (name, phone, email, instagram, suburb) VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT (phone) DO UPDATE SET name = excluded.name, email = excluded.email,
-           instagram = COALESCE(excluded.instagram, instagram), suburb = COALESCE(excluded.suburb, suburb)`,
-      )
-      .bind(input.name, input.phone, input.email, input.instagram, input.suburb),
+    saveCustomer(db, input),
     db
       .prepare(
         `INSERT INTO bookings (ref, customer_id, guests, occasion, event_date, serve_time, method, address,
@@ -225,16 +194,13 @@ bookingRoutes.post('/:ref/lookup', async (c) => {
   if (!booking) return c.json({ error: NOT_FOUND }, 404)
 
   const { id, ...details } = booking
-  const [settings, payment] = await Promise.all([
+  const [settings, receipt] = await Promise.all([
     getSettings(db),
-    db
-      .prepare(`SELECT receipt_no FROM payments WHERE booking_id = ? AND status = 'submitted'`)
-      .bind(id)
-      .first<{ receipt_no: string }>(),
+    getWaitingReceipt(db, 'booking', id),
   ])
   return c.json({
     ...details,
-    receipt_no: payment?.receipt_no ?? null,
+    receipt_no: receipt,
     payid: settings.payid,
     payid_name: settings.payid_name,
   })
@@ -250,42 +216,11 @@ bookingRoutes.post('/:ref/payment', async (c) => {
   const receipt = isObject(body) && readText(body, 'receipt_no')
   if (!receipt) return c.json({ error: 'Enter the receipt number from your bank.' }, 400)
 
-  const wrongStatus = () => c.json({ error: 'This booking is not waiting for a deposit.' }, 409)
-  if (!canMoveBooking(booking.status, 'payment_submitted')) return wrongStatus()
+  if (!canMoveBooking(booking.status, 'payment_submitted'))
+    return c.json({ error: 'This booking is not waiting for a payment.' }, 409)
 
-  const used = await db
-    .prepare(`SELECT 1 FROM payments WHERE receipt_no = ? AND status = 'confirmed'`)
-    .bind(receipt)
-    .first()
-  if (used) return c.json({ error: 'That receipt number was already used. Check it and try again.' }, 409)
-
-  const amount = (booking.deposit_cents / 100).toLocaleString('en-AU')
-  // Every insert checks the status again, so a second submit at the same moment saves nothing.
-  const stillQuoted = `FROM bookings WHERE id = ? AND status = 'quoted'`
-  const results = await db.batch([
-    db
-      .prepare(
-        `INSERT INTO payments (kind, booking_id, amount_cents, reference, receipt_no)
-         SELECT 'deposit', id, deposit_cents, ref, ? ${stillQuoted}`,
-      )
-      .bind(receipt, booking.id),
-    db
-      .prepare(
-        `INSERT INTO status_history (entity, entity_id, from_status, to_status, actor)
-         SELECT 'booking', id, status, 'payment_submitted', 'customer' ${stillQuoted}`,
-      )
-      .bind(booking.id),
-    db
-      .prepare(
-        `INSERT INTO notifications (booking_id, kind, body)
-         SELECT id, 'payment_submitted', ? ${stillQuoted}`,
-      )
-      .bind(`${ref}: $${amount} sent, receipt ${receipt}`, booking.id),
-    db
-      .prepare(`UPDATE bookings SET status = 'payment_submitted' WHERE id = ? AND status = 'quoted'`)
-      .bind(booking.id),
-  ])
-  if (!results.at(-1)?.meta.changes) return wrongStatus()
-
-  return c.json({ status: 'payment_submitted' })
+  const { id, status, deposit_cents } = booking
+  const target = { entity: 'booking' as const, id, ref, amountCents: deposit_cents, from: status }
+  const error = await submitPayment(db, target, receipt)
+  return error ? c.json({ error }, 409) : c.json({ status: 'payment_submitted' })
 })
