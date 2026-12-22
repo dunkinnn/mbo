@@ -316,13 +316,22 @@ button {
 
   .site-header {
     position: static;
-    border: 0;
-    box-shadow: 0 1.5px 0 var(--line);
   }
 
   .site-header-bar {
     flex-wrap: nowrap;
-    padding-block: 18px;
+    padding-block: 16px;
+  }
+
+  .site-header .brand img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .site-header .button {
+    min-height: 48px;
+    padding-inline: 18px;
+    font-size: 15px;
   }
 
   .brand,

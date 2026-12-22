@@ -587,11 +587,11 @@
 
 @media (min-width: 960px) {
   .hero {
-    /* Fills the screen below the 96px header, and the text sets the photo height. */
+    /* Fills the screen below the 85px header, and the text sets the photo height. */
     grid-template: auto auto / 0.9fr 1fr;
     align-content: center;
     gap: 0 clamp(40px, 4vw, 64px);
-    min-height: calc(100svh - 96px);
+    min-height: calc(100svh - 85px);
     padding-block: clamp(12px, 3svh, 40px) clamp(36px, 6svh, 60px);
   }
 
