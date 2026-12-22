@@ -1,4 +1,7 @@
 export const iconPaths = {
+  back: 'M15 6l-6 6 6 6',
+  check: 'M5 12l5 5 9-10',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 7v5l3 2',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   plus: 'M12 5v14M5 12h14',
   menu: 'M4 7h16M4 12h16M4 17h16',

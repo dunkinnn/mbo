@@ -1,23 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import GuestPicker from '../../components/GuestPicker.tsx'
 import Icon from '../../components/Icon.tsx'
 import type { Tier } from '../../lib/api.ts'
+import { loadDraft, saveDraft } from '../../lib/booking-draft.ts'
 import { formatMoney } from '../../lib/format.ts'
-
-const MAX_GUESTS = 150
-const STEP = 5
-
-const tierLabel = (tier: Tier) =>
-  tier.max_guests ? `${tier.min_guests}–${tier.max_guests}` : `${tier.min_guests}+`
+import { tierFor, tierLabel } from '../../lib/tiers.ts'
 
 function QuoteCalculator({ tiers }: { tiers: Tier[] }) {
-  const minGuests = tiers[0].min_guests
-  const [guests, setGuests] = useState(Math.max(40, minGuests))
-  const current = tiers.findLast((tier) => guests >= tier.min_guests) ?? tiers[0]
+  const [guests, setGuests] = useState(Math.max(40, tiers[0].min_guests))
+  const current = tierFor(tiers, guests)
   const price = current.price_per_head_cents
-
-  const changeGuests = (count: number) =>
-    setGuests(Math.min(MAX_GUESTS, Math.max(minGuests, count)))
 
   return (
     <>
@@ -37,67 +30,7 @@ function QuoteCalculator({ tiers }: { tiers: Tier[] }) {
       </ul>
 
       <div className="quote-card">
-        <div className="guest-stepper">
-          <button
-            type="button"
-            aria-label="5 fewer guests"
-            disabled={guests <= minGuests}
-            onClick={() => changeGuests(guests - STEP)}
-          >
-            −
-          </button>
-          <div>
-            <span className="guest-count display" aria-live="polite">
-              {guests}
-            </span>
-            <span className="guest-label">guests</span>
-          </div>
-          <button
-            type="button"
-            className="more"
-            aria-label="5 more guests"
-            disabled={guests >= MAX_GUESTS}
-            onClick={() => changeGuests(guests + STEP)}
-          >
-            +
-          </button>
-        </div>
-
-        <div>
-          <label htmlFor="guests">
-            Or drag to your number{' '}
-            <span>
-              ({minGuests} to {MAX_GUESTS} guests)
-            </span>
-          </label>
-          <input
-            id="guests"
-            type="range"
-            min={minGuests}
-            max={MAX_GUESTS}
-            step={STEP}
-            value={guests}
-            onChange={(e) => changeGuests(Number(e.target.value))}
-          />
-        </div>
-
-        <fieldset>
-          <legend>Price per head</legend>
-          <div className="tier-buttons">
-            {tiers.map((tier) => (
-              <button
-                key={tier.id}
-                type="button"
-                aria-pressed={tier === current}
-                onClick={() => changeGuests(tier.min_guests)}
-              >
-                <strong>{formatMoney(tier.price_per_head_cents)}</strong>
-                <span>{tierLabel(tier)}</span>
-                <small>Selected</small>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <GuestPicker tiers={tiers} guests={guests} onChange={setGuests} />
 
         <div className="quote-total" aria-live="polite">
           <div>
@@ -109,7 +42,11 @@ function QuoteCalculator({ tiers }: { tiers: Tier[] }) {
           <span className="display">{formatMoney(guests * price)}</span>
         </div>
 
-        <Link to="/book/1" className="button button-ink">
+        <Link
+          to="/book/1"
+          className="button button-ink"
+          onClick={() => saveDraft({ ...loadDraft(), guests })}
+        >
           Continue to booking
           <Icon name="arrow" size={18} strokeWidth={2.5} />
         </Link>

@@ -10,6 +10,8 @@
   --muted: #55524c;
   --blue: #2449d8;
   --blue-dark: #1a36a8;
+  --blue-soft: #eef2fd;
+  --error: #b42318;
 
   --page-width: 1440px;
   --page-gutter: clamp(16px, 4vw, 56px);
@@ -83,6 +85,7 @@ button {
   gap: 10px;
   min-height: 56px;
   padding: 0 26px;
+  border: 0;
   border-radius: 999px;
   font-size: 17px;
   font-weight: 700;
@@ -111,6 +114,7 @@ button {
 .button-outline,
 .button-outline:hover {
   border: 2px solid var(--ink);
+  background: transparent;
   color: var(--ink);
 }
 
@@ -124,6 +128,26 @@ button {
   border-radius: 50%;
   background: var(--blue);
   color: #fff;
+}
+
+.photo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: var(--slot);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip {

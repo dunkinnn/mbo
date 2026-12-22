@@ -20,3 +20,20 @@ const orList = new Intl.ListFormat('en-AU', { type: 'disjunction' })
 
 export const formatDays = (dates: string[]) =>
   orList.format(dates.map((date) => weekdayFormat.format(new Date(date))))
+
+const eventDateFormat = new Intl.DateTimeFormat('en-AU', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+export const formatEventDate = (date: string) => eventDateFormat.format(new Date(date))
+
+const timeFormat = new Intl.DateTimeFormat('en-AU', {
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'UTC',
+})
+
+export const formatTime = (time: string) => timeFormat.format(new Date(`1970-01-01T${time}Z`))

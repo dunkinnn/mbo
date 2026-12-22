@@ -5,6 +5,23 @@ export type Tier = {
   min_guests: number
   max_guests: number | null
   price_per_head_cents: number
+  mains_allowed: number
+  sides_allowed: number
+}
+
+export type Dish = {
+  id: number
+  kind: 'main' | 'side'
+  name: string
+  description: string | null
+  photo_url: string | null
+}
+
+export type Menu = {
+  tiers: Tier[]
+  dishes: Dish[]
+  deposit_percent: number | null
+  lead_time_days: number | null
 }
 
 export type DropItem = {
@@ -44,4 +61,16 @@ export function useApi<T>(path: string): Loadable<T> {
   }, [path])
 
   return state
+}
+
+// Throws an error with a message that is safe to show the customer.
+export async function postApi<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(import.meta.env.VITE_API_URL + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => null)
+  const data = await res?.json().catch(() => null)
+  if (!res?.ok || !data) throw new Error(data?.error ?? 'Something went wrong. Please try again.')
+  return data
 }
