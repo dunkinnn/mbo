@@ -28,13 +28,10 @@ function Bookings() {
   return (
     <AdminLayout request={request}>
       <div className="admin-title">
-        <div>
-          <h1>Bookings</h1>
-          <p className="muted">Every catering request, from first message to the day of the event.</p>
-        </div>
+        <h1>Bookings</h1>
         <div className="contact-buttons">
           <SearchBox label="Search bookings" placeholder="Search name or MBO number" />
-          <Link to="/admin/bookings/new" className="btn btn-main">
+          <Link to="/admin/bookings/new" className="btn btn-main in-sidebar">
             New booking
           </Link>
         </div>

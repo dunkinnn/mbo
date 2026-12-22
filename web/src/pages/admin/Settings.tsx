@@ -5,6 +5,7 @@ import { useApi } from '../../lib/api.ts'
 import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
 import PhotoPicker from './PhotoPicker.tsx'
+import SaveBar from './SaveBar.tsx'
 import { useAction } from './use-action.ts'
 
 type AlertKind = (typeof alertKinds)[number]['id']
@@ -26,15 +27,12 @@ function Settings() {
 
   return (
     <AdminLayout request={request}>
-      <div>
-        <h1>Settings</h1>
-        <p className="muted">Business details, payments, alerts and your sign in.</p>
-      </div>
+      <h1>Settings</h1>
       {request.data && (
-        <div className="settings">
+        <>
           <SiteForm saved={request.data} />
           <PasswordForm email={request.data.email} />
-        </div>
+        </>
       )}
     </AdminLayout>
   )
@@ -60,6 +58,12 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
   const [done, setDone] = useState(false)
   const { busy, error, send } = useAction(site.reload)
 
+  const hours = form.reply_hours.trim()
+  const body = { ...form, ...alerts, logo_url: logo, reply_hours: hours ? Number(hours) : null }
+  const [before, setBefore] = useState(() => JSON.stringify(body))
+  const dirty = JSON.stringify(body) !== before
+  const message = done ? 'Saved. The website is updated.' : ''
+
   const field = (name: keyof typeof form) => ({
     value: form[name],
     onChange: (e: { target: { value: string } }) => {
@@ -70,85 +74,93 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const hours = form.reply_hours.trim()
-    setDone(Boolean(await send('/settings', { ...form, ...alerts, logo_url: logo, reply_hours: hours ? Number(hours) : null })))
+    if (!(await send('/settings', body))) return
+    setBefore(JSON.stringify(body))
+    setDone(true)
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h2>Business</h2>
-      <div className="logo-picker">
-        <PhotoPicker
-          photo={logo ?? site.logo}
-          name="logo"
-          onChange={(url) => {
-            setLogo(url)
-            setDone(false)
-          }}
-        />
-      </div>
-      <label className="fld">
-        Business name
-        <input required maxLength={limits.business_name} {...field('business_name')} />
-      </label>
-      <label className="fld">
-        Instagram
-        <input required maxLength={limits.instagram} autoCapitalize="none" {...field('instagram')} />
-      </label>
-      <h2>Payments</h2>
-      <label className="fld">
-        PayID
-        <input required maxLength={limits.payid} {...field('payid')} />
-      </label>
-      <label className="fld">
-        Name shown on PayID
-        <input required maxLength={limits.payid_name} {...field('payid_name')} />
-      </label>
-      <p className="hint">
-        Customers send money to this PayID, so check it twice. They add their MBO number, so you can match
-        each payment.
-      </p>
-      <h2>What customers see</h2>
-      <label className="fld">
-        Pickup address (only shown after they are booked or paid)
-        <input maxLength={limits.pickup_address} {...field('pickup_address')} />
-      </label>
-      <label className="fld">
-        Delivery area and fee
-        <input maxLength={limits.delivery_info} {...field('delivery_info')} />
-      </label>
-      <label className="fld">
-        You reply within (hours)
-        <input type="number" min="1" max="168" {...field('reply_hours')} />
-      </label>
-      <h2>Alerts</h2>
-      <fieldset>
-        <legend>Tell me when</legend>
-        {alertKinds.map(({ id, label }) => (
-          <label key={id} className="tick">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={alerts[id]}
-              onChange={(e) => {
-                setAlerts({ ...alerts, [id]: e.target.checked })
-                setDone(false)
-              }}
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
-      <p className="hint">When one is off, it still shows in Notifications, but it is not marked as new.</p>
-      <div aria-live="polite">
-        {error && <p className="admin-error">{error}</p>}
-        {done && <p className="admin-saved">Saved. The website is updated.</p>}
-      </div>
-      <div className="actions">
+    <form className="card-grid" onSubmit={submit}>
+      <section className="panel">
+        <h2>Business</h2>
+        <div className="logo-picker">
+          <PhotoPicker
+            photo={logo ?? site.logo}
+            name="logo"
+            onChange={(url) => {
+              setLogo(url)
+              setDone(false)
+            }}
+          />
+        </div>
+        <label className="fld">
+          Business name
+          <input required maxLength={limits.business_name} {...field('business_name')} />
+        </label>
+        <label className="fld">
+          Instagram
+          <input required maxLength={limits.instagram} autoCapitalize="none" {...field('instagram')} />
+        </label>
+      </section>
+      <section className="panel">
+        <h2>Payments</h2>
+        <label className="fld">
+          PayID
+          <input required maxLength={limits.payid} {...field('payid')} />
+        </label>
+        <label className="fld">
+          Name shown on PayID
+          <input required maxLength={limits.payid_name} {...field('payid_name')} />
+        </label>
+        <p className="hint">
+          Customers send money to this PayID, so check it twice. They add their MBO number, so you can match
+          each payment.
+        </p>
+      </section>
+      <section className="panel">
+        <h2>What customers see</h2>
+        <label className="fld">
+          Pickup address (only shown after they are booked or paid)
+          <input maxLength={limits.pickup_address} {...field('pickup_address')} />
+        </label>
+        <label className="fld">
+          Delivery area and fee
+          <input maxLength={limits.delivery_info} {...field('delivery_info')} />
+        </label>
+        <label className="fld">
+          You reply within (hours)
+          <input type="number" min="1" max="168" {...field('reply_hours')} />
+        </label>
+      </section>
+      <section className="panel">
+        <h2>Alerts</h2>
+        <fieldset>
+          <legend>Tell me when</legend>
+          {alertKinds.map(({ id, label }) => (
+            <label key={id} className="tick">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={alerts[id]}
+                onChange={(e) => {
+                  setAlerts({ ...alerts, [id]: e.target.checked })
+                  setDone(false)
+                }}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        <p className="hint">When one is off, it still shows in Notifications, but it is not marked as new.</p>
+      </section>
+      <SaveBar error={error} saved={message} dirty={dirty}>
         <button type="submit" className="btn btn-main" disabled={busy}>
           {busy ? 'Saving...' : 'Save settings'}
         </button>
-      </div>
+      </SaveBar>
+      <p className="visually-hidden" aria-live="polite">
+        {error || message}
+      </p>
     </form>
   )
 }
@@ -174,27 +186,29 @@ function PasswordForm({ email }: { email: string }) {
       <p className="muted">Signed in as {email}</p>
       {/* Lets password managers save the new password under the right email. */}
       <input type="email" autoComplete="username" value={email} readOnly hidden />
-      <label className="fld">
-        Current password
-        <input
-          type="password"
-          autoComplete="current-password"
-          required
-          value={current}
-          onChange={(e) => setCurrent(e.target.value)}
-        />
-      </label>
-      <label className="fld">
-        New password (at least {MIN_PASSWORD} characters)
-        <input
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={MIN_PASSWORD}
-          value={next}
-          onChange={(e) => setNext(e.target.value)}
-        />
-      </label>
+      <div className="form-grid">
+        <label className="fld">
+          Current password
+          <input
+            type="password"
+            autoComplete="current-password"
+            required
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+          />
+        </label>
+        <label className="fld">
+          New password (at least {MIN_PASSWORD} characters)
+          <input
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={MIN_PASSWORD}
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+          />
+        </label>
+      </div>
       <div aria-live="polite">
         {error && <p className="admin-error">{error}</p>}
         {done && <p className="admin-saved">Password changed. Other devices are signed out.</p>}

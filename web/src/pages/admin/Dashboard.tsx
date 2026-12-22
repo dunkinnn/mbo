@@ -62,11 +62,9 @@ function Board({ data }: { data: DashboardData }) {
   return (
     <>
       <div className="admin-title">
-        <div>
-          <p className="muted">Dashboard · {formatLongDay(today)}</p>
-          <h1>{greeting()}</h1>
-        </div>
+        <h1>{greeting()}</h1>
         <p className="muted">
+          {formatLongDay(today)} ·{' '}
           {requests ? `${requests} ${requests === 1 ? 'request needs' : 'requests need'} a reply` : 'No requests waiting'}
           {next && ` · next event ${inDays(today, next.event_date)}`}
         </p>

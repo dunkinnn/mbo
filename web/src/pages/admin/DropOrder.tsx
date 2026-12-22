@@ -37,7 +37,7 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
       <div className="admin-title">
         <div>
           <h1>
-            {ref} Â· {order.name}
+            {ref} · {order.name}
           </h1>
           <p className="muted">Ordered {formatDateTime(order.created_at)}</p>
         </div>
@@ -66,14 +66,14 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
             <Rows
               rows={[
                 ...order.lines.map((line): [string, string] => [
-                  `${line.qty} Ã— ${line.name}`,
+                  `${line.qty} × ${line.name}`,
                   formatMoney(line.qty * line.price_cents),
                 ]),
                 ['Total', formatMoney(order.total_cents)],
-                ['Pickup', `${formatLongDay(order.pickup_day)} Â· ${order.pickup_window}`],
+                ['Pickup', `${formatLongDay(order.pickup_day)} · ${order.pickup_window}`],
                 [
                   'Last payment',
-                  payment && `${paymentText[payment.status]} Â· receipt ${payment.receipt_no}`,
+                  payment && `${paymentText[payment.status]} · receipt ${payment.receipt_no}`,
                 ],
                 ['What did not match', payment?.reject_reason ?? null],
               ]}

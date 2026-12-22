@@ -180,131 +180,136 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
         </a>
       </div>
 
-      <section className="panel">
-        <div>
-          <h2 id="price-title">Price per person</h2>
-          <p className="muted">What each guest group pays, and how many dishes that price includes.</p>
-        </div>
-        <table className="price-table" aria-labelledby="price-title">
-          <thead>
-            <tr>
-              <th scope="col">Guests</th>
-              <th scope="col">Price ($)</th>
-              <th scope="col">Mains included</th>
-              <th scope="col">Sides included</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tiers.map(({ tier, price, mains, sides }, index) => (
-              <tr key={tier.id}>
-                <th scope="row">{tierLabel(tier)}</th>
-                <td>
-                  <input
-                    {...editor.field(`price-${tier.id}`)}
-                    aria-label={`Price per person in dollars, ${tierLabel(tier)} guests`}
-                    inputMode="decimal"
-                    value={price}
-                    onChange={(e) => changeTier(index, { price: e.target.value })}
-                  />
-                </td>
-                <td>
-                  <input
-                    {...editor.field(`mains-${tier.id}`)}
-                    aria-label={`Mains included, ${tierLabel(tier)} guests`}
-                    inputMode="numeric"
-                    value={mains}
-                    onChange={(e) => changeTier(index, { mains: e.target.value })}
-                  />
-                </td>
-                <td>
-                  <input
-                    {...editor.field(`sides-${tier.id}`)}
-                    aria-label={`Sides included, ${tierLabel(tier)} guests`}
-                    inputMode="numeric"
-                    value={sides}
-                    onChange={(e) => changeTier(index, { sides: e.target.value })}
-                  />
-                </td>
+      <div className="card-grid">
+        <section className="panel">
+          <div>
+            <h2 id="price-title">Price per person</h2>
+            <p className="muted">What each guest group pays, and how many dishes that price includes.</p>
+          </div>
+          <table className="price-table" aria-labelledby="price-title">
+            <thead>
+              <tr>
+                <th scope="col">Guests</th>
+                <th scope="col">Price ($)</th>
+                <th scope="col">Mains included</th>
+                <th scope="col">Sides included</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="panel">
-        <h2>Booking rules</h2>
-        <div className="form-grid">
-          <label className="fld">
-            Deposit (% of the total)
-            <input
-              {...editor.field('deposit')}
-              inputMode="numeric"
-              placeholder="Not set yet"
-              value={deposit}
-              onChange={(e) => setDeposit(e.target.value)}
-            />
-          </label>
-          <label className="fld">
-            Customers must book at least (days ahead)
-            <input
-              {...editor.field('lead-time')}
-              inputMode="numeric"
-              placeholder="Not set yet"
-              value={lead}
-              onChange={(e) => setLead(e.target.value)}
-            />
-          </label>
-        </div>
-      </section>
-
-      {kinds.map(({ kind, title, one }) => {
-        const list = dishes.filter((dish) => dish.kind === kind)
-        return (
-          <section key={kind} className="dish-list" aria-labelledby={`${kind}-title`}>
-            <h2 id={`${kind}-title`} tabIndex={-1}>
-              {title} <span className="muted">({list.length})</span>
-            </h2>
-            {!list.length && (
-              <p className="muted">
-                No {title.toLowerCase()} yet. Press Add {one} to start.
-              </p>
-            )}
-            {list.map((dish) => (
-              <ItemCard
-                key={dish.key}
-                item={dish}
-                editor={editor}
-                status={dish.active ? 'On website' : 'Hidden'}
-                good={dish.active}
-                onChange={(update) => changeDish(dish.key, update)}
-              >
-                <div className="contact-buttons">
-                  <label className="tick">
+            </thead>
+            <tbody>
+              {tiers.map(({ tier, price, mains, sides }, index) => (
+                <tr key={tier.id}>
+                  <th scope="row">{tierLabel(tier)}</th>
+                  <td>
                     <input
-                      type="checkbox"
-                      checked={dish.active}
-                      onChange={(e) => changeDish(dish.key, { active: e.target.checked })}
+                      {...editor.field(`price-${tier.id}`)}
+                      aria-label={`Price per person in dollars, ${tierLabel(tier)} guests`}
+                      inputMode="decimal"
+                      value={price}
+                      onChange={(e) => changeTier(index, { price: e.target.value })}
                     />
-                    Show on the website
-                  </label>
-                  {!dish.used && (
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={() => {
-                        setDishes((old) => old.filter((other) => other.key !== dish.key))
-                        editor.goTo(`${kind}-title`)
-                      }}
-                    >
-                      Remove<span className="visually-hidden"> {dish.name || 'new dish'}</span>
-                    </button>
-                  )}
-                </div>
-              </ItemCard>
-            ))}
-          </section>
-        )
-      })}
+                  </td>
+                  <td>
+                    <input
+                      {...editor.field(`mains-${tier.id}`)}
+                      aria-label={`Mains included, ${tierLabel(tier)} guests`}
+                      inputMode="numeric"
+                      value={mains}
+                      onChange={(e) => changeTier(index, { mains: e.target.value })}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      {...editor.field(`sides-${tier.id}`)}
+                      aria-label={`Sides included, ${tierLabel(tier)} guests`}
+                      inputMode="numeric"
+                      value={sides}
+                      onChange={(e) => changeTier(index, { sides: e.target.value })}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="panel">
+          <h2>Booking rules</h2>
+          <div className="item-fields">
+            <label className="fld">
+              Deposit (% of the total)
+              <input
+                {...editor.field('deposit')}
+                inputMode="numeric"
+                placeholder="Not set yet"
+                value={deposit}
+                onChange={(e) => setDeposit(e.target.value)}
+              />
+            </label>
+            <label className="fld">
+              Customers must book at least (days ahead)
+              <input
+                {...editor.field('lead-time')}
+                inputMode="numeric"
+                placeholder="Not set yet"
+                value={lead}
+                onChange={(e) => setLead(e.target.value)}
+              />
+            </label>
+          </div>
+        </section>
+
+      </div>
+
+      <div className="menu-lists">
+        {kinds.map(({ kind, title, one }) => {
+          const list = dishes.filter((dish) => dish.kind === kind)
+          return (
+            <section key={kind} className="dish-list" aria-labelledby={`${kind}-title`}>
+              <h2 id={`${kind}-title`} tabIndex={-1}>
+                {title} <span className="muted">({list.length})</span>
+              </h2>
+              {!list.length && (
+                <p className="muted">
+                  No {title.toLowerCase()} yet. Press Add {one} to start.
+                </p>
+              )}
+              {list.map((dish) => (
+                <ItemCard
+                  key={dish.key}
+                  item={dish}
+                  editor={editor}
+                  status={dish.active ? 'On website' : 'Hidden'}
+                  good={dish.active}
+                  onChange={(update) => changeDish(dish.key, update)}
+                >
+                  <div className="contact-buttons">
+                    <label className="tick">
+                      <input
+                        type="checkbox"
+                        checked={dish.active}
+                        onChange={(e) => changeDish(dish.key, { active: e.target.checked })}
+                      />
+                      Show on the website
+                    </label>
+                    {!dish.used && (
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => {
+                          setDishes((old) => old.filter((other) => other.key !== dish.key))
+                          editor.goTo(`${kind}-title`)
+                        }}
+                      >
+                        Remove<span className="visually-hidden"> {dish.name || 'new dish'}</span>
+                      </button>
+                    )}
+                  </div>
+                </ItemCard>
+              ))}
+            </section>
+          )
+        })}
+      </div>
 
       <SaveBar error={error} saved={saved} dirty={dirty}>
         {kinds.map(({ kind, one }) => (
