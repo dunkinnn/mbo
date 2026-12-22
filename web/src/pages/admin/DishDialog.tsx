@@ -11,14 +11,13 @@ type Props = {
   // Empty for a new dish.
   dish?: ListDish
   kind: Dish['kind']
-  kindFixed?: boolean
-  onSaved: (id: number) => void
+  onSaved: () => void
   onClose: () => void
   children?: ReactNode
 }
 
 // Adds a dish to the menu list or changes one, and saves it straight away.
-function DishDialog({ dish, kind: firstKind, kindFixed, onSaved, onClose, children }: Props) {
+function DishDialog({ dish, kind: firstKind, onSaved, onClose, children }: Props) {
   const [name, setName] = useState(dish?.name ?? '')
   const [description, setDescription] = useState(dish?.description ?? '')
   const [photo, setPhoto] = useState(dish?.photo_url ?? null)
@@ -37,14 +36,14 @@ function DishDialog({ dish, kind: firstKind, kindFixed, onSaved, onClose, childr
       setError('Enter the price like 15, or leave it empty.')
       return priceField.current?.focus()
     }
-    const saved = await send<{ id: number }>(dish ? `/dishes/${dish.id}` : '/dishes', {
+    const saved = await send(dish ? `/dishes/${dish.id}` : '/dishes', {
       kind,
       item_name: name.trim(),
       item_description: description.trim(),
       photo_url: photo,
       drop_price_cents: price.trim() ? toCents(price) : null,
     })
-    if (saved) onSaved(saved.id)
+    if (saved) onSaved()
   }
 
   return (
@@ -73,7 +72,7 @@ function DishDialog({ dish, kind: firstKind, kindFixed, onSaved, onClose, childr
             Type
             <select
               value={kind}
-              disabled={kindFixed || Boolean(dish?.active || dish?.used)}
+              disabled={Boolean(dish?.active || dish?.used)}
               onChange={(e) => setKind(e.target.value as Dish['kind'])}
             >
               <option value="main">Main</option>
