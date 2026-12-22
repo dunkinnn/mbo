@@ -4,7 +4,6 @@ import { formatDateTime, formatEventDate, formatMoney } from '../../lib/format.t
 import ActionLabel from './ActionLabel.tsx'
 import AdminLayout from './AdminLayout.tsx'
 import { listFood, weekLabel, type DropOrderDetails, type WeekRow } from './drop.ts'
-import PackingList from './PackingList.tsx'
 import PageTitle from './PageTitle.tsx'
 import Person from './Person.tsx'
 import Stats from './Stats.tsx'
@@ -45,9 +44,6 @@ function DropOrders() {
         title="Weekly drop orders"
         note={week && `Pre-orders ${week.status === 'live' ? 'close' : 'closed'} ${formatDateTime(week.cutoff_at)}`}
       >
-        <button type="button" className="btn btn-plain" onClick={() => window.print()}>
-          Print packing list
-        </button>
         <Link to="/admin/drop/menu" className="btn btn-main">
           Edit weekly menu
         </Link>
@@ -174,8 +170,6 @@ function DropOrders() {
           ['picked_up', 'The order is done.'],
         ]}
       />
-
-      <PackingList days={days} orders={orders} />
     </AdminLayout>
   )
 }

@@ -485,10 +485,6 @@
   }
 }
 
-.packing-list {
-  display: none;
-}
-
 .admin h3 {
   font-size: 15px;
   font-weight: 600;
@@ -796,41 +792,4 @@
   }
 }
 
-@media print {
-  .admin-side,
-  .admin-main > :not(.packing-list) {
-    /* Tailwind classes would win without this. */
-    display: none !important;
-  }
-
-  .admin,
-  .admin-shell {
-    display: block;
-    background: var(--surface);
-  }
-
-  .packing-list {
-    display: block;
-  }
-
-  .packing-list h2 {
-    margin: 20px 0 8px;
-  }
-
-  .packing-list table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .packing-list th,
-  .packing-list td {
-    padding: 8px;
-    border: 1px solid #8a8a85;
-    text-align: left;
-  }
-
-  .packing-list tr {
-    break-inside: avoid;
-  }
-}
 }
