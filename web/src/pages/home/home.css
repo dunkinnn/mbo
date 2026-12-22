@@ -712,14 +712,14 @@
     /* Fills the screen below the 96px header, with the content at most 540px tall. */
     --spare: calc((100svh - 636px) / 2);
 
-    grid-template: 1fr auto / 1.08fr 1fr;
+    grid-template: 1fr auto / 0.9fr 1fr;
     gap: 0 clamp(40px, 4vw, 64px);
     min-height: calc(100svh - 96px);
     padding-block: max(clamp(12px, 3svh, 40px), var(--spare)) max(clamp(36px, 6svh, 60px), var(--spare));
   }
 
   .hero h1 {
-    font-size: clamp(44px, min(10svh, 5.5vw), 74px);
+    font-size: clamp(44px, min(10svh, 4.8vw), 72px);
   }
 
   .hero-text {
@@ -736,7 +736,7 @@
   .hero-photos {
     grid-row: 1 / -1;
     grid-column: 2;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template: repeat(2, minmax(0, 1fr)) / 1.2fr 1fr;
     gap: clamp(16px, 1.6vw, 24px);
   }
 
@@ -747,7 +747,7 @@
   .halal-badge {
     top: auto;
     bottom: -27px;
-    left: -41px;
+    left: clamp(-41px, 24px - 4.3vw, -16px);
     width: 128px;
     height: 128px;
     font-size: 14px;
