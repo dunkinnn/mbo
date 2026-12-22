@@ -709,8 +709,8 @@
 
 @media (min-width: 960px) {
   .hero {
-    /* Fills the screen below the 96px header, with the content at most 540px tall. */
-    --spare: calc((100svh - 636px) / 2);
+    /* Fills the screen below the 96px header, with the content at most 640px tall. */
+    --spare: calc((100svh - 736px) / 2);
 
     grid-template: 1fr auto / 0.9fr 1fr;
     gap: 0 clamp(40px, 4vw, 64px);
