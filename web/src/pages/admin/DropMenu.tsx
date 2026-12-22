@@ -11,8 +11,8 @@ import Card from './Card.tsx'
 import DishList from './DishList.tsx'
 import DropItemEditor, { type ItemForm } from './DropItemEditor.tsx'
 import PageTitle from './PageTitle.tsx'
-import SaveBar from './SaveBar.tsx'
-import { buttonRow, card, checkbox, choice } from './styles.ts'
+import SaveMessage from './SaveMessage.tsx'
+import { buttonRow, card, cardGroup, checkbox, choice } from './styles.ts'
 import { Empty } from './Table.tsx'
 import Tab from './Tab.tsx'
 import { useAction } from './use-action.ts'
@@ -232,7 +232,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
   if (week.status === 'closed') return <p className={`${card} p-5`}>This week is closed, so it cannot change.</p>
 
   return (
-    <>
+    <div className={cardGroup}>
       <Card
         title="Orders and pickup"
         side={<p className="text-muted">{week.orders_held} {week.orders_held === 1 ? 'order' : 'orders'} so far</p>}
@@ -274,7 +274,18 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
         </fieldset>
       </Card>
 
-      <DishList id="items-title" title="Menu items" count={items.length} empty="No items yet. Press Add item to start.">
+      <DishList
+        id="items-title"
+        title="Menu items"
+        count={items.length}
+        empty="No items yet. Press Add item to start."
+        action={
+          <button type="button" className="btn btn-plain gap-1 px-4" onClick={addItem}>
+            <Icon name="plus" size={16} />
+            Add item
+          </button>
+        }
+      >
         {items.map((item) => (
           <DropItemEditor
             key={item.key}
@@ -290,14 +301,11 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
         ))}
       </DishList>
 
-      <SaveBar error={error} saved={saved} dirty={dirty}>
-        <button type="button" className="btn btn-plain flex-auto gap-1 px-3 desk:flex-none desk:px-4" onClick={addItem}>
-          <Icon name="plus" size={16} />
-          Add item
-        </button>
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <SaveMessage error={error} saved={saved} dirty={dirty} className="flex-[1_1_200px]" />
         <button
           type="button"
-          className={`btn flex-auto px-3 desk:flex-none desk:px-4 ${week.status === 'live' ? 'btn-main' : 'btn-plain'}`}
+          className={`btn px-4 ${week.status === 'live' ? 'btn-main' : 'btn-plain'}`}
           aria-disabled={busy}
           // The form fills again after saving, so this keeps the keyboard in place.
           autoFocus={Boolean(saved)}
@@ -308,14 +316,14 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
         {week.status === 'draft' && (
           <button
             type="button"
-            className="btn btn-main flex-auto px-3 desk:flex-none desk:px-4"
+            className="btn btn-main px-4"
             disabled={busy}
             onClick={() => setPublishing(true)}
           >
             Publish to site
           </button>
         )}
-      </SaveBar>
+      </div>
       {publishing && (
         <section className={`${card} grid gap-3 p-5`} role="alert">
           <h2>Publish this menu?</h2>
@@ -330,7 +338,7 @@ function WeekForm({ week, busy, error, saved, onSave, onProblem }: FormProps) {
           </div>
         </section>
       )}
-    </>
+    </div>
   )
 }
 

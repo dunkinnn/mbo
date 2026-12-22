@@ -381,11 +381,6 @@
   font-size: 13px;
 }
 
-/* Keeps the field in use above the bar. */
-.admin-main :is(input, textarea, button, summary) {
-  scroll-margin-bottom: 140px;
-}
-
 .admin-side nav a.active {
   background: var(--blue-soft);
   color: var(--link);
