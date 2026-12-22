@@ -7,19 +7,14 @@ import AdminLayout from './AdminLayout.tsx'
 import { statusText, type BookingRow } from './bookings.ts'
 import type { PickupDay } from './drop.ts'
 import PrepList from './PrepList.tsx'
-import { sampleComing, sampleMonths, sampleNext } from './sample-dashboard.ts'
 
 type SentPayment = { amount_cents: number | null; receipt_no: string | null }
 
 type BoardBooking = BookingRow & SentPayment & { serve_time: string; method: Method; email: string | null }
 
-export type NextBooking = Omit<BoardBooking, 'id' | 'status' | keyof SentPayment> & { prep: string[] }
-
-export type ComingDay = { key: string; date: string; title: string; text: string; to?: string; isNext?: boolean }
-
 type DropPayment = SentPayment & { ref: string; name: string; pickup_day: string; total_cents: number }
 
-export type Month = {
+type Month = {
   month: string
   catering_cents: number
   events: number
@@ -33,7 +28,7 @@ type DashboardData = {
   board: BoardBooking[]
   drops: DropPayment[]
   pickups: PickupDay[]
-  next: NextBooking | null
+  next: (BoardBooking & { prep: string[] }) | null
   months: Month[]
 }
 
@@ -54,11 +49,6 @@ const inDays = (today: string, date: string) => {
   if (days === 0) return 'today'
   return days === 1 ? 'tomorrow' : `in ${days} days`
 }
-
-// Marks a card that shows sample figures.
-const SampleBadge = () => <span className="badge">Sample</span>
-
-const SampleNote = () => <p className="muted sample-note">Sample figures until real bookings come in.</p>
 
 function Dashboard() {
   const request = useApi<DashboardData>('/api/admin/today')
@@ -144,69 +134,48 @@ function Board({ data }: { data: DashboardData }) {
   )
 }
 
-function NextEvent({ next: booked, today }: Pick<DashboardData, 'next' | 'today'>) {
-  const next = booked ?? sampleNext(today)
+function NextEvent({ next, today }: Pick<DashboardData, 'next' | 'today'>) {
   return (
     <section className="panel" aria-labelledby="next-title">
       <div className="admin-title">
         <div>
-          <span className="badge badge-quoted">Next up · {inDays(today, next.event_date)}</span>{' '}
-          {!booked && <SampleBadge />}
+          <span className="badge badge-quoted">Next up{next && ` · ${inDays(today, next.event_date)}`}</span>
           <h2 id="next-title" className="next-title">
-            {formatEventDate(next.event_date)} · {next.occasion}
+            {next ? `${formatEventDate(next.event_date)} · ${next.occasion}` : 'No booked event yet'}
           </h2>
           <p className="muted">
-            {next.name} · {next.ref} · {next.method === 'pickup' ? 'Pickup' : 'Delivery'} at{' '}
-            {formatTime(next.serve_time)}
+            {next
+              ? `${next.name} · ${next.ref} · ${next.method === 'pickup' ? 'Pickup' : 'Delivery'} at ${formatTime(next.serve_time)}`
+              : 'Your next event shows here once its deposit is confirmed.'}
           </p>
         </div>
         <dl className="next-numbers">
           <div>
             <dt>Guests</dt>
-            <dd>{next.guests}</dd>
+            <dd>{next?.guests ?? 0}</dd>
           </div>
           <div>
             <dt>Total</dt>
-            <dd>{formatMoney(next.total_cents)}</dd>
+            <dd>{formatMoney(next?.total_cents ?? 0)}</dd>
           </div>
         </dl>
       </div>
-      <PrepList key={next.ref} reference={next.ref} saved={next.prep} disabled={!booked} />
-      {booked ? (
-        <div className="contact-buttons">
-          {booked.email && (
-            <a
-              href={`mailto:${booked.email}?subject=${encodeURIComponent(`Your booking (${booked.ref})`)}`}
-              className="btn btn-main"
-            >
-              Email customer
-            </a>
-          )}
-          <Link to={`/admin/bookings/${booked.ref}`} className="btn btn-plain">
-            Open booking
-          </Link>
-        </div>
-      ) : (
-        <>
-          <div className="contact-buttons">
-            <button type="button" className="btn btn-main" disabled>
-              Email customer
-            </button>
-            <button type="button" className="btn btn-plain" disabled>
-              Open booking
-            </button>
-          </div>
-          <p className="muted sample-note">Sample only. Your next event shows here once its deposit is confirmed.</p>
-        </>
-      )}
+      <PrepList key={next?.ref} reference={next?.ref} saved={next?.prep ?? []} />
+      <div className="contact-buttons">
+        {next?.email && (
+          <a
+            href={`mailto:${next.email}?subject=${encodeURIComponent(`Your booking (${next.ref})`)}`}
+            className="btn btn-main"
+          >
+            Email customer
+          </a>
+        )}
+        <Link to={next ? `/admin/bookings/${next.ref}` : '/admin/bookings'} className="btn btn-plain">
+          {next ? 'Open booking' : 'See all bookings'}
+        </Link>
+      </div>
     </section>
   )
-}
-
-// Swaps in sample months only while nothing at all has been sold.
-const monthsToShow = (months: Month[]) => {
-  const sample = months.every((row) => !row.catering_cents && !row.drop_cents)
-  return { sample, shown: sample ? sampleMonths(months[months.length - 1].month) : months }
 }
 
 function Change({ now, before }: { now: number; before: number }) {
@@ -222,11 +191,10 @@ function Change({ now, before }: { now: number; before: number }) {
 }
 
 function ThisMonth({ months }: Pick<DashboardData, 'months'>) {
-  const { sample, shown } = monthsToShow(months)
-  const [last, now] = shown.slice(-2)
+  const [last, now] = months.slice(-2)
   return (
     <section className="panel">
-      <h2>This month {sample && <SampleBadge />}</h2>
+      <h2>This month</h2>
       <dl className="rows month-rows">
         <div>
           <dt>Catering booked</dt>
@@ -249,7 +217,6 @@ function ThisMonth({ months }: Pick<DashboardData, 'months'>) {
           </dd>
         </div>
       </dl>
-      {sample && <SampleNote />}
     </section>
   )
 }
@@ -297,24 +264,24 @@ function Card({ title, total, lines, payment, to, action, reference, main }: Car
 }
 
 function Revenue({ months }: Pick<DashboardData, 'months'>) {
-  const { sample, shown } = monthsToShow(months)
-  const rows = shown.map((row) => {
+  const rows = months.map((row) => {
     const total = row.catering_cents + row.drop_cents
     return { month: row.month, total, share: total ? Math.round((row.catering_cents / total) * 100) : 0 }
   })
   const sold = rows.filter((row) => row.total)
   const [first, last] = [sold[0], sold[sold.length - 1]]
+  const summary = () => {
+    if (!first) return 'No sales yet. Confirmed payments show here.'
+    if (first === last) return `${last.share}% in ${monthName(last.month)}.`
+    return `From ${first.share}% in ${monthName(first.month)} to ${last.share}% in ${monthName(last.month)}.`
+  }
 
   return (
     <section className="panel" aria-labelledby="revenue-title">
       <div className="revenue-title">
         <div>
-          <h2 id="revenue-title">Catering share of revenue {sample && <SampleBadge />}</h2>
-          <p className="muted">
-            {first === last
-              ? `${last.share}% in ${monthName(last.month)}.`
-              : `From ${first.share}% in ${monthName(first.month)} to ${last.share}% in ${monthName(last.month)}.`}
-          </p>
+          <h2 id="revenue-title">Catering share of revenue</h2>
+          <p className="muted">{summary()}</p>
         </div>
         <p className="revenue-key">
           <span className="sales-catering">Catering</span>
@@ -340,13 +307,12 @@ function Revenue({ months }: Pick<DashboardData, 'months'>) {
           </li>
         ))}
       </ul>
-      {sample && <SampleNote />}
     </section>
   )
 }
 
 function ComingUp({ board, pickups, today, next }: Omit<DashboardData, 'drops' | 'months'>) {
-  const real: ComingDay[] = [
+  const days = [
     ...board
       .filter((booking) => booking.event_date >= today)
       .map((booking) => ({
@@ -363,33 +329,35 @@ function ComingUp({ board, pickups, today, next }: Omit<DashboardData, 'drops' |
       title: 'Weekly drop pickup',
       text: `${pickup.orders} paid orders`,
       to: `/admin/drop?week=${pickup.week_id}`,
+      isNext: false,
     })),
   ]
     .toSorted((a, b) => a.date.localeCompare(b.date))
     .slice(0, COMING_UP)
-  const sample = !real.length
-  const days = sample ? sampleComing(today) : real
 
   return (
     <section className="panel" aria-labelledby="coming-title">
-      <h2 id="coming-title">Coming up {sample && <SampleBadge />}</h2>
-      <ol className="coming">
-        {days.map((day) => {
-          const [weekday, number, month] = formatEventDate(day.date).replace(',', '').split(' ')
-          return (
-            <li key={day.key}>
-              <span className={day.isNext ? 'date-tile next' : 'date-tile'}>
-                <small>{weekday}</small> <strong>{number}</strong> <small>{month}</small>
-              </span>
-              <div>
-                {day.to ? <Link to={day.to}>{day.title}</Link> : <strong>{day.title}</strong>}
-                <p className="muted">{day.text}</p>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-      {sample && <SampleNote />}
+      <h2 id="coming-title">Coming up</h2>
+      {days.length ? (
+        <ol className="coming">
+          {days.map((day) => {
+            const [weekday, number, month] = formatEventDate(day.date).replace(',', '').split(' ')
+            return (
+              <li key={day.key}>
+                <span className={day.isNext ? 'date-tile next' : 'date-tile'}>
+                  <small>{weekday}</small> <strong>{number}</strong> <small>{month}</small>
+                </span>
+                <div>
+                  <Link to={day.to}>{day.title}</Link>
+                  <p className="muted">{day.text}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <p className="board-empty">Nothing booked yet</p>
+      )}
       <Link to="/admin/calendar" className="calendar-link">
         Open full calendar
       </Link>

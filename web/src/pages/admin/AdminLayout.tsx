@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router'
 import logo from '../../assets/logo.jpg'
+import Icon from '../../components/Icon.tsx'
+import type { IconName } from '../../components/icon-paths.ts'
 import { useApi, type Loadable } from '../../lib/api.ts'
 import { useAction } from './use-action.ts'
 
@@ -12,15 +14,15 @@ type Props = {
 
 type Counts = Record<'bookings' | 'orders' | 'notifications', number>
 
-const links: { path: string; label: string; count?: keyof Counts; about?: string }[] = [
-  { path: '', label: 'Dashboard' },
-  { path: 'bookings', label: 'Bookings', count: 'bookings', about: 'to do' },
-  { path: 'calendar', label: 'Calendar' },
-  { path: 'menu', label: 'Menu & prices' },
-  { path: 'drop', label: 'Weekly drop', count: 'orders', about: 'payments to check' },
-  { path: 'customers', label: 'Customers' },
-  { path: 'notifications', label: 'Notifications', count: 'notifications', about: 'unread' },
-  { path: 'settings', label: 'Settings' },
+const links: { path: string; label: string; icon: IconName; count?: keyof Counts; about?: string }[] = [
+  { path: '', label: 'Dashboard', icon: 'home' },
+  { path: 'bookings', label: 'Bookings', icon: 'board', count: 'bookings', about: 'to do' },
+  { path: 'calendar', label: 'Calendar', icon: 'calendar' },
+  { path: 'menu', label: 'Menu & prices', icon: 'list' },
+  { path: 'drop', label: 'Weekly drop', icon: 'star', count: 'orders', about: 'payments to check' },
+  { path: 'customers', label: 'Customers', icon: 'people' },
+  { path: 'notifications', label: 'Notifications', icon: 'bell', count: 'notifications', about: 'unread' },
+  { path: 'settings', label: 'Settings', icon: 'settings' },
 ]
 
 const REFRESH_MS = 60_000
@@ -70,8 +72,9 @@ function AdminLayout({ request, children }: Props) {
           )}
         </button>
         <nav id="admin-nav" aria-label="Main" className={open ? 'open' : undefined}>
-          {links.map(({ path, label, count, about }) => (
+          {links.map(({ path, label, icon, count, about }) => (
             <NavLink key={path} to={path ? `/admin/${path}` : '/admin'} end={!path} onClick={() => setOpen(false)}>
+              <Icon name={icon} size={18} />
               {label}
               {count && Boolean(counts?.[count]) && (
                 <span className="nav-count">
@@ -82,7 +85,7 @@ function AdminLayout({ request, children }: Props) {
             </NavLink>
           ))}
         </nav>
-        <button type="button" className="btn btn-plain" disabled={busy} onClick={() => send('/logout')}>
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={() => send('/logout')}>
           Sign out
         </button>
       </header>

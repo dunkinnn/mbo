@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { prepSteps } from '../../../../shared/owner.ts'
 import { useAction } from './use-action.ts'
 
-type Props = { reference: string; saved: string[]; disabled?: boolean }
+// Without a booking the list shows, but nothing can be ticked.
+type Props = { reference?: string; saved: string[] }
 
-function PrepList({ reference, saved, disabled }: Props) {
+function PrepList({ reference, saved }: Props) {
   const [done, setDone] = useState(saved)
   const { error, send } = useAction()
 
@@ -30,7 +31,7 @@ function PrepList({ reference, saved, disabled }: Props) {
           <label key={id} className="tick">
             <input
               type="checkbox"
-              disabled={disabled}
+              disabled={!reference}
               checked={done.includes(id)}
               onChange={(e) => tick(id, e.target.checked)}
             />

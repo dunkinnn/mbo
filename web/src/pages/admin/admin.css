@@ -274,6 +274,7 @@
 .admin-side nav a {
   display: flex;
   align-items: center;
+  gap: 12px;
   min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
@@ -735,9 +736,10 @@
   align-content: space-between;
 }
 
-.sample-note {
-  margin-top: auto;
-  font-size: 13px;
+.dashboard-row .board-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
 }
 
 .board {
