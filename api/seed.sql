@@ -22,18 +22,24 @@ VALUES
   (7, 'side', '[Side 4]', '[Description]', 4);
 
 INSERT INTO customers (id, name, phone, email, instagram)
-VALUES (1, 'Sample A.', '04xx xxx xxx', 'sample.a@example.com', 'sample.a');
+VALUES
+  (1, 'Sample A.', '04xx xxx xxx', 'sample.a@example.com', 'sample.a'),
+  -- This number is reserved for fiction, so it never reaches a real person.
+  (2, 'Sample B.', '0491570006', 'sample.b@example.com', NULL);
 
-INSERT INTO refs (id) VALUES (1041), (1042);
+INSERT INTO refs (id) VALUES (1041), (1042), (1043);
 
 INSERT INTO bookings (
   id, ref, customer_id, status, guests, occasion, event_date, serve_time, method,
   tier_id, price_per_head_cents, total_cents, deposit_cents
 )
-VALUES (1, 'MBO-1041', 1, 'requested', 40, 'Birthday', '2030-01-12', '18:00', 'pickup', 2, 3500, 140000, 0);
+VALUES
+  (1, 'MBO-1041', 1, 'requested', 40, 'Birthday', '2030-01-12', '18:00', 'pickup', 2, 3500, 140000, 0),
+  -- Open /book/pay/MBO-1043 to test the deposit page.
+  (2, 'MBO-1043', 2, 'quoted', 40, 'Birthday', '2030-01-19', '18:00', 'pickup', 2, 3500, 140000, 42000);
 
 INSERT INTO booking_dishes (booking_id, dish_id, dish_name)
-VALUES (1, 1, '[Main 1]'), (1, 4, '[Side 1]');
+VALUES (1, 1, '[Main 1]'), (1, 4, '[Side 1]'), (2, 1, '[Main 1]'), (2, 4, '[Side 1]');
 
 INSERT INTO drop_weeks (id, week_start, cutoff_at, pickup_days, pickup_window, max_orders, orders_held, status)
 VALUES (1, '2030-01-07', '2030-01-09T09:00:00Z', '["2030-01-11","2030-01-12"]', '[Pickup window]', 60, 1, 'live');
@@ -57,6 +63,8 @@ VALUES ('drop', 1, 3000, 'MBO-1042', '8XK2 29QA');
 INSERT INTO status_history (entity, entity_id, from_status, to_status, actor)
 VALUES
   ('booking', 1, NULL, 'requested', 'customer'),
+  ('booking', 2, NULL, 'requested', 'customer'),
+  ('booking', 2, 'requested', 'quoted', 'owner'),
   ('order', 1, NULL, 'awaiting_payment', 'customer'),
   ('order', 1, 'awaiting_payment', 'payment_submitted', 'customer');
 

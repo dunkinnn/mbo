@@ -21,7 +21,7 @@ type DropItem = {
 export const publicRoutes = new Hono<{ Bindings: Env }>()
 
 publicRoutes.get('/menu', async (c) => {
-  const [tiers, dishes] = await c.env.DB.batch([
+  const [tiers, dishes, settings] = await c.env.DB.batch([
     c.env.DB.prepare(
       `SELECT id, min_guests, max_guests, price_per_head_cents, mains_allowed, sides_allowed
        FROM catering_tiers WHERE active = 1 ORDER BY min_guests`,
@@ -30,8 +30,9 @@ publicRoutes.get('/menu', async (c) => {
       `SELECT id, kind, name, description, photo_url
        FROM catering_dishes WHERE active = 1 ORDER BY kind, sort_order, id`,
     ),
+    c.env.DB.prepare('SELECT deposit_percent, lead_time_days FROM settings WHERE id = 1'),
   ])
-  return c.json({ tiers: tiers.results, dishes: dishes.results })
+  return c.json({ tiers: tiers.results, dishes: dishes.results, ...(settings.results[0] as object) })
 })
 
 publicRoutes.get('/drops/current', async (c) => {
