@@ -26,6 +26,25 @@
   display: none;
 }
 
+.drop-header {
+  border-bottom: 1.5px solid var(--line);
+}
+
+.drop-tag {
+  order: 4;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.drop-tag span,
+.drop-header .brand {
+  display: none;
+}
+
 .book-header-title {
   display: grid;
   flex: 1;
@@ -657,8 +676,19 @@
 
   .book-header .brand span,
   .book-header-help,
-  .book-exit span {
+  .book-exit span,
+  .drop-tag span {
     display: inline;
+  }
+
+  .drop-header .brand {
+    display: flex;
+    margin-right: 0;
+  }
+
+  .drop-tag {
+    order: 0;
+    margin-right: auto;
   }
 
   .book-header-help {

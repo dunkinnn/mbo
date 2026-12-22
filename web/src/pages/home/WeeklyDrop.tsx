@@ -1,11 +1,6 @@
 import { Link } from 'react-router'
-import { useApi, type Drop, type DropItem } from '../../lib/api.ts'
+import { isLow, stockText, useApi, type Drop } from '../../lib/api.ts'
 import { formatCutoff, formatDays, formatMoney } from '../../lib/format.ts'
-
-const stockText = (item: DropItem) => {
-  if (item.sold_out) return 'Sold out'
-  return item.left <= 5 ? `Only ${item.left} left` : `${item.left} left`
-}
 
 const introText = (drop: Drop | null | undefined, failed: boolean) => {
   if (failed) return 'We could not load the menu. Please try again soon.'
@@ -46,7 +41,7 @@ function WeeklyDrop() {
                     <p>{item.description}</p>
                     <div className="drop-item-price">
                       <strong>{formatMoney(item.price_cents)}</strong>
-                      <span className={item.left <= 5 ? 'stock low' : 'stock'}>
+                      <span className={isLow(item) ? 'stock low' : 'stock'}>
                         {stockText(item)}
                       </span>
                     </div>

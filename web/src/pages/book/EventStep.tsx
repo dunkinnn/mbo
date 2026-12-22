@@ -1,7 +1,7 @@
 import { limits, methods, occasions } from '../../../../shared/booking.ts'
 import type { Draft } from '../../lib/booking-draft.ts'
 import { formatEventDate } from '../../lib/format.ts'
-import Field from './Field.tsx'
+import Field from '../../components/checkout/Field.tsx'
 import { methodText } from './labels.ts'
 
 type Props = {

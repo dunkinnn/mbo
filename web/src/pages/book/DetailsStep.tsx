@@ -1,6 +1,6 @@
 import { cleanPhone, isEmail, limits } from '../../../../shared/booking.ts'
 import type { Draft } from '../../lib/booking-draft.ts'
-import Field from './Field.tsx'
+import Field from '../../components/checkout/Field.tsx'
 
 type Props = {
   draft: Draft

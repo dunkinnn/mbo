@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import Icon from '../../components/Icon.tsx'
-import BookingHeader from './BookingHeader.tsx'
+import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
+import { useStepForm } from '../../lib/use-step-form.ts'
+import '../../components/checkout/checkout.css'
 
 const stepNames = ['Guests', 'Menu', 'Event', 'Details', 'Review', 'Pay deposit']
 
@@ -23,26 +25,12 @@ type Props = {
 function BookingLayout(props: Props) {
   const { step, heading, invalid, error, busy, onNext } = props
   const navigate = useNavigate()
-  const formRef = useRef<HTMLFormElement>(null)
-  const [tries, setTries] = useState(0)
+  const { formRef, showErrors, onSubmit } = useStepForm(invalid, busy, onNext)
   const paying = step === stepNames.length
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [])
-
-  useEffect(() => {
-    if (tries) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  }, [tries])
-
-  const submit = () => {
-    if (invalid) setTries(tries + 1)
-    else if (!busy) onNext()
-  }
 
   return (
     <div className="book">
-      <BookingHeader
+      <CheckoutHeader
         title={paying ? 'Pay your deposit' : 'Book catering'}
         note={`Step ${step} of ${stepNames.length} · ${stepNames[step - 1]}`}
       />
@@ -68,16 +56,8 @@ function BookingLayout(props: Props) {
               </li>
             ))}
           </ol>
-          <form
-            ref={formRef}
-            className="book-card"
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault()
-              submit()
-            }}
-          >
-            {props.children(tries > 0)}
+          <form ref={formRef} className="book-card" noValidate onSubmit={onSubmit}>
+            {props.children(showErrors)}
             {error && (
               <p className="field-error" role="alert">
                 Error: {error}

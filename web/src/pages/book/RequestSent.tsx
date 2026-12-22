@@ -1,6 +1,5 @@
 import { Navigate, useLocation } from 'react-router'
-import Outcome from './Outcome.tsx'
-import './book.css'
+import Outcome from '../../components/checkout/Outcome.tsx'
 
 export type SentBooking = { ref: string; name: string; event: string; total: string }
 

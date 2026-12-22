@@ -1,5 +1,6 @@
-export const sectionLinks = [
+export const navLinks = [
+  { href: '/book/1', text: 'Catering' },
   { href: '#how', text: 'How it works' },
-  { href: '#drop', text: 'Weekly drop' },
+  { href: '/drop/1', text: 'Weekly drop' },
   { href: '#faq', text: 'FAQ' },
 ]

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { cleanPhone, earliestEventDate, isEmail } from '../../../../shared/booking.ts'
+import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
 import GuestPicker from '../../components/GuestPicker.tsx'
 import { postApi, useApi, type Dish, type Menu } from '../../lib/api.ts'
 import { clearDraft, loadDraft, saveDraft, type Draft } from '../../lib/booking-draft.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
 import { tierFor } from '../../lib/tiers.ts'
-import BookingHeader from './BookingHeader.tsx'
 import BookingLayout from './BookingLayout.tsx'
 import BookingSummary from './BookingSummary.tsx'
 import DetailsStep from './DetailsStep.tsx'
@@ -15,7 +15,6 @@ import MenuStep from './MenuStep.tsx'
 import type { SentBooking } from './RequestSent.tsx'
 import ReviewStep from './ReviewStep.tsx'
 import { methodText } from './labels.ts'
-import './book.css'
 
 const headings = [
   'How many guests?',
@@ -172,7 +171,7 @@ function Book() {
 
   return (
     <div className="book">
-      <BookingHeader title="Book catering" />
+      <CheckoutHeader title="Book catering" />
       <main className="outcome">
         <p role="status">
           {failed || data ? 'We could not load the menu. Please try again soon.' : 'Loading the menu...'}

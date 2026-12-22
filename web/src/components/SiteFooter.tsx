@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import logo from '../assets/logo.jpg'
 import { contacts } from '../lib/contact.ts'
-import { sectionLinks } from '../lib/nav.ts'
+import { navLinks } from '../lib/nav.ts'
 import Icon from './Icon.tsx'
+import NavItem from './NavItem.tsx'
 
 function SiteFooter() {
   return (
@@ -23,12 +24,9 @@ function SiteFooter() {
         <nav aria-label="Footer">
           <h2>Explore</h2>
           <ul>
-            <li>
-              <Link to="/book/1">Catering</Link>
-            </li>
-            {sectionLinks.map((link) => (
+            {navLinks.map((link) => (
               <li key={link.href}>
-                <a href={link.href}>{link.text}</a>
+                <NavItem href={link.href}>{link.text}</NavItem>
               </li>
             ))}
           </ul>

@@ -1,19 +1,18 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { cleanPhone, limits, type Method } from '../../../../shared/booking.ts'
+import type { Method } from '../../../../shared/booking.ts'
 import type { BookingStatus } from '../../../../shared/status.ts'
+import FindByPhone from '../../components/checkout/FindByPhone.tsx'
+import Outcome from '../../components/checkout/Outcome.tsx'
+import PayPanel from '../../components/checkout/PayPanel.tsx'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { postApi } from '../../lib/api.ts'
 import { contacts } from '../../lib/contact.ts'
 import { formatEventDate, formatMoney } from '../../lib/format.ts'
-import BookingHeader from './BookingHeader.tsx'
 import BookingLayout from './BookingLayout.tsx'
 import BookingSummary from './BookingSummary.tsx'
-import Field from './Field.tsx'
-import Outcome from './Outcome.tsx'
 import { methodText } from './labels.ts'
-import './book.css'
 
 type Booking = {
   status: BookingStatus
@@ -27,85 +26,6 @@ type Booking = {
   receipt_no: string | null
   payid: string
   payid_name: string
-}
-
-type FindProps = { bookingRef: string; onFound: (booking: Booking, phone: string) => void }
-
-function FindBooking({ bookingRef, onFound }: FindProps) {
-  const [phone, setPhone] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const find = async () => {
-    if (!cleanPhone(phone)) return setError('enter a mobile number like 04xx xxx xxx.')
-    setBusy(true)
-    try {
-      onFound(await postApi<Booking>(`/api/bookings/${bookingRef}/lookup`, { phone }), phone)
-    } catch (e) {
-      setError((e as Error).message)
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="book">
-      <BookingHeader title="Pay your deposit" />
-      <main className="outcome">
-        <h1 className="display">Booking {bookingRef}</h1>
-        <p>Enter the mobile number you booked with to see your deposit.</p>
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault()
-            find()
-          }}
-        >
-          <Field
-            label="Mobile number"
-            type="tel"
-            autoComplete="tel"
-            placeholder="04xx xxx xxx"
-            maxLength={limits.phone}
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value)
-              setError('')
-            }}
-            error={error}
-          />
-          <button type="submit" className="button button-blue" disabled={busy}>
-            {busy ? 'Checking...' : 'Continue'}
-          </button>
-        </form>
-      </main>
-    </div>
-  )
-}
-
-type CopyRowProps = { label: string; value: string; note?: string }
-
-function CopyRow({ label, value, note }: CopyRowProps) {
-  const [message, setMessage] = useState('')
-
-  const copy = () =>
-    navigator.clipboard.writeText(value).then(
-      () => setMessage('Copied'),
-      () => setMessage('Could not copy, please type it in'),
-    )
-
-  return (
-    <div className="copy-row">
-      <div>
-        <small>{label}</small>
-        <strong>{value}</strong>
-        {note && <small>{note}</small>}
-        <small role="status">{message}</small>
-      </div>
-      <button type="button" aria-label={`Copy ${label}`} onClick={copy}>
-        Copy
-      </button>
-    </div>
-  )
 }
 
 type Message = { icon: IconName; title: string; text: string; status: string }
@@ -148,8 +68,11 @@ function PayDeposit() {
 
   if (!booking)
     return (
-      <FindBooking
-        bookingRef={bookingRef}
+      <FindByPhone<Booking>
+        path={`/api/bookings/${bookingRef}`}
+        title={`Booking ${bookingRef}`}
+        text="Enter the mobile number you booked with to see your deposit."
+        header="Pay your deposit"
         onFound={(found, foundPhone) => {
           setBooking(found)
           setPhone(foundPhone)
@@ -255,39 +178,18 @@ function PayDeposit() {
               <dd className="display">{deposit}</dd>
             </div>
           </dl>
-          <div className="pay-grid">
-            <div className="payid">
-              <div className="payid-title">
-                <strong>Pay by PayID</strong>
-                <span>No fees</span>
-              </div>
-              <p>
-                In your banking app, choose Pay to PayID and send {deposit} to this mobile number.
-              </p>
-              <CopyRow
-                label="PayID (mobile)"
-                value={booking.payid}
-                note={`Name: ${booking.payid_name}`}
-              />
-              <CopyRow label="Put this in the description" value={bookingRef} />
-            </div>
-            <Field
-              label="Receipt or transaction number from your bank"
-              hint="required"
-              autoComplete="off"
-              placeholder="e.g. 8XK2 29QA"
-              help="It's on your bank's payment confirmation. MBO uses it to match your payment."
-              maxLength={limits.receipt_no}
-              value={receipt}
-              onChange={(e) => {
-                setReceipt(e.target.value)
-                setError('')
-              }}
-              error={
-                showErrors && !receipt.trim() && 'enter the receipt number so MBO can find your payment.'
-              }
-            />
-          </div>
+          <PayPanel
+            amount={deposit}
+            reference={bookingRef}
+            payid={booking.payid}
+            payidName={booking.payid_name}
+            receipt={receipt}
+            showErrors={showErrors}
+            onChange={(value) => {
+              setReceipt(value)
+              setError('')
+            }}
+          />
         </>
       )}
     </BookingLayout>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import logo from '../assets/logo.jpg'
-import { sectionLinks } from '../lib/nav.ts'
+import { navLinks } from '../lib/nav.ts'
 import Icon from './Icon.tsx'
+import NavItem from './NavItem.tsx'
 
 function SiteHeader() {
   const [open, setOpen] = useState(false)
@@ -26,15 +27,11 @@ function SiteHeader() {
         </button>
         <nav id="main-nav" aria-label="Main" className={open ? 'site-nav open' : 'site-nav'}>
           <div className="site-nav-links">
-            <Link to="/book/1">
-              Catering
-              <Icon name="arrow" size={18} />
-            </Link>
-            {sectionLinks.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+            {navLinks.map((link) => (
+              <NavItem key={link.href} href={link.href} onClick={() => setOpen(false)}>
                 {link.text}
                 <Icon name="arrow" size={18} />
-              </a>
+              </NavItem>
             ))}
           </div>
           <Link to="/book/1" className="button button-blue">

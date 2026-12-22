@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import Icon from '../../components/Icon.tsx'
-import type { IconName } from '../../components/icon-paths.ts'
-import BookingHeader from './BookingHeader.tsx'
+import Icon from '../Icon.tsx'
+import type { IconName } from '../icon-paths.ts'
+import CheckoutHeader from './CheckoutHeader.tsx'
+import './checkout.css'
 
 type Props = {
   icon?: IconName
@@ -10,12 +11,13 @@ type Props = {
   children: ReactNode
   rows: [label: string, value: string][]
   status: string
+  drop?: boolean
 }
 
-function Outcome({ icon = 'clock', title, children, rows, status }: Props) {
+function Outcome({ icon = 'clock', title, children, rows, status, drop }: Props) {
   return (
     <div className="book">
-      <BookingHeader title="Your booking" />
+      <CheckoutHeader title={drop ? 'Your order' : 'Your booking'} drop={drop} />
       <main className="outcome">
         <span className="outcome-icon">
           <Icon name={icon} size={48} strokeWidth={2.5} />
@@ -38,8 +40,8 @@ function Outcome({ icon = 'clock', title, children, rows, status }: Props) {
           <Link to="/" className="button button-ink">
             Back to home
           </Link>
-          <Link to="/book/1" className="button button-outline">
-            Book another event
+          <Link to={drop ? '/drop/1' : '/book/1'} className="button button-outline">
+            {drop ? 'New order' : 'Book another event'}
           </Link>
         </div>
       </main>

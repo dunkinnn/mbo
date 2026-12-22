@@ -35,16 +35,29 @@ export type DropItem = {
 }
 
 export type Drop = {
+  id: number
   cutoff_at: string
   pickup_days: string[]
+  pickup_window: string
   sold_out: boolean
   items: DropItem[]
 }
 
+// Matches the "Only N left" badge in the design.
+const LOW_STOCK = 5
+
+export const isLow = (item: DropItem) => item.left <= LOW_STOCK
+
+export const stockText = (item: DropItem) => {
+  if (item.sold_out) return 'Sold out'
+  return isLow(item) ? `Only ${item.left} left` : `${item.left} left`
+}
+
 export type Loadable<T> = { data?: T; failed: boolean }
 
-export function useApi<T>(path: string): Loadable<T> {
+export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
   const [state, setState] = useState<Loadable<T>>({ failed: false })
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -55,12 +68,12 @@ export function useApi<T>(path: string): Loadable<T> {
       })
       .then((data: T) => setState({ data, failed: false }))
       .catch(() => {
-        if (!controller.signal.aborted) setState({ failed: true })
+        if (!controller.signal.aborted) setState((old) => ({ ...old, failed: true }))
       })
     return () => controller.abort()
-  }, [path])
+  }, [path, version])
 
-  return state
+  return { ...state, reload: () => setVersion((old) => old + 1) }
 }
 
 // Throws an error with a message that is safe to show the customer.
