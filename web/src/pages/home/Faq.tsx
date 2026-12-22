@@ -57,7 +57,7 @@ function Faq() {
       </div>
       <div className="faq-list">
         {questions.map(({ question, answer }, index) => (
-          <details key={question} open={index === 0}>
+          <details key={question} name="faq" open={index === 0}>
             <summary>
               {question}
               <Icon name="plus" size={22} strokeWidth={2.5} />
