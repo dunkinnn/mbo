@@ -24,7 +24,7 @@ const typeOf = ({ bookings, orders }: Customer) => {
 
 // Someone with both kinds of order shows under Catering and Weekly drop.
 const filters: { id: string; label: string; test: (customer: Customer) => boolean }[] = [
-  { id: '', label: 'All', test: () => true },
+  { id: '', label: 'All customers', test: () => true },
   { id: 'catering', label: 'Catering', test: ({ bookings }) => bookings > 0 },
   { id: 'drop', label: 'Weekly drop', test: ({ orders }) => orders > 0 },
   { id: 'repeat', label: 'Ordered more than once', test: ({ bookings, orders }) => bookings + orders > 1 },
@@ -40,18 +40,19 @@ const initials = (name: string) =>
     .toUpperCase()
 
 function Customers() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
   const filter = filters.find(({ id }) => id === params.get('show')) ?? filters[0]
   const request = useApi<{ customers: Customer[] }>(`/api/admin/customers?${new URLSearchParams({ q: search })}`)
   const found = request.data?.customers ?? []
   const customers = found.filter(filter.test)
 
-  const filterLink = (id: string) => {
-    const next = new URLSearchParams(id && { show: id })
-    if (search) next.set('q', search)
-    return `/admin/customers?${next}`
-  }
+  const show = (id: string) =>
+    setParams((old) => {
+      if (id) old.set('show', id)
+      else old.delete('show')
+      return old
+    })
 
   return (
     <AdminLayout request={request}>
@@ -59,13 +60,13 @@ function Customers() {
 
       <section className="panel booking-table">
         <div className="table-bar">
-          <nav className="tabs" aria-label="Filter customers">
+          <select aria-label="Filter customers" value={filter.id} onChange={(e) => show(e.target.value)}>
             {filters.map(({ id, label, test }) => (
-              <Link key={label} to={filterLink(id)} aria-current={id === filter.id ? 'page' : undefined}>
-                {label} <span>{found.filter(test).length}</span>
-              </Link>
+              <option key={id} value={id}>
+                {label} ({found.filter(test).length})
+              </option>
             ))}
-          </nav>
+          </select>
           <SearchBox label="Search customers" placeholder="Search name or mobile" />
         </div>
         {customers.length ? (
