@@ -37,7 +37,7 @@ function CheckoutHeader({ title, note, drop }: Props) {
       </span>
       <Link to="/" className="book-exit">
         <Icon name="close" size={18} strokeWidth={2.5} />
-        <span>{drop ? 'Exit' : 'Exit booking'}</span>
+        <span>{note && !drop ? 'Exit booking' : 'Exit'}</span>
       </Link>
     </header>
   )

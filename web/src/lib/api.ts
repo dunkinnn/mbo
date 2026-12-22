@@ -22,6 +22,8 @@ export type Menu = {
   dishes: Dish[]
   deposit_percent: number | null
   lead_time_days: number | null
+  delivery_info: string | null
+  reply_hours: number | null
 }
 
 export type DropItem = {

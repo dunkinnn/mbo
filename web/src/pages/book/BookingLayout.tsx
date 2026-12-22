@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import Icon from '../../components/Icon.tsx'
 import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
+import StepTitle from '../../components/checkout/StepTitle.tsx'
 import { useStepForm } from '../../lib/use-step-form.ts'
 import '../../components/checkout/checkout.css'
 
@@ -39,9 +40,7 @@ function BookingLayout(props: Props) {
           <span className="book-step">
             Step {step} of {stepNames.length}
           </span>
-          <h1 id="step-title" className="display">
-            {heading}
-          </h1>
+          <StepTitle text={heading} />
           <ol className="book-steps" aria-label="Booking steps">
             {stepNames.map((name, index) => (
               <li key={name} className={index < step ? 'on' : undefined}>

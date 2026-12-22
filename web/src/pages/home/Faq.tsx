@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon.tsx'
+import type { Menu } from '../../lib/api.ts'
 import { contacts } from '../../lib/contact.ts'
 
 const [email, instagram, tiktok] = contacts
 
-const questions: { question: string; answer: ReactNode }[] = [
+const questions = (menu?: Menu): { question: string; answer: ReactNode }[] => [
   { question: 'Is everything halal?', answer: 'Yes. Everything MBO makes is 100% halal.' },
   {
     question: 'Do you deliver?',
-    answer:
-      'Pickup is from Cranbourne. Delivery across South East Melbourne is [available for a fee, details from MBO].',
+    answer: `Pickup is from Cranbourne. Delivery: ${menu?.delivery_info ?? 'South East Melbourne, [fee details from MBO]'}.`,
   },
   {
     question: 'How far ahead should I book?',
-    answer: '[Lead time from MBO, for example at least 7 days before your event.]',
+    answer: menu?.lead_time_days
+      ? `Book at least ${menu.lead_time_days} day${menu.lead_time_days === 1 ? '' : 's'} before your event.`
+      : '[Lead time from MBO, for example at least 7 days before your event.]',
   },
   {
     question: 'Can you handle allergies?',
@@ -31,7 +33,7 @@ const questions: { question: string; answer: ReactNode }[] = [
   },
 ]
 
-function Faq() {
+function Faq({ menu }: { menu?: Menu }) {
   return (
     <section id="faq" className="container faq" aria-labelledby="faq-title">
       <div className="faq-intro">
@@ -56,7 +58,7 @@ function Faq() {
         </ul>
       </div>
       <div className="faq-list">
-        {questions.map(({ question, answer }, index) => (
+        {questions(menu).map(({ question, answer }, index) => (
           <details key={question} name="faq" open={index === 0}>
             <summary>
               {question}

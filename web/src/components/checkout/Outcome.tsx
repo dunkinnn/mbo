@@ -3,13 +3,15 @@ import { Link } from 'react-router'
 import Icon from '../Icon.tsx'
 import type { IconName } from '../icon-paths.ts'
 import CheckoutHeader from './CheckoutHeader.tsx'
+import StepTitle from './StepTitle.tsx'
 import './checkout.css'
 
 type Props = {
   icon?: IconName
   title: string
   children: ReactNode
-  rows: [label: string, value: string][]
+  // Empty rows are left out.
+  rows: [label: string, value: string | null | false][]
   status: string
   drop?: boolean
 }
@@ -22,15 +24,18 @@ function Outcome({ icon = 'clock', title, children, rows, status, drop }: Props)
         <span className="outcome-icon">
           <Icon name={icon} size={48} strokeWidth={2.5} />
         </span>
-        <h1 className="display">{title}</h1>
+        <StepTitle text={title} />
         <p>{children}</p>
         <dl>
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
+          {rows.map(
+            ([label, value]) =>
+              value && (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ),
+          )}
           <div>
             <dt>Status</dt>
             <dd className="outcome-status">{status}</dd>

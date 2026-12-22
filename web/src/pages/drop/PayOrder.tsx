@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useLocation, useParams } from 'react-router'
+import { useState } from 'react'
+import { useParams } from 'react-router'
 import type { OrderStatus } from '../../../../shared/status.ts'
-import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
 import FindByPhone from '../../components/checkout/FindByPhone.tsx'
 import Outcome from '../../components/checkout/Outcome.tsx'
 import PayPanel from '../../components/checkout/PayPanel.tsx'
@@ -18,6 +17,7 @@ type PlacedOrder = Order & {
   status: OrderStatus
   pay_by: string
   receipt_no: string | null
+  pickup_address: string | null
   reject_reason: string | null
   payid: string
   payid_name: string
@@ -49,27 +49,11 @@ const otherStatuses: Partial<Record<OrderStatus, Message>> = {
 function PayOrder() {
   const orderRef = (useParams().ref ?? '').toUpperCase()
   const path = `/api/orders/${orderRef}`
-  // The details step passes the number along, so nobody types it twice.
-  const [phone, setPhone] = useState<string>(useLocation().state?.phone ?? '')
+  const [phone, setPhone] = useState('')
   const [order, setOrder] = useState<PlacedOrder>()
   const [payment, setPayment] = useState(emptyPayment)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (!phone || order) return
-    postApi<PlacedOrder>(`${path}/lookup`, { phone }).then(setOrder, () => setPhone(''))
-  }, [path, phone, order])
-
-  if (!order && phone)
-    return (
-      <div className="book">
-        <CheckoutHeader title="Weekly drop" drop />
-        <main className="outcome">
-          <p role="status">Loading your order...</p>
-        </main>
-      </div>
-    )
 
   if (!order)
     return (
@@ -114,7 +98,9 @@ function PayOrder() {
         title={other.title}
         rows={[
           ['Order', orderRef],
-          ['Pickup', `${day} · ${items}`],
+          ['Items', items],
+          ['Pickup', order.status !== 'cancelled' && `${day}, ${order.pickup_window}`],
+          ['Pickup from', order.pickup_address],
         ]}
         status={other.status}
         drop

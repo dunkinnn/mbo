@@ -9,7 +9,7 @@ import workEvents from '../../assets/work-events.jpg'
 import Icon from '../../components/Icon.tsx'
 import SiteFooter from '../../components/SiteFooter.tsx'
 import SiteHeader from '../../components/SiteHeader.tsx'
-import { useApi, type Tier } from '../../lib/api.ts'
+import { useApi, type Menu } from '../../lib/api.ts'
 import { formatMoney } from '../../lib/format.ts'
 import Faq from './Faq.tsx'
 import QuoteCalculator from './QuoteCalculator.tsx'
@@ -19,7 +19,7 @@ import './home.css'
 const photo = (url: string) => ({ '--photo': `url(${url})` })
 
 function Home() {
-  const { data, failed, reload } = useApi<{ tiers: Tier[] }>('/api/menu')
+  const { data, failed, reload } = useApi<Menu>('/api/menu')
   const tiers = data?.tiers ?? []
   const first = tiers.at(0)
   const last = tiers.at(-1)
@@ -39,7 +39,7 @@ function Home() {
     },
     {
       title: 'We confirm by email',
-      text: "Final menu and price, pay the [deposit], and you're booked.",
+      text: `Final menu and price, pay the ${data?.deposit_percent ? `${data.deposit_percent}% deposit` : '[deposit]'}, and you're booked.`,
     },
   ]
 
@@ -79,7 +79,7 @@ function Home() {
               per head {last && `at ${last.min_guests}+ guests`}
             </li>
             <li>
-              <strong className="display">[24h]</strong>
+              <strong className="display">{data?.reply_hours ? `${data.reply_hours}h` : '[24h]'}</strong>
               to confirm by email
             </li>
           </ul>
@@ -177,7 +177,7 @@ function Home() {
         </section>
 
         <WeeklyDrop />
-        <Faq />
+        <Faq menu={data} />
 
         <section className="container" aria-labelledby="cta-title">
           <div className="cta">

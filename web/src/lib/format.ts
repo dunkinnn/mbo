@@ -43,6 +43,18 @@ const longDayFormat = new Intl.DateTimeFormat('en-AU', {
 
 export const formatLongDay = (date: string) => longDayFormat.format(new Date(date))
 
+// Shows a month such as 2030-01 as January 2030 or Jan.
+export const formatMonth = (month: string, style: 'long' | 'short' = 'long') =>
+  new Date(`${month}-01`).toLocaleDateString('en-AU', {
+    month: style,
+    year: style === 'long' ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  })
+
+// Stays in brackets until the owner sets the reply time.
+export const replyTime = (hours: number | null | undefined) =>
+  hours ? `${hours} hour${hours === 1 ? '' : 's'}` : '[24 hours]'
+
 const dateTimeFormat = new Intl.DateTimeFormat('en-AU', {
   weekday: 'short',
   day: 'numeric',

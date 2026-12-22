@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import Icon from '../../components/Icon.tsx'
 import CheckoutHeader from '../../components/checkout/CheckoutHeader.tsx'
+import StepTitle from '../../components/checkout/StepTitle.tsx'
 import { formatDays, formatMoney } from '../../lib/format.ts'
 import { countItems, type Order } from '../../lib/order.ts'
 import { useStepForm } from '../../lib/use-step-form.ts'
@@ -50,9 +51,7 @@ function DropLayout(props: Props) {
             <span className="book-step">
               Step {step} of {steps.length}
             </span>
-            <h1 id="step-title" className="display">
-              {heading}
-            </h1>
+            <StepTitle text={heading} />
             {error && (
               <p className="field-error order-error" role="alert">
                 Error: {error}

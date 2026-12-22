@@ -50,7 +50,9 @@ function QuoteCalculator({ tiers }: { tiers: Tier[] }) {
           Continue to booking
           <Icon name="arrow" size={18} strokeWidth={2.5} />
         </Link>
-        <small className="quote-note">Includes [menu package from MBO]. Takes about 2 minutes.</small>
+        <small className="quote-note">
+          Includes {current.mains_allowed} mains and {current.sides_allowed} sides. Takes about 2 minutes.
+        </small>
       </div>
     </>
   )

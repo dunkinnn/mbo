@@ -8,7 +8,7 @@ import PayPanel from '../../components/checkout/PayPanel.tsx'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { contacts } from '../../lib/contact.ts'
-import { formatEventDate, formatMoney } from '../../lib/format.ts'
+import { formatEventDate, formatMoney, replyTime } from '../../lib/format.ts'
 import { emptyPayment, isPaymentReady, sendPayment } from '../../lib/payment.ts'
 import BookingLayout from './BookingLayout.tsx'
 import BookingSummary from './BookingSummary.tsx'
@@ -24,20 +24,29 @@ type Booking = {
   total_cents: number
   deposit_cents: number
   receipt_no: string | null
+  reject_reason: string | null
+  owner_note: string | null
+  pickup_address: string | null
+  reply_hours: number | null
   payid: string
   payid_name: string
 }
 
 type Message = { icon: IconName; title: string; text: string; status: string }
 
-const closed: Message = {
-  icon: 'close',
-  title: 'Booking closed',
-  text: `This booking is no longer active. Email ${contacts[0].text} if that looks wrong.`,
-  status: 'Closed',
-}
-
-const otherStatuses: Partial<Record<BookingStatus, Message>> = {
+const otherStatuses: Record<Exclude<BookingStatus, 'quoted' | 'payment_submitted'>, Message> = {
+  declined: {
+    icon: 'close',
+    title: 'Request declined',
+    text: `MBO could not take this booking. Email ${contacts[0].text} if you have a question.`,
+    status: 'Declined',
+  },
+  cancelled: {
+    icon: 'close',
+    title: 'Booking cancelled',
+    text: `This booking is no longer active. Email ${contacts[0].text} if that looks wrong.`,
+    status: 'Cancelled',
+  },
   requested: {
     icon: 'clock',
     title: 'Not ready yet',
@@ -96,12 +105,12 @@ function PayDeposit() {
         status="Waiting for MBO to check"
       >
         Thanks! MBO will check your {deposit} deposit and email you once your {occasion} is confirmed,
-        usually within [2 hours].
+        usually within {replyTime(booking.reply_hours)}.
       </Outcome>
     )
 
   if (booking.status !== 'quoted') {
-    const other = otherStatuses[booking.status] ?? closed
+    const other = otherStatuses[booking.status]
     return (
       <Outcome
         icon={other.icon}
@@ -109,6 +118,9 @@ function PayDeposit() {
         rows={[
           ['Booking', bookingRef],
           ['Event', event],
+          ['Balance on the day', booking.status === 'booked' && formatMoney(booking.total_cents - booking.deposit_cents)],
+          ['Pickup from', booking.method === 'pickup' && booking.pickup_address],
+          ['Message from MBO', booking.owner_note],
         ]}
         status={other.status}
       >
@@ -157,6 +169,12 @@ function PayDeposit() {
     >
       {(showErrors) => (
         <>
+          {booking.reject_reason && (
+            <p className="book-note" role="alert">
+              <strong>MBO could not match your last payment.</strong> {booking.reject_reason} Check it in
+              your bank app, then send the receipt number again.
+            </p>
+          )}
           <p className="pay-confirmed">
             <Icon name="check" size={24} strokeWidth={2.5} />
             <span>

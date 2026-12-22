@@ -82,6 +82,7 @@ function BookingForm({ menu }: { menu: Menu }) {
         name: draft.name.trim(),
         event: `${draft.occasion} · ${draft.guests} guests · ${formatEventDate(draft.event_date)}`,
         total: formatMoney(total_cents),
+        replyHours: menu.reply_hours,
       }
       navigate('/book/sent', { state: sent, replace: true })
     } catch (e) {
@@ -147,7 +148,13 @@ function BookingForm({ menu }: { menu: Menu }) {
             />
           )}
           {step === 3 && (
-            <EventStep draft={draft} earliest={earliest} showErrors={showErrors} onChange={change} />
+            <EventStep
+              draft={draft}
+              earliest={earliest}
+              deliveryInfo={menu.delivery_info}
+              showErrors={showErrors}
+              onChange={change}
+            />
           )}
           {step === 4 && <DetailsStep draft={draft} showErrors={showErrors} onChange={change} />}
           {step === 5 && (
@@ -157,6 +164,7 @@ function BookingForm({ menu }: { menu: Menu }) {
               mains={mains}
               sides={sides}
               depositPercent={depositPercent}
+              replyHours={menu.reply_hours}
             />
           )}
         </>

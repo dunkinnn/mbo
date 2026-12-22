@@ -7,11 +7,12 @@ import { methodText } from './labels.ts'
 type Props = {
   draft: Draft
   earliest: string
+  deliveryInfo: string | null
   showErrors: boolean
   onChange: (changes: Partial<Draft>) => void
 }
 
-function EventStep({ draft, earliest, showErrors, onChange }: Props) {
+function EventStep({ draft, earliest, deliveryInfo, showErrors, onChange }: Props) {
   const dateError = !draft.event_date
     ? 'choose the date of your event.'
     : draft.event_date < earliest && `choose ${formatEventDate(earliest)} or later.`
@@ -66,7 +67,7 @@ function EventStep({ draft, earliest, showErrors, onChange }: Props) {
               />
               <span>
                 {methodText[method].label}
-                <small>{methodText[method].note}</small>
+                <small>{(method === 'delivery' && deliveryInfo) || methodText[method].note}</small>
               </span>
             </label>
           ))}
