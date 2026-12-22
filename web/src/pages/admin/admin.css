@@ -7,6 +7,7 @@
   --ink: #17171a;
   --text: #3a3a40;
   --muted: #5f5f66;
+  --drop-bar: #d9dde8;
 }
 
 .admin {
@@ -704,9 +705,39 @@
   line-height: 1.2;
 }
 
+.month-rows dd {
+  font-size: 20px;
+}
+
 .month-rows small {
-  display: block;
-  font-weight: 400;
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+.change-up {
+  color: var(--good);
+}
+
+.change-down {
+  color: var(--error);
+}
+
+/* Cards in one row share the same height. */
+.dashboard-row > .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-row .month-rows,
+.dashboard-row .revenue {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+}
+
+.sample-note {
+  margin-top: auto;
+  font-size: 13px;
 }
 
 .board {
@@ -823,9 +854,16 @@
   gap: 10px;
 }
 
+.revenue-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
 .revenue li {
   display: grid;
-  grid-template-columns: 36px 1fr 76px;
+  grid-template-columns: 36px 1fr 68px;
   align-items: center;
   gap: 12px;
 }
@@ -836,22 +874,34 @@
 
 .revenue-bar {
   display: flex;
-  gap: 2px;
-  height: 24px;
+  position: relative;
+  align-items: center;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--drop-bar);
+  overflow: hidden;
+}
+
+.revenue-bar.no-sales {
+  background: var(--soft);
 }
 
 .revenue-bar > span {
-  border-radius: 4px;
+  align-self: stretch;
+  background: var(--blue);
 }
 
-.revenue-bar .sales-catering,
-.revenue-key .sales-catering::before {
-  background: #4b6bef;
+.revenue-bar b {
+  position: absolute;
+  left: 10px;
+  color: #fff;
+  font-size: 13px;
 }
 
-.revenue-bar .sales-drop,
-.revenue-key .sales-drop::before {
-  background: #c97a00;
+.revenue-bar .outside {
+  right: 10px;
+  left: auto;
+  color: var(--ink);
 }
 
 .revenue-key {
@@ -868,22 +918,58 @@
   height: 12px;
   margin-right: 6px;
   border-radius: 3px;
+  background: var(--drop-bar);
+}
+
+.revenue-key .sales-catering::before {
+  background: var(--blue);
 }
 
 .coming {
   display: grid;
-  gap: 4px;
+  gap: 12px;
 }
 
 .coming li {
   display: grid;
-  grid-template-columns: 100px 1fr;
-  gap: 12px;
-  padding: 8px 0;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 14px;
 }
 
-.coming li + li {
-  border-top: 1px solid var(--soft);
+.coming div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.date-tile {
+  display: grid;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.date-tile strong {
+  font-size: 18px;
+}
+
+.date-tile small {
+  font-size: 12px;
+}
+
+.date-tile.next {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.calendar-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  min-height: 44px;
 }
 
 .calendar-key {
@@ -1052,6 +1138,10 @@
   .booking-columns {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
+  }
+
+  .dashboard-row {
+    align-items: stretch;
   }
 
   .progress {

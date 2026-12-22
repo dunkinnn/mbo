@@ -13,7 +13,7 @@ type Props = {
 type Counts = Record<'bookings' | 'orders' | 'notifications', number>
 
 const links: { path: string; label: string; count?: keyof Counts; about?: string }[] = [
-  { path: '', label: 'Today' },
+  { path: '', label: 'Dashboard' },
   { path: 'bookings', label: 'Bookings', count: 'bookings', about: 'to do' },
   { path: 'calendar', label: 'Calendar' },
   { path: 'menu', label: 'Menu & prices' },

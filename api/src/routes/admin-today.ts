@@ -33,7 +33,7 @@ todayRoutes.get('/today', async (c) => {
     db
       .prepare(
         `SELECT b.id, b.ref, b.status, b.occasion, b.event_date, b.serve_time, b.method, b.guests, b.total_cents,
-           c.name, p.amount_cents, p.receipt_no
+           c.name, c.email, p.amount_cents, p.receipt_no
          FROM bookings b JOIN customers c ON c.id = b.customer_id
            LEFT JOIN payments p ON p.booking_id = b.id AND p.status = 'submitted'
          WHERE b.status IN ('requested', 'quoted', 'payment_submitted', 'booked')

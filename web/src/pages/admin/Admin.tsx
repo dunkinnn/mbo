@@ -3,6 +3,7 @@ import Booking from './Booking.tsx'
 import Bookings from './Bookings.tsx'
 import Calendar from './Calendar.tsx'
 import Customers from './Customers.tsx'
+import Dashboard from './Dashboard.tsx'
 import DropMenu from './DropMenu.tsx'
 import DropOrder from './DropOrder.tsx'
 import DropOrders from './DropOrders.tsx'
@@ -10,7 +11,6 @@ import Login from './Login.tsx'
 import MenuPrices from './MenuPrices.tsx'
 import Notifications from './Notifications.tsx'
 import Settings from './Settings.tsx'
-import Today from './Today.tsx'
 import './admin.css'
 
 function Admin() {
@@ -18,7 +18,7 @@ function Admin() {
     <div className="admin">
       <meta name="robots" content="noindex" />
       <Routes>
-        <Route index element={<Today />} />
+        <Route index element={<Dashboard />} />
         <Route path="login" element={<Login />} />
         <Route path="bookings" element={<Bookings />} />
         <Route path="bookings/:ref" element={<Booking />} />

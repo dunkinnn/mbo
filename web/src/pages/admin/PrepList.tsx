@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { prepSteps } from '../../../../shared/owner.ts'
 import { useAction } from './use-action.ts'
 
-function PrepList({ reference, saved }: { reference: string; saved: string[] }) {
+type Props = { reference: string; saved: string[]; disabled?: boolean }
+
+function PrepList({ reference, saved, disabled }: Props) {
   const [done, setDone] = useState(saved)
   const { error, send } = useAction()
 
@@ -28,6 +30,7 @@ function PrepList({ reference, saved }: { reference: string; saved: string[] }) 
           <label key={id} className="tick">
             <input
               type="checkbox"
+              disabled={disabled}
               checked={done.includes(id)}
               onChange={(e) => tick(id, e.target.checked)}
             />
