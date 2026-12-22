@@ -96,7 +96,7 @@ export const weekRoutes = new Hono<OwnerEnv>()
 
 weekRoutes.get('/', async (c) => {
   const { results } = await c.env.DB.prepare(
-    'SELECT id, week_start, status FROM drop_weeks ORDER BY week_start DESC LIMIT 12',
+    'SELECT id, week_start, cutoff_at, status FROM drop_weeks ORDER BY week_start DESC LIMIT 12',
   ).all()
   return c.json({ weeks: results })
 })

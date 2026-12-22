@@ -4,7 +4,7 @@ import { limits } from '../../../../shared/booking.ts'
 import { addDays } from '../../../../shared/melbourne.ts'
 import Icon from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api.ts'
-import { formatEventDate, toCents } from '../../lib/format.ts'
+import { formatEventDate, formatLongDay, toCents } from '../../lib/format.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { weekLabel, type WeekRow } from './drop.ts'
 import Card from './Card.tsx'
@@ -14,7 +14,6 @@ import PageTitle from './PageTitle.tsx'
 import SaveMessage from './SaveMessage.tsx'
 import { buttonRow, card, cardGroup, checkbox, choice } from './styles.ts'
 import { Empty } from './Table.tsx'
-import Tab from './Tab.tsx'
 import { useAction } from './use-action.ts'
 import { useEditor } from './use-editor.ts'
 
@@ -29,6 +28,8 @@ type SavedItem = {
   ordered: 0 | 1
   photo_url: string | null
 }
+
+type ListedWeek = WeekRow & { cutoff_at: string }
 
 type Week = WeekRow & {
   cutoff: string
@@ -56,12 +57,17 @@ const isWhole = (text: string) => /^\d+$/.test(text.trim())
 
 function DropMenu() {
   const [params, setParams] = useSearchParams()
-  const list = useApi<{ weeks: WeekRow[] }>('/api/admin/drop-weeks')
+  const list = useApi<{ weeks: ListedWeek[] }>('/api/admin/drop-weeks')
   const weeks = list.data?.weeks ?? []
   const start = useAction(list.reload)
   const wanted = Number(params.get('week'))
   const week =
     weeks.find((other) => other.id === wanted) ?? weeks.find((other) => other.status === 'live') ?? weeks[0]
+  const choices = weeks.filter((other) => other.status !== 'closed' || other.id === week?.id)
+  const [now] = useState(() => Date.now())
+  const hasEnded = (other: ListedWeek) => new Date(other.cutoff_at).getTime() <= now
+  // The next menu starts once the newest week stops taking orders.
+  const canStart = !weeks.length || (weeks[0].status !== 'draft' && hasEnded(weeks[0]))
 
   const startNext = async () => {
     const made = await start.send<{ id: number }>('/drop-weeks')
@@ -71,9 +77,9 @@ function DropMenu() {
   return (
     <AdminLayout request={list}>
       <PageTitle title="Weekly drop menu" note="Set the food, photos, prices and how many you can make.">
-        {!weeks.some((other) => other.status === 'draft') && (
+        {canStart && (
           <button type="button" className="btn btn-plain" disabled={start.busy} onClick={startNext}>
-            {weeks.length ? "Copy to next week's menu" : 'Start the first menu'}
+            {weeks.length ? "Start next week's menu" : 'Start the first menu'}
           </button>
         )}
       </PageTitle>
@@ -82,19 +88,24 @@ function DropMenu() {
           {start.error}
         </p>
       )}
-      {weeks.length > 0 && (
-        <nav className="flex flex-wrap gap-1" aria-label="Choose a week">
-          {weeks
-            .filter((other) => other.status !== 'closed' || other.id === week?.id)
-            .map((other) => (
-              <Tab
-                key={other.id}
-                to={`/admin/drop/menu?week=${other.id}`}
-                active={other.id === week?.id}
-                label={weekLabel(other)}
-              />
+      {choices.length > 1 && week ? (
+        <label className="fld justify-self-start">
+          <span className="visually-hidden">Week</span>
+          <select value={week.id} onChange={(e) => setParams({ week: e.target.value })}>
+            {choices.map((other) => (
+              <option key={other.id} value={other.id}>
+                {weekLabel(other)}
+              </option>
             ))}
-        </nav>
+          </select>
+        </label>
+      ) : (
+        week && (
+          <p className="flex flex-wrap items-center gap-2.5 font-semibold">
+            Week of {formatLongDay(week.week_start)}
+            <WeekBadge status={week.status} ended={hasEnded(week)} />
+          </p>
+        )
       )}
       {week ? (
         <WeekEditor key={week.id} id={week.id} onPublished={list.reload} />
@@ -105,6 +116,12 @@ function DropMenu() {
       )}
     </AdminLayout>
   )
+}
+
+function WeekBadge({ status, ended }: { status: WeekRow['status']; ended: boolean }) {
+  if (status === 'draft') return <span className="badge">Draft</span>
+  if (status === 'closed' || ended) return <span className="badge">Pre-orders closed</span>
+  return <span className="badge badge-status badge-booked">Live</span>
 }
 
 function WeekEditor({ id, onPublished }: { id: number; onPublished: () => void }) {
