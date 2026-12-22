@@ -394,6 +394,25 @@
   font-size: 16px;
 }
 
+/* One dish fills the row, with the photo beside the text. */
+.dish:only-child {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: clamp(110px, 30%, 180px) 1fr;
+  gap: 6px 16px;
+  padding: 10px;
+  font-size: 15px;
+}
+
+.dish:only-child > :first-child {
+  grid-row: 1 / span 2;
+}
+
+.dish:only-child strong {
+  margin-top: 6px;
+}
+
 .review {
   margin: 0;
   padding: 4px 18px;
