@@ -126,7 +126,7 @@ function Board({ data }: { data: DashboardData }) {
                   />
                 ))}
                 {!count && (
-                  <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-sm text-muted">
+                  <p className="px-4 py-6 text-center text-sm text-muted">
                     Nothing here right now
                   </p>
                 )}
@@ -363,7 +363,7 @@ function ComingUp({ board, pickups, today, next }: Omit<DashboardData, 'drops' |
           ))}
         </ol>
       ) : (
-        <p className="rounded-xl bg-cream px-4 py-10 text-center text-muted">Nothing booked yet</p>
+        <p className="px-4 py-10 text-center text-muted">Nothing booked yet</p>
       )}
     </Card>
   )

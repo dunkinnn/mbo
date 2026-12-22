@@ -30,7 +30,7 @@ function PhotoPicker({ photo, name, round, onChange }: Props) {
           className={`object-cover ${round ? 'size-16 rounded-full' : 'aspect-[4/3] w-full rounded-xl'}`}
         />
       ) : (
-        <span className="grid aspect-[4/3] w-full place-content-center justify-items-center gap-1 rounded-xl border border-dashed border-line-strong text-sm text-muted">
+        <span className="grid aspect-[4/3] w-full place-content-center justify-items-center gap-1 rounded-xl bg-cream text-sm text-muted">
           <Icon name="image" size={24} />
           No photo yet
         </span>
