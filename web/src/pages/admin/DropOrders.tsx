@@ -36,12 +36,12 @@ function DropOrders() {
           )}
         </div>
         <div className="actions">
-          <button type="button" className="btn btn-plain" onClick={() => window.print()}>
-            Print packing list
-          </button>
           <Link to="/admin/drop/menu" className="btn btn-main">
             Edit weekly menu
           </Link>
+          <button type="button" className="btn btn-plain" onClick={() => window.print()}>
+            Print packing list
+          </button>
         </div>
       </div>
 
@@ -101,6 +101,7 @@ function DropOrders() {
                 <th>Items</th>
                 <th>Total</th>
                 <th>Status</th>
+                <th>Receipt no.</th>
                 <th>
                   Actions
                 </th>
@@ -123,6 +124,7 @@ function DropOrders() {
                   <td data-label="Status">
                     <StatusBadge status={order.status} />
                   </td>
+                  <td data-label="Receipt no.">{order.payment?.receipt_no ?? '-'}</td>
                   <td>
                     {order.status === 'paid' ? (
                       <button
@@ -155,6 +157,11 @@ function DropOrders() {
           </p>
         )}
       </section>
+
+      <p className="muted workflow">
+        How an order moves: <strong>Payment to check</strong> → you confirm it → <strong>Paid</strong> → you hand
+        over the food → <strong>Picked up</strong>.
+      </p>
 
       <PackingList days={days} orders={orders} />
     </AdminLayout>

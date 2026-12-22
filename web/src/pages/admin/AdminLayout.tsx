@@ -87,8 +87,8 @@ function AdminLayout({ request, children }: Props) {
               <Icon name={icon} size={18} />
               {label}
               {count && Boolean(counts?.[count]) && (
-                <span className="nav-count">
-                  {counts?.[count]}
+                <span className={count === 'notifications' ? 'nav-dot' : 'nav-count'}>
+                  <span className={count === 'notifications' ? 'visually-hidden' : undefined}>{counts?.[count]}</span>
                   <span className="visually-hidden"> {about}</span>
                 </span>
               )}

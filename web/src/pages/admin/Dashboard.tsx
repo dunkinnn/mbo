@@ -62,9 +62,11 @@ function Board({ data }: { data: DashboardData }) {
   return (
     <>
       <div className="admin-title">
-        <h1>{greeting()}</h1>
+        <div>
+          <p className="muted">{formatLongDay(today)}</p>
+          <h1>{greeting()}</h1>
+        </div>
         <p className="muted">
-          {formatLongDay(today)} ·{' '}
           {requests ? `${requests} ${requests === 1 ? 'request needs' : 'requests need'} a reply` : 'No requests waiting'}
           {next && ` · next event ${inDays(today, next.event_date)}`}
         </p>
@@ -163,7 +165,7 @@ function NextEvent({ next, today }: Pick<DashboardData, 'next' | 'today'>) {
         {next?.email && (
           <a
             href={`mailto:${next.email}?subject=${encodeURIComponent(`Your booking (${next.ref})`)}`}
-            className="btn btn-main"
+            className="btn btn-dark"
           >
             Email customer
           </a>

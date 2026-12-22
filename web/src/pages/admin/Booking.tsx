@@ -42,6 +42,13 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
       ? [booking.address, booking.suburb].filter(Boolean).join(', ')
       : 'Cranbourne'
 
+  const paid = status === 'payment_submitted' || status === 'booked' || status === 'completed'
+  const money: [string, string | null][] = [
+    ['Price', `${guests} × ${formatMoney(booking.price_per_head_cents)}`],
+    ['Deposit', deposit_cents ? formatMoney(deposit_cents) : 'Not set yet'],
+    ['Balance on the day', deposit_cents ? formatMoney(total_cents - deposit_cents) : null],
+  ]
+
   // A new request shows this first, so allergies are read before the menu is confirmed.
   const event = (
     <section className="panel">
@@ -55,6 +62,7 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
           ['Menu', booking.dishes.map((dish) => dish.name).join(', ')],
           ['Dietary notes', booking.dietary_notes ?? 'None'],
           ['Your reason', booking.owner_note],
+          ...(paid ? [['Total', formatMoney(total_cents)] as [string, string], ...money] : []),
         ]}
       />
     </section>
@@ -113,7 +121,7 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
             </section>
           )}
 
-          {status !== 'requested' && event}
+          {status !== 'requested' && !paid && event}
 
           {booking.payments.length > 0 && (
             <section className="panel">
@@ -157,6 +165,7 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
         </div>
 
         <div>
+          {paid && event}
           <section className="panel">
             <h2>Customer</h2>
             <Rows
@@ -181,17 +190,13 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
             </div>
           </section>
 
-          <section className="panel">
-            <h2>Total</h2>
-            <p className="booking-total">{formatMoney(total_cents)}</p>
-            <Rows
-              rows={[
-                ['Price', `${guests} × ${formatMoney(booking.price_per_head_cents)}`],
-                ['Deposit', deposit_cents ? formatMoney(deposit_cents) : 'Not set yet'],
-                ['Balance on the day', deposit_cents ? formatMoney(total_cents - deposit_cents) : null],
-              ]}
-            />
-          </section>
+          {!paid && (
+            <section className="panel">
+              <h2>Total</h2>
+              <p className="booking-total">{formatMoney(total_cents)}</p>
+              <Rows rows={money} />
+            </section>
+          )}
         </div>
       </div>
     </>

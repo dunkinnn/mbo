@@ -27,7 +27,10 @@ function Settings() {
 
   return (
     <AdminLayout request={request}>
-      <h1>Settings</h1>
+      <div>
+        <h1>Settings</h1>
+        <p className="muted">Business details, payments and alerts.</p>
+      </div>
       {request.data && (
         <>
           <SiteForm saved={request.data} />

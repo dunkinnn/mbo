@@ -2,7 +2,7 @@
 .admin {
   --cream: #f5f5f3;
   --soft: #eeeeea;
-  --line: #dcdcd7;
+  --line: #e7e7e3;
   --line-strong: #8a8a85;
   --ink: #17171a;
   --text: #3a3a40;
@@ -19,15 +19,16 @@
 }
 
 .admin h1 {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .admin h2 {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .admin .muted {
@@ -38,9 +39,9 @@
   display: grid;
   align-content: start;
   gap: 16px;
-  padding: 20px;
+  padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--surface);
 }
 
@@ -81,9 +82,15 @@
   background: var(--blue-dark);
 }
 
+.btn-dark,
+.btn-dark:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
 .btn-plain,
 .btn-plain:hover {
-  border-color: var(--line);
+  border-color: #d7d7d2;
   color: var(--ink);
 }
 
@@ -184,7 +191,9 @@
 }
 
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--soft);
@@ -192,6 +201,14 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.badge-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentcolor;
 }
 
 .badge-requested,
@@ -243,7 +260,7 @@
   gap: 8px 12px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  background: #fafaf8;
 }
 
 .admin-brand {
@@ -491,7 +508,6 @@
   gap: 12px;
 }
 
-
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -504,7 +520,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--line);
+  border: 1px solid #d7d7d2;
   border-radius: 999px;
   background: var(--surface);
   color: var(--text);
@@ -544,7 +560,7 @@
 /* The filters slide sideways on a phone instead of filling the screen. */
 .table-bar .tabs {
   flex-wrap: nowrap;
-  gap: 4px;
+  gap: 6px;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -553,19 +569,6 @@
 .table-bar .tabs a {
   flex: none;
   padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--muted);
-}
-
-.table-bar .tabs a:hover {
-  background: var(--cream);
-}
-
-.table-bar .tabs a[aria-current] {
-  background: var(--blue-soft);
-  color: var(--link);
 }
 
 .table-bar .tabs a:focus-visible {
@@ -761,10 +764,26 @@
   margin-left: auto;
   padding: 1px 8px;
   border-radius: 999px;
-  background: var(--blue);
-  color: #fff;
+  background: var(--warn-soft);
+  color: var(--warn);
   font-size: 13px;
   font-weight: 700;
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.workflow {
+  font-size: 14px;
+}
+
+.workflow strong {
+  color: var(--ink);
 }
 
 .stats {
@@ -778,26 +797,28 @@
 }
 
 .stats dt {
-  font-weight: 600;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .stats dd:not(.muted) {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .alerts {
   gap: 0;
-  padding: 0 20px;
+  padding: 0;
+  overflow: hidden;
 }
 
 .alerts li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 14px 0;
+  gap: 10px 14px;
+  padding: 16px 20px;
 }
 
 .alerts li + li {
@@ -805,18 +826,31 @@
 }
 
 .alerts li > div {
+  display: grid;
   flex: 1 1 260px;
+  gap: 6px;
+}
+
+.alert-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.alerts .unread {
+  background: #fafbff;
 }
 
 .alerts .unread p {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .alerts .unread p::before {
   content: '';
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   margin-right: 8px;
   border-radius: 50%;
   background: var(--blue);
@@ -1018,7 +1052,8 @@
 
 .admin .next-title {
   margin: 8px 0 4px;
-  font-size: 26px;
+  font-size: 30px;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -1033,9 +1068,13 @@
 }
 
 .next-numbers dd {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+.month-rows div {
+  align-items: baseline;
 }
 
 .month-rows dd {
@@ -1176,7 +1215,12 @@
 
 .dot-pickup,
 .day-event-pickup {
-  --dot: #0f8a8a;
+  --dot: #5f5f66;
+}
+
+.dot-completed,
+.day-event-completed {
+  --dot: #17171a;
 }
 
 .dot-booked,
@@ -1363,9 +1407,9 @@
   align-items: center;
   min-height: 44px;
   padding: 4px 10px;
-  border-left: 3px solid var(--dot, var(--muted));
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--dot, var(--muted)) 12%, #fff);
+  border-left: 3px solid var(--dot);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dot) 10%, #fff);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
@@ -1422,7 +1466,7 @@
 @media (min-width: 1100px) {
   .admin-shell {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 256px minmax(0, 1fr);
     min-height: 100vh;
   }
 
@@ -1482,8 +1526,7 @@
   .admin-main {
     width: 100%;
     max-width: 1560px;
-    gap: 24px;
-    padding: 32px 40px 48px;
+    padding: 28px 32px 40px;
   }
 
   .booking-columns {
@@ -1497,16 +1540,38 @@
 
   .progress {
     display: flex;
-    justify-content: space-between;
+  }
+
+  .progress li {
+    flex: 1 1 auto;
+  }
+
+  .progress li:last-child {
+    flex: none;
+  }
+
+  /* The line to the next step. */
+  .progress li:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    min-width: 8px;
+    height: 2px;
+    margin-right: 10px;
+    background: var(--line);
+  }
+
+  .progress .done:not(:last-child)::after {
+    background: var(--blue);
   }
 
   .table-bar {
-    padding: 14px 20px;
+    flex-wrap: wrap-reverse;
+    gap: 12px;
   }
 
   .table-bar input {
-    flex: none;
-    width: 280px;
+    flex: 1 1 210px;
+    max-width: 280px;
   }
 
   .booking-table thead {
@@ -1524,7 +1589,7 @@
   .booking-table th,
   .booking-table td {
     display: table-cell;
-    padding: 14px 20px;
+    padding: 14px 16px;
     text-align: left;
   }
 
@@ -1541,8 +1606,7 @@
   }
 
   .booking-table th {
-    padding-block: 10px;
-    background: var(--cream);
+    padding-block: 12px;
     color: var(--muted);
     font-size: 13px;
     white-space: nowrap;
@@ -1559,42 +1623,29 @@
   }
 
   .calendar {
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .calendar-key {
-    padding: 12px 16px;
+    padding: 16px;
   }
 
   .calendar ol,
   .calendar-weekdays {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0;
+    gap: 8px;
   }
 
   .calendar-weekdays {
-    padding: 8px 0;
-    border-block: 1px solid var(--line);
-    background: var(--cream);
     color: var(--muted);
     font-size: 13px;
     font-weight: 600;
   }
 
-  .calendar-weekdays:first-child {
-    border-top: 0;
-  }
-
   .calendar-weekdays span {
-    padding: 0 10px;
+    padding: 0 8px;
   }
 
   /* Rows grow with the screen, so a month fills it without scrolling. */
   .calendar ol {
-    grid-auto-rows: minmax(clamp(88px, 13.5vh, 150px), auto);
+    grid-auto-rows: minmax(clamp(84px, 12vh, 140px), auto);
   }
 
   .calendar ol > li,
@@ -1602,22 +1653,10 @@
     display: grid;
     gap: 4px;
     padding: 6px;
-    border: 0;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-  }
-
-  .calendar ol > :nth-child(7n) {
-    border-right: 0;
-  }
-
-  .calendar ol > :nth-last-child(-n + 7) {
-    border-bottom: 0;
   }
 
   .calendar ol > [aria-hidden] {
-    background: var(--cream);
+    visibility: hidden;
   }
 
   .calendar-none {
@@ -1655,28 +1694,18 @@
 
 /* A mouse needs less room than a finger. */
 @media (min-width: 1100px) and (pointer: fine) {
-  .admin-main .btn {
-    min-height: 38px;
-    border-radius: 10px;
-    padding: 0 14px;
+  .booking-table .btn,
+  .alerts .btn {
+    min-height: 40px;
     font-size: 14px;
   }
 
-  .admin-main .tabs a {
-    min-height: 34px;
+  .alerts .btn {
+    padding: 0 14px;
   }
 
-  .fld input,
-  .fld select,
-  .admin-title select,
-  .table-bar input,
-  .table-bar select,
-  .price-table input {
-    height: 40px;
+  .admin-main .tabs a {
     min-height: 40px;
-    padding-block: 6px;
-    border-radius: 10px;
-    font-size: 15px;
   }
 }
 
@@ -1737,11 +1766,11 @@
   }
 
   .booking-table :is(th, td):first-child {
-    padding-left: 20px;
+    padding-left: 16px;
   }
 
   .booking-table :is(th, td):last-child {
-    padding-right: 20px;
+    padding-right: 16px;
   }
 }
 

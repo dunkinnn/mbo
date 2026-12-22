@@ -29,7 +29,10 @@ function Bookings() {
   return (
     <AdminLayout request={request}>
       <div className="admin-title">
-        <h1>Bookings</h1>
+        <div>
+          <h1>Bookings</h1>
+          <p className="muted">Every catering request, from first message to the day of the event.</p>
+        </div>
         <Link to="/admin/bookings/new" className="btn btn-main in-sidebar">
           New booking
         </Link>
@@ -96,6 +99,11 @@ function Bookings() {
           </p>
         )}
       </section>
+      <p className="muted workflow">
+        How a booking moves: <strong>Needs reply</strong> → you confirm the menu →{' '}
+        <strong>Waiting for payment</strong> → the customer pays by PayID → <strong>Payment to check</strong> → you
+        confirm it → <strong>Paid and booked</strong> → <strong>Completed</strong>.
+      </p>
     </AdminLayout>
   )
 }

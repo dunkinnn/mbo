@@ -71,12 +71,14 @@ function Notifications() {
                     {!alert.is_read && <span className="visually-hidden">Unread: </span>}
                     {alert.body}
                   </p>
-                  <small className="muted">{formatDateTime(alert.created_at)}</small>
+                  <div className="alert-about">
+                    {status && <StatusBadge status={status} />}
+                    <small className="muted">{formatDateTime(alert.created_at)}</small>
+                  </div>
                 </div>
-                {status && <StatusBadge status={status} />}
                 <Link
                   to={link.to}
-                  className="btn btn-plain"
+                  className={alert.is_read ? 'btn btn-plain' : 'btn btn-main'}
                   onClick={() => !alert.is_read && send('/notifications/read', { id: alert.id })}
                 >
                   {link.text}

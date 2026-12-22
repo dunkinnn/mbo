@@ -5,7 +5,7 @@ import { orderText } from './drop.ts'
 const labels = { ...orderText, ...statusText }
 
 function StatusBadge({ status }: { status: BookingStatus | OrderStatus }) {
-  return <span className={`badge badge-${status}`}>{labels[status].label}</span>
+  return <span className={`badge badge-status badge-${status}`}>{labels[status].label}</span>
 }
 
 export default StatusBadge
