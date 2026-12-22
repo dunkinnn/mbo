@@ -876,10 +876,27 @@ main > section {
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 28px;
+/* Each part appears as it scrolls in, and older browsers show it straight away. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .quote-intro,
+    .ladder,
+    .quote-card,
+    .occasions h2,
+    .occasion,
+    .how h2,
+    .how li,
+    .drop-intro,
+    .drop-items article,
+    .drop-link,
+    .faq-intro,
+    .faq-list,
+    .cta {
+      animation: rise linear both;
+      /* Zero ignores the page's scroll padding, which would start this late. */
+      animation-timeline: view(0px);
+      animation-range: entry 0px entry 200px;
+    }
   }
 }
 

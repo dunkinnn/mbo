@@ -447,9 +447,28 @@ button {
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise, 28px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root {
     scroll-behavior: smooth;
+  }
+
+  /* Booking, order, status and policy pages, and each of their steps. */
+  .book main {
+    --rise: 14px;
+    animation: rise 0.45s ease-out backwards;
+  }
+
+  /* The owner uses the dashboard all day, so its pages only move a little. */
+  .admin-main > * {
+    --rise: 8px;
+    animation: rise 0.25s ease-out backwards;
   }
 }
 }
