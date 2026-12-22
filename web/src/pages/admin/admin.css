@@ -92,6 +92,15 @@
   background: var(--cream);
 }
 
+.btn-danger-main {
+  background: var(--error);
+  color: #fff;
+}
+
+.btn-danger-main:not(:disabled):hover {
+  background: #8f1c13;
+}
+
 .fld {
   display: grid;
   gap: 6px;

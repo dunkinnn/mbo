@@ -101,7 +101,7 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
                 </button>
                 <button
                   type="button"
-                  className="btn btn-danger"
+                  className="btn btn-danger-main"
                   disabled={busy}
                   onClick={() => send(`/orders/${ref}/cancel`)}
                 >
@@ -110,12 +110,7 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
               </div>
             </div>
           ) : (
-            <div className={`${buttonRow} empty:hidden`}>
-              {canMoveOrder(status, 'cancelled') && (
-                <button type="button" className="btn btn-danger" onClick={() => setCancelling(true)}>
-                  Cancel order
-                </button>
-              )}
+            <div className="grid gap-2.5 empty:hidden">
               {status === 'paid' && (
                 <button
                   type="button"
@@ -124,6 +119,11 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
                   onClick={() => send(`/orders/${ref}/picked-up`)}
                 >
                   {busy ? 'Saving...' : 'Mark picked up'}
+                </button>
+              )}
+              {canMoveOrder(status, 'cancelled') && (
+                <button type="button" className="btn btn-danger-main" onClick={() => setCancelling(true)}>
+                  Cancel order
                 </button>
               )}
             </div>
