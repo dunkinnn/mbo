@@ -1,3 +1,27 @@
+@layer theme, base, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* The names follow the variables below, so the dashboard greys work too. */
+@theme inline {
+  --breakpoint-desk: 68.75rem;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: Anton, Impact, sans-serif;
+  --color-cream: var(--cream);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-body: var(--text);
+  --color-muted: var(--muted);
+  --color-blue: var(--blue);
+  --color-blue-dark: var(--blue-dark);
+  --color-blue-soft: var(--blue-soft);
+}
+
+/* Tailwind classes win over this layer. */
+@layer base {
 :root {
   --cream: #fbf8f3;
   --surface: #fff;
@@ -412,4 +436,5 @@ button {
   :root {
     scroll-behavior: smooth;
   }
+}
 }

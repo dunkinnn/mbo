@@ -1,3 +1,5 @@
+/* Tailwind classes win over this layer. */
+@layer base {
 .tag {
   align-self: flex-start;
   padding: 6px 14px;
@@ -812,4 +814,5 @@ main > section {
   .mobile-bar {
     display: none;
   }
+}
 }

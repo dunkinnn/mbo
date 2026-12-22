@@ -1,3 +1,5 @@
+/* Tailwind classes win over this layer. */
+@layer base {
 .book {
   display: flex;
   flex-direction: column;
@@ -909,4 +911,5 @@
   .outcome > p {
     font-size: 19px;
   }
+}
 }

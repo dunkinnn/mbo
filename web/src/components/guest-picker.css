@@ -1,3 +1,5 @@
+/* Tailwind classes win over this layer. */
+@layer base {
 .guest-picker {
   display: flex;
   flex-direction: column;
@@ -130,4 +132,5 @@
   .guest-count {
     font-size: 80px;
   }
+}
 }
