@@ -68,6 +68,9 @@ test('the calendar shows one month without closed bookings', async () => {
     { day: '2030-01-12', week_id: 1, orders: 0 },
   ])
   assert.equal((await api.get('/admin/calendar?month=2030-13')).status, 400)
+  const { data } = await api.get('/admin/calendar')
+  assert.equal(data.first_month, data.today.slice(0, 7), 'starts at the first booking or order')
+  assert.equal(data.last_month, '2030-01', 'reaches the last event')
 })
 
 test('customers show only confirmed bookings and orders', async () => {

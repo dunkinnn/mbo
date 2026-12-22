@@ -401,28 +401,51 @@
   font-size: 13px;
 }
 
-.crumbs {
-  margin-bottom: -20px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.crumbs li,
-.crumbs a {
+.back-link {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
+  gap: 4px;
   min-height: 44px;
+  margin-bottom: -16px;
 }
 
-.crumbs li + li::before {
-  content: '/';
+/* Stays in view, so adding and saving never need a long scroll. */
+.save-bar {
+  display: flex;
+  position: sticky;
+  z-index: 1;
+  bottom: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.save-bar > div {
+  flex: 1 1 200px;
+  align-self: center;
+  padding-left: 8px;
+}
+
+.save-bar > div:empty,
+.save-bar svg {
+  display: none;
+}
+
+.save-bar .btn {
+  flex: 1 0 auto;
+  gap: 4px;
   padding: 0 8px;
-  color: var(--muted);
+}
+
+/* Keeps the field in use above the bar. */
+.dish-list :is(input, textarea, button) {
+  scroll-margin-bottom: 140px;
 }
 
 .logo-picker .item-photo {
@@ -1304,6 +1327,15 @@
   .account-menu {
     top: auto;
     bottom: calc(100% - 4px);
+  }
+
+  .save-bar .btn {
+    flex: none;
+    padding: 0 16px;
+  }
+
+  .save-bar svg {
+    display: block;
   }
 
   .admin-main {

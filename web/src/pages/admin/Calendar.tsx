@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { addDays, addMonths, daysBetween, mondayOf } from '../../../../shared/melbourne.ts'
 import { useApi } from '../../lib/api.ts'
 import { formatEventDate, formatMonth } from '../../lib/format.ts'
@@ -9,6 +9,9 @@ import type { PickupDay } from './drop.ts'
 type CalendarData = {
   month: string
   today: string
+  // The first booking or order, up to the last event or a year ahead.
+  first_month: string
+  last_month: string
   bookings: Omit<BookingRow, 'name' | 'total_cents'>[]
   pickups: PickupDay[]
 }
@@ -19,13 +22,23 @@ const keys = ['requested', 'quoted', 'payment_submitted', 'booked', 'completed']
 
 const countText = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
+// Also lists a month outside the range when its address is opened.
+const monthsBetween = (first: string, last: string, open: string) => {
+  const months = open < first ? [open] : []
+  for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month)
+  return open > last ? [...months, open] : months
+}
+
 function Calendar() {
   const month = useSearchParams()[0].get('month') ?? ''
   const request = useApi<CalendarData>(`/api/admin/calendar?${new URLSearchParams({ month })}`)
   return <AdminLayout request={request}>{request.data && <Month {...request.data} />}</AdminLayout>
 }
 
-function Month({ month, today, bookings, pickups }: CalendarData) {
+function Month({ month, today, first_month, last_month, bookings, pickups }: CalendarData) {
+  const navigate = useNavigate()
+  const months = monthsBetween(first_month, last_month, month)
+  const years = [...new Set(months.map((other) => other.slice(0, 4)))]
   const first = `${month}-01`
   const days = Array.from({ length: daysBetween(first, `${addMonths(month, 1)}-01`) }, (_, i) => addDays(first, i))
 
@@ -38,17 +51,23 @@ function Month({ month, today, bookings, pickups }: CalendarData) {
             {countText(bookings.length, 'catering event')} and {countText(pickups.length, 'drop pickup day')}
           </p>
         </div>
-        <nav className="contact-buttons" aria-label="Change month">
-          <Link to={`?month=${addMonths(month, -1)}`} className="btn btn-plain" aria-label="Previous month">
-            ←
-          </Link>
-          <Link to="/admin/calendar" className="btn btn-plain">
-            This month
-          </Link>
-          <Link to={`?month=${addMonths(month, 1)}`} className="btn btn-plain" aria-label="Next month">
-            →
-          </Link>
-        </nav>
+        <label className="fld">
+          Show month
+          <select value={month} onChange={(e) => navigate(`?month=${e.target.value}`)}>
+            {years.map((year) => (
+              <optgroup key={year} label={year}>
+                {months
+                  .filter((other) => other.startsWith(year))
+                  .map((other) => (
+                    <option key={other} value={other}>
+                      {formatMonth(other)}
+                      {other === today.slice(0, 7) && ' (this month)'}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
       </div>
 
       <ul className="calendar-key">

@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { limits } from '../../../../shared/booking.ts'
+import Icon from '../../components/Icon.tsx'
 import { useApi, type Dish, type Tier } from '../../lib/api.ts'
 import { toCents } from '../../lib/format.ts'
 import { tierLabel } from '../../lib/tiers.ts'
@@ -67,6 +68,7 @@ function MenuPrices() {
           key={JSON.stringify(request.data)}
           menu={request.data}
           busy={busy}
+          message={error ? <p className="admin-error">{error}</p> : saved && <p className="admin-saved">Saved. The website is updated.</p>}
           onSave={save}
           onProblem={(text) => {
             setSaved(false)
@@ -74,10 +76,10 @@ function MenuPrices() {
           }}
         />
       )}
-      <div aria-live="polite">
-        {error && <p className="admin-error">{error}</p>}
-        {saved && <p className="admin-saved">Saved. The website is updated.</p>}
-      </div>
+      {/* Stays on the page while the form fills again, so screen readers hear the message. */}
+      <p className="visually-hidden" aria-live="polite">
+        {error || (saved && 'Saved. The website is updated.')}
+      </p>
     </AdminLayout>
   )
 }
@@ -85,11 +87,12 @@ function MenuPrices() {
 type FormProps = {
   menu: SavedMenu
   busy: boolean
+  message: ReactNode
   onSave: (body: unknown) => void
   onProblem: (text: string) => void
 }
 
-function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
+function MenuForm({ menu, busy, message, onSave, onProblem }: FormProps) {
   const [deposit, setDeposit] = useState(toText(menu.deposit_percent))
   const [lead, setLead] = useState(toText(menu.lead_time_days))
   const [tiers, setTiers] = useState(() =>
@@ -142,12 +145,6 @@ function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
     })
   }
 
-  const saveButton = (
-    <button type="button" className="btn btn-main" disabled={busy} onClick={submit}>
-      {busy ? 'Saving...' : 'Save changes'}
-    </button>
-  )
-
   return (
     <>
       <div className="admin-title">
@@ -155,12 +152,9 @@ function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
           <h1>Menu and prices</h1>
           <p className="muted">Saved changes show on the website straight away. Old bookings keep their price.</p>
         </div>
-        <div className="contact-buttons">
-          <a href="/" target="_blank" className="btn btn-plain">
-            Preview site<span className="visually-hidden"> (opens a new tab)</span>
-          </a>
-          {saveButton}
-        </div>
+        <a href="/" target="_blank" className="btn btn-plain">
+          Preview site<span className="visually-hidden"> (opens a new tab)</span>
+        </a>
       </div>
 
       <section className="panel">
@@ -208,7 +202,7 @@ function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
         </div>
       </section>
 
-      {kinds.map(({ kind, title, add }) => (
+      {kinds.map(({ kind, title }) => (
         <section key={kind} className="dish-list" aria-labelledby={`${kind}-title`}>
           <h2 id={`${kind}-title`}>{title}</h2>
           {dishes
@@ -226,6 +220,8 @@ function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
                     Name
                     <input
                       value={dish.name}
+                      // A dish the owner just added is ready to type in.
+                      autoFocus={dish.id === null}
                       maxLength={limits.item_name}
                       onChange={(e) => changeDish(dish.key, { name: e.target.value })}
                     />
@@ -261,13 +257,26 @@ function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
                 </div>
               </fieldset>
             ))}
-          <button type="button" className="btn btn-plain" onClick={() => setDishes((old) => [...old, newDish(kind)])}>
-            {add}
-          </button>
         </section>
       ))}
 
-      <div className="actions">{saveButton}</div>
+      <div className="save-bar">
+        <div aria-hidden="true">{message}</div>
+        {kinds.map(({ kind, add }) => (
+          <button
+            key={kind}
+            type="button"
+            className="btn btn-plain"
+            onClick={() => setDishes((old) => [...old, newDish(kind)])}
+          >
+            <Icon name="plus" size={16} />
+            {add}
+          </button>
+        ))}
+        <button type="button" className="btn btn-main" disabled={busy} onClick={submit}>
+          {busy ? 'Saving...' : 'Save changes'}
+        </button>
+      </div>
     </>
   )
 }

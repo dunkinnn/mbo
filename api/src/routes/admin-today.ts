@@ -97,7 +97,7 @@ todayRoutes.get('/calendar', async (c) => {
   const month = c.req.query('month') || melbourneDate(Date.now()).slice(0, 7)
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return c.json({ error: 'Unknown month.' }, 400)
   const [from, to] = [`${month}-01`, `${month}-31`]
-  const [bookings, pickups] = await Promise.all([
+  const [bookings, pickups, range] = await Promise.all([
     db
       .prepare(
         `SELECT ref, status, occasion, event_date, guests FROM bookings
@@ -107,6 +107,24 @@ todayRoutes.get('/calendar', async (c) => {
       .bind(from, to)
       .all(),
     pickupDays(db, from, to),
+    db
+      .prepare(
+        `SELECT (SELECT MIN(created_at) FROM (SELECT created_at FROM bookings UNION ALL SELECT created_at FROM orders)) AS started,
+           (SELECT MAX(event_date) FROM bookings WHERE status NOT IN ('declined', 'cancelled')) AS last_event`,
+      )
+      .first<{ started: string | null; last_event: string | null }>(),
   ])
-  return c.json({ month, today: melbourneDate(Date.now()), bookings: bookings.results, pickups: pickups.results })
+  const today = melbourneDate(Date.now())
+  // The database saves times in UTC.
+  const started = range?.started ? melbourneDate(Date.parse(`${range.started.replace(' ', 'T')}Z`)) : today
+  const nextYear = addMonths(today.slice(0, 7), 12)
+  const lastEvent = range?.last_event?.slice(0, 7) ?? ''
+  return c.json({
+    month,
+    first_month: started.slice(0, 7),
+    last_month: lastEvent > nextYear ? lastEvent : nextYear,
+    today,
+    bookings: bookings.results,
+    pickups: pickups.results,
+  })
 })

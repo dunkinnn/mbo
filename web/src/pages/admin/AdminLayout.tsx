@@ -23,7 +23,6 @@ const links: { path: string; label: string; icon: IconName; count?: keyof Counts
   { path: 'drop', label: 'Weekly drop', icon: 'star', count: 'orders', about: 'payments to check' },
   { path: 'customers', label: 'Customers', icon: 'people' },
   { path: 'notifications', label: 'Notifications', icon: 'bell', count: 'notifications', about: 'unread' },
-  { path: 'settings', label: 'Settings', icon: 'settings' },
 ]
 
 // Names the pages under a menu link, and other addresses there are booking or order numbers.
@@ -35,7 +34,8 @@ function AdminLayout({ request, children }: Props) {
   const navigate = useNavigate()
   const { logo } = useSite()
   const [page = '', subPage] = useLocation().pathname.split('/').slice(2)
-  const section = links.find(({ path }) => path === page)?.label
+  // Settings opens from the account menu, so it is not in the links.
+  const section = links.find(({ path }) => path === page)?.label ?? 'Settings'
   const [open, setOpen] = useState(false)
   const { busy, error, send } = useAction(() => navigate('/admin/login', { replace: true }))
 
@@ -98,20 +98,11 @@ function AdminLayout({ request, children }: Props) {
         <AccountMenu busy={busy} onLogOut={() => send('/logout')} />
       </header>
       <main className="admin-main">
-        {page && (
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <ol>
-              <li>
-                <Link to="/admin">Dashboard</Link>
-              </li>
-              {subPage && (
-                <li>
-                  <Link to={`/admin/${page}`}>{section}</Link>
-                </li>
-              )}
-              <li aria-current="page">{subPage ? (subPages[subPage] ?? subPage) : section}</li>
-            </ol>
-          </nav>
+        {subPage && (
+          <Link to={`/admin/${page}`} className="back-link">
+            <Icon name="back" size={16} />
+            Back to {section}
+          </Link>
         )}
         {error && (
           <p className="admin-error" role="alert">
