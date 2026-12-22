@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { canMoveOrder } from '../../../../shared/status.ts'
 import { useApi } from '../../lib/api.ts'
 import { formatDateTime, formatLongDay, formatMoney } from '../../lib/format.ts'
+import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
 import CheckPayment from './CheckPayment.tsx'
 import { orderEmail, orderText, type DropOrderDetails } from './drop.ts'
@@ -28,15 +29,15 @@ function DropOrder() {
 function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => void }) {
   const { ref, status, payment } = order
   const { busy, error, send } = useAction(onDone)
+  const { name } = useSite()
   const [cancelling, setCancelling] = useState(false)
 
   return (
     <>
       <div className="admin-title">
         <div>
-          <Link to="/admin/drop">Back to weekly drop</Link>
           <h1>
-            {ref} · {order.name}
+            {ref} Â· {order.name}
           </h1>
           <p className="muted">Ordered {formatDateTime(order.created_at)}</p>
         </div>
@@ -65,14 +66,14 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
             <Rows
               rows={[
                 ...order.lines.map((line): [string, string] => [
-                  `${line.qty} × ${line.name}`,
+                  `${line.qty} Ã— ${line.name}`,
                   formatMoney(line.qty * line.price_cents),
                 ]),
                 ['Total', formatMoney(order.total_cents)],
-                ['Pickup', `${formatLongDay(order.pickup_day)} · ${order.pickup_window}`],
+                ['Pickup', `${formatLongDay(order.pickup_day)} Â· ${order.pickup_window}`],
                 [
                   'Last payment',
-                  payment && `${paymentText[payment.status]} · receipt ${payment.receipt_no}`,
+                  payment && `${paymentText[payment.status]} Â· receipt ${payment.receipt_no}`,
                 ],
                 ['What did not match', payment?.reject_reason ?? null],
               ]}
@@ -137,7 +138,7 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
           />
           <div className="contact-buttons">
             {order.email && (
-              <a href={orderEmail(order)} className="btn btn-plain">
+              <a href={orderEmail(order, name)} className="btn btn-plain">
                 Email customer
               </a>
             )}

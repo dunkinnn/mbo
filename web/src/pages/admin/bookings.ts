@@ -75,7 +75,7 @@ export const statusText: Record<BookingStatus, { label: string; action: string; 
 }
 
 // Writes the email for where the booking is now, ready for the owner to check and send.
-export const customerEmail = (booking: BookingDetails) => {
+export const customerEmail = (booking: BookingDetails, business: string) => {
   const { ref, status, name, guests, occasion, total_cents, deposit_cents, owner_note } = booking
   const event = `${occasion === 'Other' ? 'event' : occasion.toLowerCase()} for ${guests} on ${formatEventDate(booking.event_date)}`
   const total = formatMoney(total_cents)
@@ -108,6 +108,6 @@ export const customerEmail = (booking: BookingDetails) => {
     cancelled: ['Your booking is cancelled', `Your ${event} is cancelled. ${owner_note ?? ''}`],
   }
   const [subject, text] = messages[status]
-  const body = `Hi ${name},\n\n${text.trim()}\n\nMade by Ojeh`
+  const body = `Hi ${name},\n\n${text.trim()}\n\n${business}`
   return `mailto:${booking.email}?subject=${encodeURIComponent(`${subject} (${ref})`)}&body=${encodeURIComponent(body)}`
 }

@@ -7,7 +7,7 @@ import Outcome from '../../components/checkout/Outcome.tsx'
 import PayPanel from '../../components/checkout/PayPanel.tsx'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
-import { contacts } from '../../lib/contact.ts'
+import { email } from '../../lib/contact.ts'
 import { formatEventDate, formatMoney, replyTime } from '../../lib/format.ts'
 import { emptyPayment, isPaymentReady, sendPayment } from '../../lib/payment.ts'
 import BookingLayout from './BookingLayout.tsx'
@@ -38,13 +38,13 @@ const otherStatuses: Record<Exclude<BookingStatus, 'quoted' | 'payment_submitted
   declined: {
     icon: 'close',
     title: 'Request declined',
-    text: `MBO could not take this booking. Email ${contacts[0].text} if you have a question.`,
+    text: `MBO could not take this booking. Email ${email.text} if you have a question.`,
     status: 'Declined',
   },
   cancelled: {
     icon: 'close',
     title: 'Booking cancelled',
-    text: `This booking is no longer active. Email ${contacts[0].text} if that looks wrong.`,
+    text: `This booking is no longer active. Email ${email.text} if that looks wrong.`,
     status: 'Cancelled',
   },
   requested: {

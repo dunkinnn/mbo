@@ -4,7 +4,7 @@ import { canMoveOrder, type OrderStatus } from '../../../shared/status.ts'
 import { isObject, readText } from '../lib/input.ts'
 import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
-import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
+import { createRef, getSettings, readWhenOff, saveCustomer } from '../lib/records.ts'
 import { limitUpload } from '../lib/images.ts'
 import { payBy } from '../lib/unpaid-orders.ts'
 
@@ -120,8 +120,8 @@ orderRoutes.post('/', async (c) => {
         .bind(ref),
       db
         .prepare(
-          `INSERT INTO notifications (order_id, kind, body)
-           VALUES ((SELECT id FROM orders WHERE ref = ?), 'order_placed', ?)`,
+          `INSERT INTO notifications (order_id, kind, body, read_at)
+           VALUES ((SELECT id FROM orders WHERE ref = ?), 'order_placed', ?, ${readWhenOff('orders')})`,
         )
         .bind(ref, `${ref}: new weekly drop order, waiting for payment`),
     ])

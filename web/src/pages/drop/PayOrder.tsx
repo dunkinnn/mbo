@@ -6,7 +6,7 @@ import Outcome from '../../components/checkout/Outcome.tsx'
 import PayPanel from '../../components/checkout/PayPanel.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { postApi } from '../../lib/api.ts'
-import { contacts } from '../../lib/contact.ts'
+import { email } from '../../lib/contact.ts'
 import { formatCutoff, formatDays, formatMoney } from '../../lib/format.ts'
 import { countItems, type Order } from '../../lib/order.ts'
 import { emptyPayment, isPaymentReady, sendPayment } from '../../lib/payment.ts'
@@ -41,7 +41,7 @@ const otherStatuses: Partial<Record<OrderStatus, Message>> = {
   cancelled: {
     icon: 'close',
     title: 'Order cancelled',
-    text: `This order was cancelled, so please do not send a payment for it. If you already paid, email ${contacts[0].text} with your order number.`,
+    text: `This order was cancelled, so please do not send a payment for it. If you already paid, email ${email.text} with your order number.`,
     status: 'Cancelled',
   },
 }

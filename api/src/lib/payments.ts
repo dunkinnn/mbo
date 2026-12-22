@@ -1,4 +1,5 @@
 import { saveImage } from './images.ts'
+import { readWhenOff } from './records.ts'
 
 type Target = { entity: 'booking' | 'order'; id: number; ref: string; amountCents: number; from: string }
 
@@ -44,8 +45,8 @@ export const submitPayment = async (env: Env, target: Target, receipt: string, f
       .bind(entity, id, from),
     db
       .prepare(
-        `INSERT INTO notifications (${entity}_id, kind, body)
-         SELECT id, 'payment_submitted', ? ${stillWaiting}`,
+        `INSERT INTO notifications (${entity}_id, kind, body, read_at)
+         SELECT id, 'payment_submitted', ?, ${readWhenOff('payments')} ${stillWaiting}`,
       )
       .bind(`${ref}: $${amount} sent, receipt ${receipt}`, id, from),
     db

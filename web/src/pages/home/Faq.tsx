@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon.tsx'
 import type { Menu } from '../../lib/api.ts'
-import { contacts } from '../../lib/contact.ts'
+import { useSite } from '../../lib/site.ts'
 
-const [email, instagram, tiktok] = contacts
+type Contacts = ReturnType<typeof useSite>['contacts']
 
-const questions = (menu?: Menu): { question: string; answer: ReactNode }[] => [
+const questions = (
+  [email, instagram, tiktok]: Contacts,
+  menu?: Menu,
+): { question: string; answer: ReactNode }[] => [
   { question: 'Is everything halal?', answer: 'Yes. Everything MBO makes is 100% halal.' },
   {
     question: 'Do you deliver?',
@@ -34,6 +37,7 @@ const questions = (menu?: Menu): { question: string; answer: ReactNode }[] => [
 ]
 
 function Faq({ menu }: { menu?: Menu }) {
+  const { contacts } = useSite()
   return (
     <section id="faq" className="container faq" aria-labelledby="faq-title">
       <div className="faq-intro">
@@ -58,7 +62,7 @@ function Faq({ menu }: { menu?: Menu }) {
         </ul>
       </div>
       <div className="faq-list">
-        {questions(menu).map(({ question, answer }, index) => (
+        {questions(contacts, menu).map(({ question, answer }, index) => (
           <details key={question} name="faq" open={index === 0}>
             <summary>
               {question}

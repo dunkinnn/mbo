@@ -45,7 +45,7 @@ export const weekLabel = ({ week_start, status }: WeekRow) =>
 export const listFood = (lines: OrderLine[]) => lines.map((line) => `${line.qty} × ${line.name}`).join(', ')
 
 // Writes the email for where the order is now, ready for the owner to check and send.
-export const orderEmail = (order: DropOrderDetails) => {
+export const orderEmail = (order: DropOrderDetails, business: string) => {
   const { ref, status, name, payment } = order
   const food = listFood(order.lines)
   const pickup = `${formatLongDay(order.pickup_day)}, ${order.pickup_window}, at ${order.pickup_address ?? 'Cranbourne'}`
@@ -60,6 +60,6 @@ export const orderEmail = (order: DropOrderDetails) => {
     picked_up: 'Thanks for your order. We hope you loved the food.',
     cancelled: 'Your order is cancelled.',
   }
-  const body = `Hi ${name},\n\n${texts[status]}\n\nMade by Ojeh`
+  const body = `Hi ${name},\n\n${texts[status]}\n\n${business}`
   return `mailto:${order.email}?subject=${encodeURIComponent(`Your weekly drop order (${ref})`)}&body=${encodeURIComponent(body)}`
 }

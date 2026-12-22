@@ -105,6 +105,7 @@
 
 .fld input,
 .fld textarea,
+.fld select,
 .admin-title input,
 .admin-title select {
   width: 100%;
@@ -120,8 +121,15 @@
   font-weight: 400;
 }
 
-.fld input {
+.fld input,
+.fld select {
   height: 46px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
 }
 
 .tick {
@@ -263,6 +271,10 @@
   display: block;
 }
 
+.admin-side > .btn {
+  padding: 0 12px;
+}
+
 .admin-menu {
   gap: 8px;
 }
@@ -281,6 +293,84 @@
   color: var(--text);
   font-weight: 500;
   text-decoration: none;
+}
+
+.admin-side nav .new-booking {
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+
+.admin-side nav .new-booking:hover {
+  background: var(--blue-dark);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--link);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-side .admin-owner {
+  display: none;
+}
+
+.admin-owner small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.crumbs {
+  margin-bottom: -20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.crumbs li,
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.crumbs li + li::before {
+  content: '/';
+  padding: 0 8px;
+  color: var(--muted);
+}
+
+.logo-picker .item-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.logo-picker .item-photo img {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
 .admin-side nav a.active {
@@ -1110,6 +1200,7 @@
     flex-wrap: nowrap;
     align-items: stretch;
     height: 100vh;
+    overflow-y: auto;
     padding: 24px 16px;
     border-right: 1px solid var(--line);
     border-bottom: 0;
@@ -1129,6 +1220,12 @@
 
   .admin-menu {
     display: none;
+  }
+
+  .admin-side .admin-owner {
+    display: flex;
+    padding: 12px 8px 4px;
+    border-top: 1px solid var(--line);
   }
 
   .admin-main {

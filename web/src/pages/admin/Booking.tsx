@@ -1,7 +1,8 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { canMoveBooking } from '../../../../shared/status.ts'
 import { useApi } from '../../lib/api.ts'
 import { formatDateTime, formatEventDate, formatMoney, formatTime } from '../../lib/format.ts'
+import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
 import { customerEmail, type BookingDetails } from './bookings.ts'
 import CheckPayment from './CheckPayment.tsx'
@@ -31,10 +32,11 @@ function Booking() {
 }
 
 function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => void }) {
+  const { name } = useSite()
   const { ref, status, guests, total_cents, deposit_cents } = booking
   const { busy, error, send } = useAction(onDone)
   const waiting = booking.payments.find((payment) => payment.status === 'submitted')
-  const email = booking.email && customerEmail(booking)
+  const email = booking.email && customerEmail(booking, name)
   const place =
     booking.method === 'delivery'
       ? [booking.address, booking.suburb].filter(Boolean).join(', ')
@@ -62,7 +64,6 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
     <>
       <div className="admin-title">
         <div>
-          <Link to="/admin/bookings">Back to bookings</Link>
           <h1>
             {ref} · {booking.occasion}, {guests} guests
           </h1>

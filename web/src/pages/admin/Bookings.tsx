@@ -32,7 +32,12 @@ function Bookings() {
           <h1>Bookings</h1>
           <p className="muted">Every catering request, from first message to the day of the event.</p>
         </div>
-        <SearchBox label="Search bookings" placeholder="Search name or MBO number" />
+        <div className="contact-buttons">
+          <SearchBox label="Search bookings" placeholder="Search name or MBO number" />
+          <Link to="/admin/bookings/new" className="btn btn-main">
+            New booking
+          </Link>
+        </div>
       </div>
 
       <nav className="tabs" aria-label="Filter by status">

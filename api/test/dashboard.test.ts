@@ -138,9 +138,19 @@ test('a wrong menu is refused', async () => {
   await refused((menu) => menu.dishes.splice(1, 1), 200)
 })
 
+const business = {
+  business_name: 'Sample Kitchen',
+  instagram: 'sample.kitchen',
+  logo_url: null,
+  alert_requests: true,
+  alert_payments: false,
+  alert_orders: false,
+}
+
 test('settings reach customers, and the address only after they are booked', async () => {
   const { api, setStatus } = await open()
   const settings = {
+    ...business,
     payid: '[04xx xxx xxx]',
     payid_name: 'Sample name',
     pickup_address: '1 Sample St',
@@ -150,7 +160,13 @@ test('settings reach customers, and the address only after they are booked', asy
   assert.equal((await api.post('/admin/settings', { ...settings, reply_hours: 0 })).status, 400)
   assert.equal((await api.post('/admin/settings', { ...settings, payid: '' })).status, 400)
   assert.equal((await api.post('/admin/settings', settings)).status, 200)
-  assert.deepEqual((await api.get('/admin/settings')).data, { ...settings, email: OWNER.email })
+  assert.deepEqual((await api.get('/admin/settings')).data, {
+    ...settings,
+    alert_requests: 1,
+    alert_payments: 0,
+    alert_orders: 0,
+    email: OWNER.email,
+  })
 
   const { data: menu } = await api.get('/menu')
   assert.equal(menu.delivery_info, 'Sample fee')
@@ -173,4 +189,38 @@ test('a new password needs the old one and signs out other devices', async () =>
   assert.equal((await api.get('/admin/settings')).status, 401, 'the old session ended')
   assert.equal((await api.signIn()).status, 401, 'the old password stopped working')
   assert.equal((await api.post('/admin/login', { email: OWNER.email, password: next })).status, 200)
+})
+
+test('the site shows the saved name, Instagram and logo', async () => {
+  const { api } = await open()
+  assert.deepEqual((await api.get('/site')).data, {
+    business_name: 'Made by Ojeh',
+    instagram: 'madeby.ojeh',
+    logo_url: null,
+  })
+  const save = (changes: object) =>
+    api.post('/admin/settings', { ...business, payid: 'x', payid_name: 'x', reply_hours: null, ...changes })
+  assert.equal((await save({ business_name: '' })).status, 400)
+  assert.equal((await save({ instagram: 'not a name' })).status, 400)
+  assert.equal((await save({ logo_url: 'https://example.com/logo.jpg' })).status, 400)
+  assert.equal((await save({ alert_orders: undefined })).status, 400)
+  const logo_url = `/api/photos/${'a'.repeat(32)}`
+  assert.equal((await save({ instagram: '@sample.kitchen', logo_url })).status, 200)
+  assert.deepEqual((await api.get('/site')).data, {
+    business_name: 'Sample Kitchen',
+    instagram: 'sample.kitchen',
+    logo_url,
+  })
+})
+
+test('an alert that is off is saved as read', async () => {
+  const { api } = await open()
+  const pay = async (receipt_no: string) => {
+    api.sqlite.exec("UPDATE bookings SET status = 'quoted' WHERE id = 2; DELETE FROM payments; DELETE FROM notifications")
+    assert.equal((await api.pay('/bookings/MBO-1043', { phone: PHONE, receipt_no })).status, 200)
+    return api.sqlite.prepare('SELECT read_at IS NOT NULL AS is_read FROM notifications').get()?.is_read
+  }
+  assert.equal(await pay('8XK2 29QA'), 0)
+  api.sqlite.exec('UPDATE settings SET alert_payments = 0')
+  assert.equal(await pay('8XK2 29QB'), 1)
 })

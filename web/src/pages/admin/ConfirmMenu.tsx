@@ -2,15 +2,13 @@ import { useState } from 'react'
 import { useApi, type Menu } from '../../lib/api.ts'
 import { formatMoney, toCents } from '../../lib/format.ts'
 import type { BookingDetails, PickedDish } from './bookings.ts'
+import DishPicks from './DishPicks.tsx'
 import ReasonForm from './ReasonForm.tsx'
 import { useAction } from './use-action.ts'
 
 type Props = { booking: BookingDetails; onDone: () => void }
 
-const groups = [
-  { kind: 'main', title: 'Mains' },
-  { kind: 'side', title: 'Sides' },
-] as const
+const kinds = ['main', 'side'] as const
 
 function ConfirmMenu({ booking, onDone }: Props) {
   const menu = useApi<Menu>('/api/menu')
@@ -33,7 +31,7 @@ function ConfirmMenu({ booking, onDone }: Props) {
 
   const confirm = () => {
     const depositCents = toCents(deposit)
-    if (!groups.every(({ kind }) => dishes.some((dish) => dish.kind === kind && picked.includes(dish.id))))
+    if (!kinds.every((kind) => dishes.some((dish) => dish.kind === kind && picked.includes(dish.id))))
       return setError('Pick at least 1 main and 1 side.')
     if (!total) return setError('Enter a price per head, like 35 or 35.50.')
     if (!depositCents || depositCents > total)
@@ -44,30 +42,7 @@ function ConfirmMenu({ booking, onDone }: Props) {
   return (
     <section className="panel" aria-labelledby="menu-title">
       <h2 id="menu-title">Confirm menu and price</h2>
-      {groups.map(({ kind, title }) => (
-        <fieldset key={kind} className="dish-picks">
-          <legend>
-            {title}{' '}
-            <span className="muted">
-              ({allowed[kind]} included for {booking.guests} guests)
-            </span>
-          </legend>
-          {dishes
-            .filter((dish) => dish.kind === kind)
-            .map((dish) => (
-              <label key={dish.id} className="tick">
-                <input
-                  type="checkbox"
-                  checked={picked.includes(dish.id)}
-                  onChange={(e) =>
-                    setPicked(e.target.checked ? [...picked, dish.id] : picked.filter((id) => id !== dish.id))
-                  }
-                />
-                {dish.name}
-              </label>
-            ))}
-        </fieldset>
-      ))}
+      <DishPicks dishes={dishes} picked={picked} allowed={allowed} guests={booking.guests} onChange={setPicked} />
       {menu.failed && <p className="muted">The other dishes could not load. Refresh to change the menu.</p>}
       <div className="price-fields">
         <label className="fld">

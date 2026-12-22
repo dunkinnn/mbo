@@ -9,6 +9,7 @@ import DropOrder from './DropOrder.tsx'
 import DropOrders from './DropOrders.tsx'
 import Login from './Login.tsx'
 import MenuPrices from './MenuPrices.tsx'
+import NewBooking from './NewBooking.tsx'
 import Notifications from './Notifications.tsx'
 import Settings from './Settings.tsx'
 import './admin.css'
@@ -21,6 +22,7 @@ function Admin() {
         <Route index element={<Dashboard />} />
         <Route path="login" element={<Login />} />
         <Route path="bookings" element={<Bookings />} />
+        <Route path="bookings/new" element={<NewBooking />} />
         <Route path="bookings/:ref" element={<Booking />} />
         <Route path="drop" element={<DropOrders />} />
         <Route path="drop/menu" element={<DropMenu />} />

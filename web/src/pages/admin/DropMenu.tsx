@@ -63,7 +63,6 @@ function DropMenu() {
     <AdminLayout request={list}>
       <div className="admin-title">
         <div>
-          <Link to="/admin/drop">Back to weekly drop</Link>
           <h1>Weekly drop menu</h1>
           <p className="muted">Set the food, photos, prices and how many you can make.</p>
         </div>

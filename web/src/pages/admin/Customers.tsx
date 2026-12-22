@@ -21,6 +21,14 @@ const typeOf = ({ bookings, orders }: Customer) => {
   return orders ? 'Weekly drop' : 'Nothing confirmed yet'
 }
 
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+
 function Customers() {
   const search = useSearchParams()[0].get('q') ?? ''
   const request = useApi<{ customers: Customer[] }>(`/api/admin/customers?${new URLSearchParams({ q: search })}`)
@@ -59,7 +67,12 @@ function Customers() {
               {customers.map((customer) => (
                 <tr key={customer.id}>
                   <td data-label="Name">
-                    <strong>{customer.name}</strong>
+                    <span className="person">
+                      <span className="initials" aria-hidden="true">
+                        {initials(customer.name)}
+                      </span>
+                      <strong>{customer.name}</strong>
+                    </span>
                   </td>
                   <td data-label="Mobile">{customer.phone}</td>
                   <td data-label="Orders">{customer.bookings + customer.orders}</td>

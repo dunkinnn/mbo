@@ -36,6 +36,11 @@ publicRoutes.get('/menu', async (c) => {
   return c.json({ tiers: tiers.results, dishes: dishes.results, ...(settings.results[0] as object) })
 })
 
+// The name, logo and Instagram that every page shows.
+publicRoutes.get('/site', async (c) =>
+  c.json(await c.env.DB.prepare('SELECT business_name, instagram, logo_url FROM settings WHERE id = 1').first()),
+)
+
 // A new photo gets a new name, so browsers can keep this one for a year.
 publicRoutes.get('/photos/:name{[0-9a-f]+}', (c) =>
   sendImage(c.env.FILES, `photos/${c.req.param('name')}`, 'public, max-age=31536000, immutable'),

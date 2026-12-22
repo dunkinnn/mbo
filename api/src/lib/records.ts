@@ -24,6 +24,10 @@ export const getSettings = async (db: D1Database) => {
   return settings
 }
 
+// Saves an alert as already read when the owner switched that kind off.
+export const readWhenOff = (kind: 'requests' | 'payments' | 'orders') =>
+  `(SELECT CASE alert_${kind} WHEN 0 THEN CURRENT_TIMESTAMP END FROM settings WHERE id = 1)`
+
 export const createRef = async (db: D1Database) => {
   const next = await db.prepare('INSERT INTO refs DEFAULT VALUES RETURNING id').first<{ id: number }>()
   return `MBO-${next!.id}`

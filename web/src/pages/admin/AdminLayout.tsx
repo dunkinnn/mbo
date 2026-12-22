@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router'
-import logo from '../../assets/logo.jpg'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { useApi, type Loadable } from '../../lib/api.ts'
+import { useSite } from '../../lib/site.ts'
 import { useAction } from './use-action.ts'
 
 type Props = {
@@ -25,11 +25,16 @@ const links: { path: string; label: string; icon: IconName; count?: keyof Counts
   { path: 'settings', label: 'Settings', icon: 'settings' },
 ]
 
+// Names the pages under a menu link, and other addresses there are booking or order numbers.
+const subPages: Record<string, string> = { new: 'New booking', menu: 'Weekly drop menu' }
+
 const REFRESH_MS = 60_000
 
 function AdminLayout({ request, children }: Props) {
   const navigate = useNavigate()
-  const page = useLocation().pathname.split('/')[2] ?? ''
+  const { logo } = useSite()
+  const [page = '', subPage] = useLocation().pathname.split('/').slice(2)
+  const section = links.find(({ path }) => path === page)?.label
   const [open, setOpen] = useState(false)
   const { busy, error, send } = useAction(() => navigate('/admin/login', { replace: true }))
 
@@ -47,7 +52,7 @@ function AdminLayout({ request, children }: Props) {
 
   return (
     <div className="admin-shell">
-      <title>{`${links.find(({ path }) => path === page)?.label} | MBO Kitchen`}</title>
+      <title>{`${(subPage && subPages[subPage]) || section} | MBO Kitchen`}</title>
       <header className="admin-side">
         <Link to="/admin" className="admin-brand">
           <img src={logo} alt="" width="36" height="36" />
@@ -72,6 +77,10 @@ function AdminLayout({ request, children }: Props) {
           )}
         </button>
         <nav id="admin-nav" aria-label="Main" className={open ? 'open' : undefined}>
+          <Link to="/admin/bookings/new" className="btn btn-main new-booking" onClick={() => setOpen(false)}>
+            <Icon name="plus" size={16} strokeWidth={2.5} />
+            New booking
+          </Link>
           {links.map(({ path, label, icon, count, about }) => (
             <NavLink key={path} to={path ? `/admin/${path}` : '/admin'} end={!path} onClick={() => setOpen(false)}>
               <Icon name={icon} size={18} />
@@ -85,11 +94,35 @@ function AdminLayout({ request, children }: Props) {
             </NavLink>
           ))}
         </nav>
+        <div className="person admin-owner">
+          <span className="initials" aria-hidden="true">
+            MB
+          </span>
+          <span>
+            <strong>MBO owner</strong>
+            <small>Admin</small>
+          </span>
+        </div>
         <button type="button" className="btn btn-danger" disabled={busy} onClick={() => send('/logout')}>
           Sign out
         </button>
       </header>
       <main className="admin-main">
+        {page && (
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <ol>
+              <li>
+                <Link to="/admin">Dashboard</Link>
+              </li>
+              {subPage && (
+                <li>
+                  <Link to={`/admin/${page}`}>{section}</Link>
+                </li>
+              )}
+              <li aria-current="page">{subPage ? (subPages[subPage] ?? subPage) : section}</li>
+            </ol>
+          </nav>
+        )}
         {error && (
           <p className="admin-error" role="alert">
             {error}

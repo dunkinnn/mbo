@@ -2,6 +2,7 @@ import { Hono, type Context } from 'hono'
 import { prepSteps } from '../../../shared/owner.ts'
 import { bookingMoves, canMoveBooking, type BookingStatus } from '../../../shared/status.ts'
 import { checkOrigin, endSession, requireOwner, startSession, type OwnerEnv } from '../lib/auth.ts'
+import { createBooking } from '../lib/create-booking.ts'
 import { isIdList, isObject, likeText, readText } from '../lib/input.ts'
 import { isOverLimit, visitorKey } from '../lib/limit-tries.ts'
 import { moveStatus } from '../lib/move-status.ts'
@@ -107,6 +108,12 @@ adminRoutes.get('/bookings', async (c) => {
     bookings: bookings.results,
     counts: Object.fromEntries(counts.results.map((row) => [row.status, row.count])),
   })
+})
+
+// Adds a booking the owner took by phone or message.
+adminRoutes.post('/bookings', async (c) => {
+  const saved = await createBooking(c.env.DB, await c.req.json().catch(() => null), 'owner')
+  return 'error' in saved ? c.json(saved, 400) : c.json(saved, 201)
 })
 
 adminRoutes.get('/bookings/:ref', async (c) => {

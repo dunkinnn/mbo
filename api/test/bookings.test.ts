@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { addDays, melbourneDate } from '../../shared/melbourne.ts'
 import { bookingMoves, type BookingStatus } from '../../shared/status.ts'
 import { PHONE, createApi } from './helpers.ts'
 
@@ -126,4 +127,25 @@ test('the list filters by status and searches names and numbers', async () => {
   assert.deepEqual(await refs('?q=1043'), ['MBO-1043'])
   assert.deepEqual(await refs('?q=sample%20a'), ['MBO-1041'])
   assert.deepEqual(await refs('?q=%25'), [])
+})
+
+test('the owner can add a booking for any later day, with extra dishes', async () => {
+  const api = createApi()
+  assert.equal((await api.post('/admin/bookings', newBooking)).status, 401)
+  await api.signIn()
+  api.sqlite.exec('UPDATE settings SET lead_time_days = 7')
+  const tomorrow = addDays(melbourneDate(Date.now()), 1)
+  const body = { ...newBooking, event_date: tomorrow, mains: [1, 2, 3] }
+  assert.equal((await api.post('/bookings', body)).status, 400)
+
+  const { status, data } = await api.post('/admin/bookings', body)
+  assert.equal(status, 201)
+  assert.equal(data.total_cents, 140000)
+  assert.equal((await api.get(`/admin/bookings/${data.ref}`)).data.status, 'requested')
+  const history = api.sqlite.prepare('SELECT actor FROM status_history ORDER BY id DESC LIMIT 1').get()
+  assert.equal(history?.actor, 'owner')
+  const alert = api.sqlite.prepare('SELECT read_at FROM notifications ORDER BY id DESC LIMIT 1').get()
+  assert.notEqual(alert?.read_at, null)
+  const yesterday = addDays(tomorrow, -2)
+  assert.equal((await api.post('/admin/bookings', { ...body, event_date: yesterday })).status, 400)
 })

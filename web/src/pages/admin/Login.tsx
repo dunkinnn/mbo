@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import logo from '../../assets/logo.jpg'
+import { useSite } from '../../lib/site.ts'
 import { useAction } from './use-action.ts'
 
 function Login() {
+  const { logo } = useSite()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

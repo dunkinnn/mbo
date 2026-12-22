@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import logo from '../assets/logo.jpg'
 import { navLinks } from '../lib/nav.ts'
+import Brand from './Brand.tsx'
 import Icon from './Icon.tsx'
 import NavItem from './NavItem.tsx'
 
@@ -11,10 +11,7 @@ function SiteHeader() {
   return (
     <header className="site-header" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <div className="site-header-bar">
-        <Link to="/" className="brand" aria-label="Made by Ojeh home">
-          <img src={logo} alt="" width="60" height="60" />
-          <span className="display">Made by Ojeh</span>
-        </Link>
+        <Brand />
         <button
           type="button"
           className="menu-toggle"

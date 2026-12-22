@@ -19,7 +19,7 @@ export type Draft = {
 
 const KEY = 'mbo-booking'
 
-const emptyDraft: Draft = {
+export const emptyDraft: Draft = {
   guests: 40,
   mains: [],
   sides: [],

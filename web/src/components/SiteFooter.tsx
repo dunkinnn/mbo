@@ -1,24 +1,18 @@
 import { Link } from 'react-router'
-import logo from '../assets/logo.jpg'
-import { contacts } from '../lib/contact.ts'
 import { navLinks } from '../lib/nav.ts'
+import { useSite } from '../lib/site.ts'
+import Brand from './Brand.tsx'
 import Icon from './Icon.tsx'
 import NavItem from './NavItem.tsx'
 
 function SiteFooter() {
+  const { name, contacts } = useSite()
+
   return (
     <footer className="site-footer">
       <div className="container site-footer-main">
         <div className="site-footer-about">
-          <Link
-            to="/"
-            className="brand"
-            aria-label="Made by Ojeh home"
-            onClick={() => window.scrollTo(0, 0)}
-          >
-            <img src={logo} alt="" width="60" height="60" />
-            <span className="display">Made by Ojeh</span>
-          </Link>
+          <Brand onClick={() => window.scrollTo(0, 0)} />
           <p>Halal catering and weekly food drops, made in Cranbourne for South East Melbourne.</p>
         </div>
         <nav aria-label="Footer">
@@ -58,7 +52,7 @@ function SiteFooter() {
       </div>
       <div className="container">
         <div className="site-footer-bottom">
-          <span>© {new Date().getFullYear()} Made by Ojeh</span>
+          <span>© {new Date().getFullYear()} {name}</span>
           <span>100% halal, every dish</span>
         </div>
       </div>

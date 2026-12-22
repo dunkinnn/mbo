@@ -1,20 +1,17 @@
 import { Link } from 'react-router'
-import logo from '../../assets/logo.jpg'
+import { useSite } from '../../lib/site.ts'
+import Brand from '../Brand.tsx'
 import Icon from '../Icon.tsx'
-import { contacts } from '../../lib/contact.ts'
-
-const instagram = contacts.find((contact) => contact.label === 'Instagram')!
 
 // The weekly drop shows its own tag and links to catering instead.
 type Props = { title: string; note?: string; drop?: boolean }
 
 function CheckoutHeader({ title, note, drop }: Props) {
+  const instagram = useSite().contacts.find((contact) => contact.label === 'Instagram')!
+
   return (
     <header className={drop ? 'book-header drop-header' : 'book-header'}>
-      <Link to="/" className="brand" aria-label="Made by Ojeh home">
-        <img src={logo} alt="" width="60" height="60" />
-        <span className="display">Made by Ojeh</span>
-      </Link>
+      <Brand />
       <div className="book-header-title">
         <strong>{title}</strong>
         {note && <span>{note}</span>}

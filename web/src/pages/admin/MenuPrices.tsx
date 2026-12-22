@@ -155,7 +155,12 @@ function MenuForm({ menu, busy, onSave, onProblem }: FormProps) {
           <h1>Menu and prices</h1>
           <p className="muted">Saved changes show on the website straight away. Old bookings keep their price.</p>
         </div>
-        {saveButton}
+        <div className="contact-buttons">
+          <a href="/" target="_blank" className="btn btn-plain">
+            Preview site<span className="visually-hidden"> (opens a new tab)</span>
+          </a>
+          {saveButton}
+        </div>
       </div>
 
       <section className="panel">

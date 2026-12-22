@@ -1,11 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { limits } from '../../../../shared/booking.ts'
-import { MIN_PASSWORD } from '../../../../shared/owner.ts'
+import { alertKinds, MIN_PASSWORD } from '../../../../shared/owner.ts'
 import { useApi } from '../../lib/api.ts'
+import { useSite } from '../../lib/site.ts'
 import AdminLayout from './AdminLayout.tsx'
+import PhotoPicker from './PhotoPicker.tsx'
 import { useAction } from './use-action.ts'
 
-type SavedSettings = {
+type AlertKind = (typeof alertKinds)[number]['id']
+
+type SavedSettings = Record<AlertKind, 0 | 1> & {
+  business_name: string
+  instagram: string
+  logo_url: string | null
   payid: string
   payid_name: string
   pickup_address: string | null
@@ -21,7 +28,7 @@ function Settings() {
     <AdminLayout request={request}>
       <div>
         <h1>Settings</h1>
-        <p className="muted">Payments, what customers see, and your sign in.</p>
+        <p className="muted">Business details, payments, alerts and your sign in.</p>
       </div>
       {request.data && (
         <div className="settings">
@@ -34,7 +41,16 @@ function Settings() {
 }
 
 function SiteForm({ saved }: { saved: SavedSettings }) {
+  const site = useSite()
+  const [logo, setLogo] = useState(saved.logo_url)
+  const [alerts, setAlerts] = useState<Record<AlertKind, boolean>>({
+    alert_requests: Boolean(saved.alert_requests),
+    alert_payments: Boolean(saved.alert_payments),
+    alert_orders: Boolean(saved.alert_orders),
+  })
   const [form, setForm] = useState({
+    business_name: saved.business_name,
+    instagram: saved.instagram,
     payid: saved.payid,
     payid_name: saved.payid_name,
     pickup_address: saved.pickup_address ?? '',
@@ -42,7 +58,7 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
     reply_hours: saved.reply_hours ? String(saved.reply_hours) : '',
   })
   const [done, setDone] = useState(false)
-  const { busy, error, send } = useAction()
+  const { busy, error, send } = useAction(site.reload)
 
   const field = (name: keyof typeof form) => ({
     value: form[name],
@@ -55,11 +71,30 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const hours = form.reply_hours.trim()
-    setDone(Boolean(await send('/settings', { ...form, reply_hours: hours ? Number(hours) : null })))
+    setDone(Boolean(await send('/settings', { ...form, ...alerts, logo_url: logo, reply_hours: hours ? Number(hours) : null })))
   }
 
   return (
     <form className="panel" onSubmit={submit}>
+      <h2>Business</h2>
+      <div className="logo-picker">
+        <PhotoPicker
+          photo={logo ?? site.logo}
+          name="logo"
+          onChange={(url) => {
+            setLogo(url)
+            setDone(false)
+          }}
+        />
+      </div>
+      <label className="fld">
+        Business name
+        <input required maxLength={limits.business_name} {...field('business_name')} />
+      </label>
+      <label className="fld">
+        Instagram
+        <input required maxLength={limits.instagram} autoCapitalize="none" {...field('instagram')} />
+      </label>
       <h2>Payments</h2>
       <label className="fld">
         PayID
@@ -86,6 +121,25 @@ function SiteForm({ saved }: { saved: SavedSettings }) {
         You reply within (hours)
         <input type="number" min="1" max="168" {...field('reply_hours')} />
       </label>
+      <h2>Alerts</h2>
+      <fieldset>
+        <legend>Tell me when</legend>
+        {alertKinds.map(({ id, label }) => (
+          <label key={id} className="tick">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={alerts[id]}
+              onChange={(e) => {
+                setAlerts({ ...alerts, [id]: e.target.checked })
+                setDone(false)
+              }}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+      <p className="hint">When one is off, it still shows in Notifications, but it is not marked as new.</p>
       <div aria-live="polite">
         {error && <p className="admin-error">{error}</p>}
         {done && <p className="admin-saved">Saved. The website is updated.</p>}
