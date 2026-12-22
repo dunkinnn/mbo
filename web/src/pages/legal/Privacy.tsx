@@ -18,7 +18,7 @@ function Privacy() {
             ask for delivery.
           </li>
           <li>Weekly drop orders: your name, mobile number, food and pickup day.</li>
-          <li>Payments: the receipt number from your bank, and a screenshot of the receipt.</li>
+          <li>Payments: the receipt number from your bank, and a screenshot if you add one.</li>
         </ul>
       ),
     },
@@ -27,7 +27,8 @@ function Privacy() {
       body: (
         <p>
           You pay from your own banking app by PayID. We never ask for your card number, bank login or password. Your
-          bank shows us your name and the payment. Before you add the receipt screenshot, please hide your balance and account number.
+          bank shows us your name and the payment. If you add a screenshot, please hide your balance and account number
+          first.
         </p>
       ),
     },

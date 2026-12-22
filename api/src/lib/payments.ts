@@ -26,7 +26,6 @@ export const submitPayment = async (env: Env, target: Target, receipt: string, f
 
   const screenshot = await saveImage(env.FILES, 'receipts', file)
   if ('error' in screenshot) return screenshot.error
-  if (!screenshot.key) return 'Add a screenshot of your receipt.'
 
   const amount = (amountCents / 100).toLocaleString('en-AU')
   // Every insert checks the status again, so a second submit at the same moment saves nothing.
@@ -55,6 +54,6 @@ export const submitPayment = async (env: Env, target: Target, receipt: string, f
       .bind(id, from),
   ])
   if (results.at(-1)?.meta.changes) return null
-  await env.FILES.delete(screenshot.key)
+  if (screenshot.key) await env.FILES.delete(screenshot.key)
   return `This ${entity} is not waiting for a payment.`
 }

@@ -68,16 +68,12 @@ function PayPanel({ amount, reference, payid, payidName, payment, showErrors, on
         />
         <Field
           label="Screenshot of the receipt"
-          hint="required"
+          hint="optional"
           type="file"
           accept={imageTypes.join()}
-          help="Only MBO can see it. Hide your balance and account number first."
+          help="Only MBO can see it."
           onChange={(e) => onChange({ ...payment, screenshot: e.target.files?.[0] ?? null })}
-          error={
-            showErrors && !payment.screenshot
-              ? 'add a screenshot of your receipt.'
-              : screenshotProblem(payment.screenshot)
-          }
+          error={screenshotProblem(payment.screenshot)}
         />
       </div>
     </div>

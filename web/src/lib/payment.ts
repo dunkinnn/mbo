@@ -5,7 +5,7 @@ export type PaymentForm = { receipt: string; screenshot: File | null }
 
 export const emptyPayment: PaymentForm = { receipt: '', screenshot: null }
 
-// Returns what is wrong with a chosen screenshot, or false when nothing is.
+// Returns what is wrong with the screenshot, or false when it can be sent.
 export const screenshotProblem = (file: File | null) => {
   if (!file) return false
   if (!imageTypes.includes(file.type)) return 'choose a JPG, PNG or WebP picture.'
@@ -13,7 +13,7 @@ export const screenshotProblem = (file: File | null) => {
 }
 
 export const isPaymentReady = ({ receipt, screenshot }: PaymentForm) =>
-  Boolean(receipt.trim() && screenshot) && !screenshotProblem(screenshot)
+  Boolean(receipt.trim()) && !screenshotProblem(screenshot)
 
 export const sendPayment = (path: string, phone: string, { receipt, screenshot }: PaymentForm) => {
   const form = new FormData()
