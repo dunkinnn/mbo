@@ -67,6 +67,25 @@ function DropMenu() {
   return (
     <AdminLayout request={list}>
       <PageTitle title="Weekly drop menu" note="Set the food, photos, prices and how many you can make.">
+        {choices.length > 1 && week ? (
+          <label className="fld">
+            <span className="visually-hidden">Week</span>
+            <select value={week.id} onChange={(e) => setParams({ week: e.target.value })}>
+              {choices.map((other) => (
+                <option key={other.id} value={other.id}>
+                  {weekLabel(other)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          week && (
+            <p className="flex flex-wrap items-center gap-2.5 font-semibold">
+              Week of {formatLongDay(week.week_start)}
+              <WeekBadge status={week.status} ended={hasEnded(week)} />
+            </p>
+          )
+        )}
         {canStart && (
           <button type="button" className="btn btn-plain" disabled={start.busy} onClick={startNext}>
             {weeks.length ? "Start next week's menu" : 'Start the first menu'}
@@ -77,25 +96,6 @@ function DropMenu() {
         <p className="admin-error" role="alert">
           {start.error}
         </p>
-      )}
-      {choices.length > 1 && week ? (
-        <label className="fld justify-self-start">
-          <span className="visually-hidden">Week</span>
-          <select value={week.id} onChange={(e) => setParams({ week: e.target.value })}>
-            {choices.map((other) => (
-              <option key={other.id} value={other.id}>
-                {weekLabel(other)}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        week && (
-          <p className="flex flex-wrap items-center gap-2.5 font-semibold">
-            Week of {formatLongDay(week.week_start)}
-            <WeekBadge status={week.status} ended={hasEnded(week)} />
-          </p>
-        )
       )}
       {week ? (
         <WeekEditor key={week.id} id={week.id} onPublished={list.reload} />
@@ -270,7 +270,7 @@ function WeekForm({ week, busy, error, onSave, onProblem }: FormProps) {
         title="Orders and pickup"
         side={<p className="text-muted">{week.orders_held} {week.orders_held === 1 ? 'order' : 'orders'} so far</p>}
       >
-        <div className="grid items-end gap-4 sm:grid-cols-3">
+        <div className="grid items-end gap-4 desk:grid-cols-3">
           <label className="fld">
             Order limit (empty means no limit)
             <input {...editor.field('order-limit')} inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} />
