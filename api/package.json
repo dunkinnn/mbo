@@ -9,7 +9,11 @@
     "test": "node --test",
     "db:migrate": "cf d1 migrations apply 3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b --local",
     "db:seed": "cf d1 migrations apply 3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b --local --dir . --pattern seed.sql",
-    "owner:password": "node scripts/set-owner-password.ts"
+    "owner:password": "node scripts/set-owner-password.ts",
+    "live:migrate": "cf d1 migrations apply 3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+    "live:setup": "cf d1 migrations apply 3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b --dir . --pattern live-setup.sql",
+    "live:owner": "node scripts/set-owner-password.ts --live",
+    "live:backup": "node scripts/backup.ts"
   },
   "dependencies": {
     "hono": "^5.0.0"

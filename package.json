@@ -2,5 +2,8 @@
   "name": "mbo",
   "private": true,
   "type": "module",
-  "workspaces": ["web", "api"]
+  "workspaces": ["web", "api"],
+  "scripts": {
+    "release": "npm run build -w web && npm run deploy -w api"
+  }
 }

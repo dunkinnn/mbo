@@ -3,9 +3,11 @@ import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 
 export default defineConfig({
   worker: {
-    name: 'api',
+    name: 'mbo',
     compatibilityDate: '2026-10-06',
     entrypoint,
+    // Serves the website from the same address, which the owner's login cookie needs.
+    assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*'] },
     // Checks for unpaid orders every 5 minutes.
     triggers: [triggers.scheduled({ schedule: '*/5 * * * *' })],
     env: {

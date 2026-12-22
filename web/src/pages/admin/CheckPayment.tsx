@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiUrl } from '../../lib/api.ts'
 import { formatDateTime, formatMoney } from '../../lib/format.ts'
 import type { Payment } from './bookings.ts'
 import ReasonForm from './ReasonForm.tsx'
@@ -20,7 +21,7 @@ function CheckPayment({ reference, name, payment, after, rejectNote, onDone }: P
     `The description says ${reference}`,
     `The sender name matches ${name}`,
   ]
-  const screenshot = `${import.meta.env.VITE_API_URL}/api/admin/payments/${payment.id}/screenshot`
+  const screenshot = `${apiUrl}/api/admin/payments/${payment.id}/screenshot`
   const [ticked, setTicked] = useState<string[]>([])
   const { busy, error, send } = useAction(onDone)
 

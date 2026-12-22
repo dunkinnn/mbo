@@ -1,13 +1,13 @@
-// Creates the owner login or changes its password in the local database.
-import { spawnSync } from 'node:child_process'
+// Creates the owner login or changes its password, on the live database with --live.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 import { isEmail } from '../../shared/booking.ts'
 import { MIN_PASSWORD } from '../../shared/owner.ts'
 import { hashPassword } from '../src/lib/password.ts'
+import { DATABASE_ID, runD1 } from './database.ts'
 
-const DATABASE_ID = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b'
+const live = process.argv.includes('--live')
 
 let hidden = false
 const output = new Writable({
@@ -51,10 +51,9 @@ ON CONFLICT (id) DO UPDATE SET email = excluded.email, password_hash = excluded.
 DELETE FROM sessions;
 `,
 )
-const { status } = spawnSync(
-  `cf d1 migrations apply ${DATABASE_ID} --local --dir ${folder} --pattern ${folder}/${file}`,
-  { shell: true, stdio: 'inherit' },
+const { status } = runD1(
+  `migrations apply ${DATABASE_ID} ${live ? '' : '--local '}--dir ${folder} --pattern ${folder}/${file}`,
 )
 rmSync(folder, { recursive: true })
-console.log(status === 0 ? 'Done. Sign in at http://localhost:5173/admin/login' : 'The password was not saved.')
+console.log(status === 0 ? `Done. Sign in at ${live ? 'the live site' : 'http://localhost:5173'}/admin/login` : 'The password was not saved.')
 process.exitCode = status ?? 1

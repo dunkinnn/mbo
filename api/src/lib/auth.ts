@@ -6,7 +6,7 @@ import { randomHex, sha256 } from './password.ts'
 
 export type OwnerEnv = { Bindings: Env; Variables: { ownerId: number } }
 
-// The live site address gets added here at launch.
+// Other addresses that may use the API, since the live site shares its address.
 export const webOrigins = ['http://localhost:5173']
 
 const COOKIE = 'mbo_session'
@@ -29,7 +29,8 @@ export const endSession = async (c: Context<OwnerEnv>) => {
 
 // Stops other websites from sending actions with the owner's login.
 export const checkOrigin = createMiddleware<OwnerEnv>(async (c, next) => {
-  if (c.req.method !== 'GET' && !webOrigins.includes(c.req.header('origin') ?? ''))
+  const allowed = [new URL(c.req.url).origin, ...webOrigins]
+  if (c.req.method !== 'GET' && !allowed.includes(c.req.header('origin') ?? ''))
     return c.json({ error: 'This request is not allowed.' }, 403)
   await next()
 })

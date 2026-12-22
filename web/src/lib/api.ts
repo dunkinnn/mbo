@@ -55,8 +55,11 @@ export const stockText = (item: DropItem) => {
   return isLow(item) ? `Only ${item.left} left` : `${item.left} left`
 }
 
+// The live site and API share one address.
+export const apiUrl: string = import.meta.env.DEV ? import.meta.env.VITE_API_URL : ''
+
 // Uploaded photos are saved as a path on the API.
-export const photoSrc = (url: string) => (url.startsWith('/') ? import.meta.env.VITE_API_URL + url : url)
+export const photoSrc = (url: string) => (url.startsWith('/') ? apiUrl + url : url)
 
 export type Loadable<T> = { data?: T; failed: boolean; status?: number }
 
@@ -67,7 +70,7 @@ export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
   useEffect(() => {
     const controller = new AbortController()
     let status: number | undefined
-    fetch(import.meta.env.VITE_API_URL + path, { signal: controller.signal, credentials: 'include' })
+    fetch(apiUrl + path, { signal: controller.signal, credentials: 'include' })
       .then((res) => {
         status = res.status
         if (!res.ok) throw new Error(`Request failed with ${res.status}`)
@@ -91,7 +94,7 @@ export function useApi<T>(path: string): Loadable<T> & { reload: () => void } {
 // Throws an error with a message that is safe to show on the page.
 export async function postApi<T>(path: string, body: unknown): Promise<T> {
   const isForm = body instanceof FormData
-  const res = await fetch(import.meta.env.VITE_API_URL + path, {
+  const res = await fetch(apiUrl + path, {
     method: 'POST',
     credentials: 'include',
     // The browser sets its own content type for a form with a file.
