@@ -709,13 +709,12 @@
 
 @media (min-width: 960px) {
   .hero {
-    /* Fills the screen below the 96px header, with the content at most 540px tall. */
-    --spare: calc((100svh - 636px) / 2);
-
-    grid-template: 1fr auto auto 1fr / 0.9fr 1fr;
+    /* Fills the screen below the 96px header, and the text sets the photo height. */
+    grid-template: auto auto / 0.9fr 1fr;
+    align-content: center;
     gap: 0 clamp(40px, 4vw, 64px);
     min-height: calc(100svh - 96px);
-    padding-block: max(clamp(12px, 3svh, 40px), var(--spare)) max(clamp(36px, 6svh, 60px), var(--spare));
+    padding-block: clamp(12px, 3svh, 40px) clamp(36px, 6svh, 60px);
   }
 
   .hero h1 {
@@ -723,7 +722,6 @@
   }
 
   .hero-text {
-    grid-row: 2;
     gap: clamp(14px, 3svh, 24px);
   }
 
@@ -758,7 +756,6 @@
   }
 
   .hero-facts {
-    grid-row: 3;
     gap: 16px;
     margin-top: clamp(16px, 4svh, 36px);
     padding-top: clamp(12px, 2svh, 20px);
