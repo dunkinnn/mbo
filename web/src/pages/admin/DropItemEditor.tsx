@@ -66,18 +66,11 @@ function DropItemEditor({ item, editor, save, onChange, onRemove }: Props) {
         </label>
       </div>
       <p className="text-muted">
-        {item.held} ordered. Site shows: <strong>{shows}</strong>
+        {item.held} ordered. Site shows: <strong>{shows}</strong>. It changes to Sold out by itself when every portion is ordered.
       </p>
       <div className="flex flex-wrap gap-2.5">
         <button type="button" className="btn btn-plain" onClick={() => onChange({ active: !item.active })}>
           {item.active ? 'Hide from site' : 'Show on site'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-plain"
-          onClick={() => onChange({ stock: String(item.held) })}
-        >
-          Mark sold out
         </button>
         {!item.ordered && (
           <button type="button" className="btn btn-danger" onClick={onRemove}>

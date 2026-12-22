@@ -55,6 +55,7 @@ function ItemCard<T extends Item>({ item, editor, status, good, save, onChange, 
       <span className="flex w-11 flex-none max-desk:[&_.action-name]:sr-only">
         <button
           type="button"
+          id={`${item.key}-edit`}
           className={iconButton}
           onClick={() => {
             setBefore(item)

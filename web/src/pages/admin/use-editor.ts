@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 const LEAVE = 'You have changes that are not saved. Leave without saving?'
 
 // Shared by the two menu pages, and keeps the open item and the field that needs fixing.
-export const useEditor = (dirty: boolean, onFixed: () => void) => {
+export const useEditor = (dirty: boolean, onFixed: () => void, firstFocus = '') => {
   const [openKey, setOpenKey] = useState('')
-  const [target, setTarget] = useState<{ id: string; wrong: boolean }>()
+  const [target, setTarget] = useState<{ id: string; wrong: boolean } | undefined>(
+    firstFocus ? { id: firstFocus, wrong: false } : undefined,
+  )
 
   useEffect(() => {
     const field = target && document.getElementById(target.id)

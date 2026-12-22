@@ -8,7 +8,7 @@ import Card from './Card.tsx'
 import DishList from './DishList.tsx'
 import ItemCard from './ItemCard.tsx'
 import PageTitle from './PageTitle.tsx'
-import SaveBar from './SaveBar.tsx'
+import SaveMessage from './SaveMessage.tsx'
 import { checkbox, columns } from './styles.ts'
 import { useAction } from './use-action.ts'
 import { useEditor } from './use-editor.ts'
@@ -59,9 +59,12 @@ function MenuPrices() {
   const request = useApi<SavedMenu>('/api/admin/menu')
   const { busy, error, send, setError } = useAction(request.reload)
   const [saved, setSaved] = useState('')
+  // The form fills again after saving, so this puts the keyboard back where it was.
+  const [focus, setFocus] = useState('')
 
-  const save = async (body: unknown) => {
+  const save = async (body: unknown, focusId: string) => {
     setSaved('')
+    setFocus(focusId)
     if (await send('/menu', body)) setSaved('Saved. The website is updated.')
   }
 
@@ -75,6 +78,7 @@ function MenuPrices() {
           busy={busy}
           error={error}
           saved={saved}
+          focus={focus}
           onSave={save}
           onProblem={(text) => {
             setSaved('')
@@ -95,11 +99,12 @@ type FormProps = {
   busy: boolean
   error: string
   saved: string
-  onSave: (body: unknown) => void
+  focus: string
+  onSave: (body: unknown, focusId: string) => void
   onProblem: (text: string) => void
 }
 
-function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
+function MenuForm({ menu, busy, error, saved, focus, onSave, onProblem }: FormProps) {
   const [deposit, setDeposit] = useState(toText(menu.deposit_percent))
   const [lead, setLead] = useState(toText(menu.lead_time_days))
   const [tiers, setTiers] = useState(() =>
@@ -125,7 +130,7 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
   const changeDish = (key: string, update: Partial<DishForm>) =>
     setDishes((old) => old.map((dish) => (dish.key === key ? { ...dish, ...update } : dish)))
 
-  const body = {
+  const bodyWith = (list: DishForm[]) => ({
     deposit_percent: toWhole(deposit),
     lead_time_days: toWhole(lead),
     tiers: tiers.map((row) => ({
@@ -134,7 +139,7 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
       mains_allowed: toWhole(row.mains),
       sides_allowed: toWhole(row.sides),
     })),
-    dishes: dishes.map((dish) => ({
+    dishes: list.map((dish) => ({
       id: dish.id,
       kind: dish.kind,
       item_name: dish.name.trim(),
@@ -142,17 +147,18 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
       photo_url: dish.photo_url,
       active: dish.active,
     })),
-  }
+  })
+  const body = bodyWith(dishes)
   const [before] = useState(() => JSON.stringify(body))
   const dirty = JSON.stringify(body) !== before
-  const editor = useEditor(dirty, () => onProblem(''))
+  const editor = useEditor(dirty, () => onProblem(''), focus)
 
   const problem = (text: string, field: string, key?: string) => {
     onProblem(text)
     editor.goTo(field, { key, wrong: true })
   }
 
-  const submit = () => {
+  const submit = (focusId: string, list = dishes) => {
     for (const { tier, price, mains, sides } of tiers) {
       const group = `${tierLabel(tier)} guests`
       if (!toCents(price)) return problem(`Enter a price for ${group}, like 35.`, `price-${tier.id}`)
@@ -161,9 +167,9 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
     }
     if (Number.isNaN(toWhole(deposit))) return problem('Enter the deposit as a whole number, like 30.', 'deposit')
     if (Number.isNaN(toWhole(lead))) return problem('Enter the days ahead as a whole number, like 7.', 'lead-time')
-    const unnamed = dishes.find((dish) => !dish.name.trim())
+    const unnamed = list.find((dish) => !dish.name.trim())
     if (unnamed) return problem('Give every dish a name.', `${unnamed.key}-name`, unnamed.key)
-    onSave(body)
+    onSave(bodyWith(list), focusId)
   }
 
   const addDish = (kind: Dish['kind']) => {
@@ -172,9 +178,21 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
     editor.goTo(`${dish.key}-name`, { key: dish.key })
   }
 
-  const saveDish = { label: 'Save changes', busy, error, run: () => (dirty ? submit() : editor.close()) }
-  const removeDish = ({ key, kind }: DishForm) => {
-    setDishes((old) => old.filter((other) => other.key !== key))
+  // A new dish gets another key once it is saved, so its list title takes the focus.
+  const saveDish = ({ id, key, kind }: DishForm) => ({
+    label: 'Save changes',
+    busy,
+    error,
+    run: () => (dirty ? submit(id ? `${key}-edit` : `${kind}-title`) : editor.close()),
+  })
+  // A saved dish leaves the website straight away, and a new one was never there.
+  const removeDish = ({ id, key, kind, name }: DishForm) => {
+    const list = dishes.filter((other) => other.key !== key)
+    if (id) {
+      if (!busy && window.confirm(`Remove ${name || 'this dish'} from the menu?`)) submit(`${kind}-title`, list)
+      return
+    }
+    setDishes(list)
     editor.goTo(`${kind}-title`)
   }
 
@@ -258,6 +276,16 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
               onChange={(e) => setLead(e.target.value)}
             />
           </label>
+          <SaveMessage error={error} saved={saved} dirty={dirty} />
+          <button
+            type="button"
+            id="save-button"
+            className="btn btn-main"
+            aria-disabled={busy}
+            onClick={() => !busy && submit('save-button')}
+          >
+            {busy ? 'Saving...' : 'Save changes'}
+          </button>
         </Card>
       </div>
 
@@ -271,6 +299,12 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
               title={title}
               count={list.length}
               empty={`No ${title.toLowerCase()} yet. Press Add ${one} to start.`}
+              action={
+                <button type="button" className="btn btn-plain gap-1 px-4" onClick={() => addDish(kind)}>
+                  <Icon name="plus" size={16} />
+                  Add {one}
+                </button>
+              }
             >
               {list.map((dish) => (
                 <ItemCard
@@ -279,7 +313,7 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
                   editor={editor}
                   status={dish.active ? 'On website' : 'Hidden'}
                   good={dish.active}
-                  save={saveDish}
+                  save={saveDish(dish)}
                   onChange={(update) => changeDish(dish.key, update)}
                   onRemove={() => removeDish(dish)}
                 >
@@ -306,24 +340,6 @@ function MenuForm({ menu, busy, error, saved, onSave, onProblem }: FormProps) {
         })}
       </div>
 
-      <SaveBar error={error} saved={saved} dirty={dirty}>
-        {kinds.map(({ kind, one }) => (
-          <button key={kind} type="button" className="btn btn-plain flex-auto gap-1 px-3 desk:flex-none desk:px-4" onClick={() => addDish(kind)}>
-            <Icon name="plus" size={16} />
-            Add {one}
-          </button>
-        ))}
-        <button
-          type="button"
-          className="btn btn-main flex-auto px-3 desk:flex-none desk:px-4"
-          aria-disabled={busy}
-          // The form fills again after saving, so this keeps the keyboard in place.
-          autoFocus={Boolean(saved)}
-          onClick={() => !busy && submit()}
-        >
-          {busy ? 'Saving...' : 'Save changes'}
-        </button>
-      </SaveBar>
     </>
   )
 }
