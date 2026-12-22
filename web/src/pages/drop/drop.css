@@ -156,7 +156,6 @@
   flex-direction: column;
   gap: 8px;
   padding: 20px;
-  border-top: 2px dashed var(--line);
   font-size: 15px;
 }
 

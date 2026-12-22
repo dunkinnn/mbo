@@ -408,6 +408,7 @@ main > section {
 
 .drop-items img,
 .drop-items .photo-slot {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
@@ -416,8 +417,8 @@ main > section {
 .drop-item-text {
   display: grid;
   gap: 8px;
+  align-content: center;
   padding: 18px;
-  border-top: 2px dashed var(--line);
 }
 
 .drop-item-text h3 {
@@ -586,6 +587,22 @@ main > section {
   .drop-items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  /* One item fills the row, with the photo beside the text. */
+  .drop-items article:only-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drop-items article:only-child > :first-child {
+    height: 100%;
+    min-height: 320px;
+  }
+
+  .drop-items article:only-child .drop-item-text {
+    padding: 28px;
   }
 
   .drop-link {
