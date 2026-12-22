@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { useApi, type Loadable } from '../../lib/api.ts'
 import { useSite } from '../../lib/site.ts'
+import AccountMenu from './AccountMenu.tsx'
 import { useAction } from './use-action.ts'
 
 type Props = {
@@ -94,18 +95,7 @@ function AdminLayout({ request, children }: Props) {
             </NavLink>
           ))}
         </nav>
-        <div className="person admin-owner">
-          <span className="initials" aria-hidden="true">
-            MB
-          </span>
-          <span>
-            <strong>MBO owner</strong>
-            <small>Admin</small>
-          </span>
-        </div>
-        <button type="button" className="btn btn-danger" disabled={busy} onClick={() => send('/logout')}>
-          Sign out
-        </button>
+        <AccountMenu busy={busy} onLogOut={() => send('/logout')} />
       </header>
       <main className="admin-main">
         {page && (
