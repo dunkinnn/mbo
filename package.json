@@ -1,0 +1,5 @@
+{
+  "name": "mbo",
+  "private": true,
+  "workspaces": ["web", "api"]
+}
