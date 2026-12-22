@@ -90,7 +90,7 @@ function Board({ data }: { data: DashboardData }) {
               <section
                 key={status}
                 aria-label={statusText[status].label}
-                className="grid min-w-0 content-start gap-2.5 rounded-2xl bg-soft p-2.5"
+                className="flex min-w-0 flex-col gap-2.5 rounded-2xl bg-soft p-2.5"
               >
                 <h3 className="flex items-center gap-2 px-1.5 py-1">
                   <span className={`dot dot-${status}`} />
@@ -126,7 +126,7 @@ function Board({ data }: { data: DashboardData }) {
                   />
                 ))}
                 {!count && (
-                  <p className="px-4 py-6 text-center text-sm text-muted">
+                  <p className="grid flex-1 place-content-center px-4 py-6 text-center text-sm text-muted">
                     Nothing here right now
                   </p>
                 )}
