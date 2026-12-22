@@ -712,14 +712,14 @@
     /* Fills the screen below the 96px header, with the content at most 540px tall. */
     --spare: calc((100svh - 636px) / 2);
 
-    grid-template: 1fr auto / 1.13fr 1fr;
-    gap: 0 48px;
+    grid-template: 1fr auto / 1.08fr 1fr;
+    gap: 0 clamp(40px, 4vw, 64px);
     min-height: calc(100svh - 96px);
     padding-block: max(clamp(12px, 3svh, 40px), var(--spare)) max(clamp(36px, 6svh, 60px), var(--spare));
   }
 
   .hero h1 {
-    font-size: clamp(44px, min(10svh, 5.8vw), 74px);
+    font-size: clamp(44px, min(10svh, 5.5vw), 74px);
   }
 
   .hero-text {
@@ -729,6 +729,7 @@
 
   .hero-text p {
     max-width: 540px;
+    text-wrap: balance;
     font-size: clamp(18px, 2.9svh, 22px);
   }
 
@@ -736,7 +737,7 @@
     grid-row: 1 / -1;
     grid-column: 2;
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: clamp(16px, 1.6vw, 24px);
   }
 
   .hero-photos img {
