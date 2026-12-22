@@ -42,7 +42,11 @@ function Details({ order, onDone }: { order: DropOrderDetails; onDone: () => voi
         </div>
         <StatusBadge status={status} />
       </div>
-      <p className="panel">{orderText[status].next}</p>
+      <p className="panel">
+        {status === 'awaiting_payment' && payment
+          ? 'The last payment did not match. Call the customer, so they can send it again within 2 hours.'
+          : orderText[status].next}
+      </p>
 
       <div className="booking-columns">
         <div>
