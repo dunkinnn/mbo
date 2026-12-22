@@ -64,6 +64,16 @@ function Message({ shown, onClose }: { shown: Shown; onClose: (yes: boolean) => 
       }}
       onClose={(e) => !e.currentTarget.open && onClose(false)}
     >
+      {success && (
+        <button
+          type="button"
+          aria-label="Close"
+          className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted hover:bg-soft hover:text-ink"
+          onClick={() => onClose(true)}
+        >
+          <Icon name="close" size={20} />
+        </button>
+      )}
       <span className={`grid size-14 place-items-center rounded-full ${tone}`}>
         <Icon name={question ? (question.icon ?? (question.danger ? 'trash' : 'bell')) : 'check'} size={26} />
       </span>
@@ -77,7 +87,7 @@ function Message({ shown, onClose }: { shown: Shown; onClose: (yes: boolean) => 
           </p>
         )}
       </div>
-      {question ? (
+      {question && (
         <div className="grid w-full grid-cols-2 gap-2.5">
           <button type="button" className="btn btn-plain" onClick={() => onClose(false)}>
             Go back
@@ -90,10 +100,6 @@ function Message({ shown, onClose }: { shown: Shown; onClose: (yes: boolean) => 
             {question.yes}
           </button>
         </div>
-      ) : (
-        <button type="button" className="btn btn-main w-full" onClick={() => onClose(true)}>
-          Done
-        </button>
       )}
     </dialog>
   )
