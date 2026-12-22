@@ -37,18 +37,16 @@ function Customers() {
 
   return (
     <AdminLayout request={request}>
-      <div className="admin-title">
-        <div>
-          <h1>Customers</h1>
+      <h1>Customers</h1>
+
+      <section className="panel booking-table">
+        <div className="table-bar">
           <p className="muted" role="status">
             {customers.length} shown · {repeat} ordered more than once
           </p>
+          <SearchBox label="Search customers" placeholder="Search name or mobile" />
         </div>
-        <SearchBox label="Search customers" placeholder="Search name or mobile" />
-      </div>
-
-      {customers.length ? (
-        <section className="panel booking-table">
+        {customers.length ? (
           <table>
             <thead>
               <tr>
@@ -105,12 +103,12 @@ function Customers() {
               ))}
             </tbody>
           </table>
-        </section>
-      ) : (
-        <p className="panel" role="status">
-          {search ? 'No customers match. Try another name or number.' : 'No customers yet.'}
-        </p>
-      )}
+        ) : (
+          <p className="table-empty muted" role="status">
+            {search ? 'No customers match. Try another name or number.' : 'No customers yet.'}
+          </p>
+        )}
+      </section>
       <p className="muted">Orders and totals count booked events and paid drop orders only.</p>
     </AdminLayout>
   )

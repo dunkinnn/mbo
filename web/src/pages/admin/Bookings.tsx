@@ -29,27 +29,26 @@ function Bookings() {
     <AdminLayout request={request}>
       <div className="admin-title">
         <h1>Bookings</h1>
-        <div className="contact-buttons">
-          <SearchBox label="Search bookings" placeholder="Search name or MBO number" />
-          <Link to="/admin/bookings/new" className="btn btn-main in-sidebar">
-            New booking
-          </Link>
-        </div>
+        <Link to="/admin/bookings/new" className="btn btn-main in-sidebar">
+          New booking
+        </Link>
       </div>
 
-      <nav className="tabs" aria-label="Filter by status">
-        <Link to={tabLink('')} aria-current={status ? undefined : 'page'}>
-          All <span>{total}</span>
-        </Link>
-        {tabs.map((tab) => (
-          <Link key={tab} to={tabLink(tab)} aria-current={status === tab ? 'page' : undefined}>
-            {statusText[tab].label} <span>{counts[tab] ?? 0}</span>
-          </Link>
-        ))}
-      </nav>
-
-      {bookings.length ? (
-        <section className="panel booking-table">
+      <section className="panel booking-table">
+        <div className="table-bar">
+          <nav className="tabs" aria-label="Filter by status">
+            <Link to={tabLink('')} aria-current={status ? undefined : 'page'}>
+              All <span>{total}</span>
+            </Link>
+            {tabs.map((tab) => (
+              <Link key={tab} to={tabLink(tab)} aria-current={status === tab ? 'page' : undefined}>
+                {statusText[tab].label} <span>{counts[tab] ?? 0}</span>
+              </Link>
+            ))}
+          </nav>
+          <SearchBox label="Search bookings" placeholder="Search name or MBO number" />
+        </div>
+        {bookings.length ? (
           <table>
             <thead>
               <tr>
@@ -91,12 +90,12 @@ function Bookings() {
               ))}
             </tbody>
           </table>
-        </section>
-      ) : (
-        <p className="panel" role="status">
-          {search || status ? 'No bookings match. Try another tab or search.' : 'No bookings yet.'}
-        </p>
-      )}
+        ) : (
+          <p className="table-empty muted" role="status">
+            {search || status ? 'No bookings match. Try another tab or search.' : 'No bookings yet.'}
+          </p>
+        )}
+      </section>
     </AdminLayout>
   )
 }

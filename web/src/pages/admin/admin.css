@@ -19,7 +19,7 @@
 }
 
 .admin h1 {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -37,10 +37,10 @@
 .panel {
   display: grid;
   align-content: start;
-  gap: 14px;
-  padding: 18px;
+  gap: 16px;
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--surface);
 }
 
@@ -107,8 +107,9 @@
 .fld input,
 .fld textarea,
 .fld select,
-.admin-title input,
 .admin-title select,
+.table-bar input,
+.table-bar select,
 .price-table input {
   width: 100%;
   min-height: 44px;
@@ -472,9 +473,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
-  padding: 20px 16px 40px;
+  padding: 24px 16px 48px;
 }
 
 .admin-failed {
@@ -490,14 +491,6 @@
   gap: 12px;
 }
 
-.admin-title input {
-  max-width: 320px;
-}
-
-.admin-title .contact-buttons input {
-  flex: 1 1 200px;
-  width: 290px;
-}
 
 .tabs {
   display: flex;
@@ -527,8 +520,65 @@
 }
 
 .booking-table {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   padding: 0;
   overflow: hidden;
+}
+
+/* Holds the filters and search on top of a table. */
+.table-bar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-bar input {
+  flex: 1 1 240px;
+}
+
+/* The filters slide sideways on a phone instead of filling the screen. */
+.table-bar .tabs {
+  flex-wrap: nowrap;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.table-bar .tabs a {
+  flex: none;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+}
+
+.table-bar .tabs a:hover {
+  background: var(--cream);
+}
+
+.table-bar .tabs a[aria-current] {
+  background: var(--blue-soft);
+  color: var(--link);
+}
+
+.table-bar .tabs a:focus-visible {
+  outline-offset: -3px;
+}
+
+.table-bar .tabs span {
+  font-weight: 500;
+}
+
+.table-empty {
+  padding: 48px 20px;
+  text-align: center;
 }
 
 .booking-table table {
@@ -696,7 +746,8 @@
   border-radius: 14px;
 }
 
-.admin-title select {
+.admin-title select,
+.table-bar select {
   width: auto;
 }
 
@@ -1334,7 +1385,7 @@
 .card-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 20px;
 }
 
 .hint {
@@ -1430,7 +1481,8 @@
   .admin-main {
     width: 100%;
     max-width: 1560px;
-    padding: 20px 28px 32px;
+    gap: 24px;
+    padding: 32px 40px 48px;
   }
 
   .booking-columns {
@@ -1445,6 +1497,15 @@
   .progress {
     display: flex;
     justify-content: space-between;
+  }
+
+  .table-bar {
+    padding: 14px 20px;
+  }
+
+  .table-bar input {
+    flex: none;
+    width: 280px;
   }
 
   .booking-table thead {
@@ -1462,7 +1523,7 @@
   .booking-table th,
   .booking-table td {
     display: table-cell;
-    padding: 10px 16px;
+    padding: 14px 20px;
     text-align: left;
   }
 
@@ -1479,6 +1540,7 @@
   }
 
   .booking-table th {
+    padding-block: 10px;
     background: var(--cream);
     color: var(--muted);
     font-size: 13px;
@@ -1531,7 +1593,7 @@
 
   /* Rows grow with the screen, so a month fills it without scrolling. */
   .calendar ol {
-    grid-auto-rows: minmax(clamp(88px, 14.5vh, 150px), auto);
+    grid-auto-rows: minmax(clamp(88px, 13.5vh, 150px), auto);
   }
 
   .calendar ol > li,
@@ -1605,8 +1667,9 @@
 
   .fld input,
   .fld select,
-  .admin-title input,
   .admin-title select,
+  .table-bar input,
+  .table-bar select,
   .price-table input {
     height: 40px;
     min-height: 40px;
@@ -1620,6 +1683,26 @@
   /* The sidebar already shows this button. */
   .in-sidebar {
     display: none;
+  }
+}
+
+/* Small laptops need tighter cells so the last button still fits. */
+@media (min-width: 1100px) and (max-width: 1299px) {
+  .admin-main {
+    padding-inline: 24px;
+  }
+
+  .booking-table th,
+  .booking-table td {
+    padding-inline: 10px;
+  }
+
+  .booking-table :is(th, td):first-child {
+    padding-left: 20px;
+  }
+
+  .booking-table :is(th, td):last-child {
+    padding-right: 20px;
   }
 }
 

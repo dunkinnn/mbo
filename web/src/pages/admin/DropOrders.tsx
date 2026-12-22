@@ -35,19 +35,6 @@ function DropOrders() {
           )}
         </div>
         <div className="actions">
-          {weeks.length > 1 && week && (
-            <select
-              aria-label="Week"
-              value={week.id}
-              onChange={(e) => setParams({ week: e.target.value })}
-            >
-              {weeks.map((other) => (
-                <option key={other.id} value={other.id}>
-                  {weekLabel(other)}
-                </option>
-              ))}
-            </select>
-          )}
           <button type="button" className="btn btn-plain" onClick={() => window.print()}>
             Print packing list
           </button>
@@ -84,8 +71,26 @@ function DropOrders() {
         </dl>
       )}
 
-      {orders.length ? (
-        <section className="panel booking-table">
+      <section className="panel booking-table">
+        <div className="table-bar">
+          <h2>
+            Orders <span className="muted">({orders.length})</span>
+          </h2>
+          {weeks.length > 1 && week && (
+            <select
+              aria-label="Week"
+              value={week.id}
+              onChange={(e) => setParams({ week: e.target.value })}
+            >
+              {weeks.map((other) => (
+                <option key={other.id} value={other.id}>
+                  {weekLabel(other)}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        {orders.length ? (
           <table>
             <thead>
               <tr>
@@ -138,12 +143,12 @@ function DropOrders() {
               ))}
             </tbody>
           </table>
-        </section>
-      ) : (
-        <p className="panel" role="status">
-          {week ? 'No orders for this week yet.' : 'No weekly drop is published yet.'}
-        </p>
-      )}
+        ) : (
+          <p className="table-empty muted" role="status">
+            {week ? 'No orders for this week yet.' : 'No weekly drop is published yet.'}
+          </p>
+        )}
+      </section>
 
       <PackingList days={days} orders={orders} />
     </AdminLayout>
