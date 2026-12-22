@@ -613,6 +613,40 @@
   background: color-mix(in srgb, var(--dot) 18%, #fff);
 }
 
+/* The open menu fills the screen, so the page behind it is hidden. */
+@media (max-width: 1099.98px) {
+  .admin-side:has(nav.open) {
+    display: grid;
+    grid-template: auto 1fr / 1fr auto;
+    min-height: 100dvh;
+    padding-bottom: 24px;
+    border-bottom: 0;
+  }
+
+  .admin-side:has(nav.open) + .admin-main {
+    display: none;
+  }
+
+  .admin-side nav.open {
+    display: flex;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .admin-side nav.open :is(a, button) {
+    gap: 14px;
+    min-height: 52px;
+    font-size: 17px;
+  }
+
+  .nav-account {
+    margin-top: auto;
+  }
+}
+
 @media (min-width: 1100px) {
   .admin-shell {
     display: grid;
