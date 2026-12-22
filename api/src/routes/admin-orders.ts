@@ -13,6 +13,7 @@ const listOrders = async (db: D1Database, where: string, value: string | number)
   const { results } = await db
     .prepare(
       `SELECT o.ref, o.status, o.pickup_day, o.total_cents, w.pickup_window,
+         (SELECT pickup_address FROM settings) AS pickup_address,
          strftime('%Y-%m-%dT%H:%M:%SZ', o.created_at) AS created_at,
          c.name, c.phone, c.email,
          (SELECT json_group_array(json_object('name', i.name, 'qty', l.qty, 'price_cents', l.price_cents))

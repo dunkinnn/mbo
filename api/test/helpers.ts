@@ -1,9 +1,12 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import app from '../src/index.ts'
 import { hashPassword } from '../src/lib/password.ts'
 
 const readSql = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const migrations = readdirSync(new URL('../migrations/', import.meta.url))
+  .sort()
+  .map((file) => `migrations/${file}`)
 
 // Gives node:sqlite the few D1 methods that the API uses.
 const asD1 = (sqlite: DatabaseSync) => {
@@ -46,7 +49,7 @@ const passwordHash = await hashPassword(OWNER.password)
 // Starts every test with a fresh copy of the tables and the placeholder data.
 export const createApi = () => {
   const sqlite = new DatabaseSync(':memory:')
-  for (const file of ['migrations/0001_init.sql', 'migrations/0002_owner_sessions.sql', 'migrations/0003_reminders.sql', 'seed.sql'])
+  for (const file of [...migrations, 'seed.sql'])
     sqlite.exec(readSql(file))
   sqlite
     .prepare('INSERT INTO owner_users (id, email, password_hash) VALUES (1, ?, ?)')

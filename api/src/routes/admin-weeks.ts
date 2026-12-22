@@ -11,7 +11,7 @@ import {
 } from '../../../shared/melbourne.ts'
 import type { OwnerEnv } from '../lib/auth.ts'
 import { limitUpload, saveImage } from '../lib/images.ts'
-import { isObject, readText } from '../lib/input.ts'
+import { isCount, isObject, isPhoto, readText } from '../lib/input.ts'
 
 type Week = {
   id: number
@@ -29,9 +29,6 @@ type SavedItem = { id: number; name: string; held: number; ordered: 0 | 1 }
 const MAX_ITEMS = 30
 const NOT_FOUND = 'There is no week like that.'
 
-const isCount = (value: unknown, max: number): value is number =>
-  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= max
-
 const parseItem = (item: unknown) => {
   if (!isObject(item)) return 'The items could not be read.'
   const { id = null, price_cents, stock, active, photo_url = null } = item
@@ -42,7 +39,7 @@ const parseItem = (item: unknown) => {
   if (id !== null && !Number.isInteger(id)) return 'The items could not be read.'
   if (!isCount(price_cents, 100_000) || !price_cents) return `Enter a price for ${name}.`
   if (!isCount(stock, 10_000)) return `Enter the portions for ${name}.`
-  if (photo_url !== null && !/^\/api\/photos\/[0-9a-f]{32}$/.test(String(photo_url)))
+  if (photo_url !== null && !isPhoto(photo_url))
     return `The photo of ${name} could not be read.`
   return {
     id: id as number | null,

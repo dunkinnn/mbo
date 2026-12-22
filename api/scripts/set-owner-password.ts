@@ -4,10 +4,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 import { isEmail } from '../../shared/booking.ts'
+import { MIN_PASSWORD } from '../../shared/owner.ts'
 import { hashPassword } from '../src/lib/password.ts'
 
 const DATABASE_ID = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b'
-const MIN_LENGTH = 10
 
 let hidden = false
 const output = new Writable({
@@ -28,13 +28,13 @@ const askHidden = async (question: string) => {
 }
 
 const email = (await prompt.question('Owner email: ')).trim().toLowerCase()
-const password = await askHidden(`Password (at least ${MIN_LENGTH} characters, hidden while you type): `)
+const password = await askHidden(`Password (at least ${MIN_PASSWORD} characters, hidden while you type): `)
 const again = await askHidden('Type it again: ')
 prompt.close()
 
 const problem =
   (!isEmail(email) && 'That is not an email address.') ||
-  (password.length < MIN_LENGTH && `Use at least ${MIN_LENGTH} characters.`) ||
+  (password.length < MIN_PASSWORD && `Use at least ${MIN_PASSWORD} characters.`) ||
   (password !== again && 'The two passwords are different.')
 if (problem) {
   console.error(`${problem} Nothing was changed.`)

@@ -31,6 +31,8 @@ type BookingRow = {
   price_per_head_cents: number
   total_cents: number
   deposit_cents: number
+  owner_note: string | null
+  reject_reason: string | null
 }
 
 // Returns the checked booking, or the message to show when something is wrong.
@@ -87,7 +89,8 @@ const findBooking = (db: D1Database, ref: string, body: unknown) => {
   return db
     .prepare(
       `SELECT b.id, b.status, b.guests, b.occasion, b.event_date, b.method,
-         b.price_per_head_cents, b.total_cents, b.deposit_cents
+         b.price_per_head_cents, b.total_cents, b.deposit_cents, b.owner_note,
+         (SELECT p.reject_reason FROM payments p WHERE p.booking_id = b.id ORDER BY p.id DESC LIMIT 1) AS reject_reason
        FROM bookings b JOIN customers c ON c.id = b.customer_id
        WHERE b.ref = ? AND c.phone = ?`,
     )
@@ -196,6 +199,9 @@ bookingRoutes.post('/:ref/lookup', limitTries, async (c) => {
   return c.json({
     ...details,
     receipt_no: receipt,
+    // Only people with a booked event see the address.
+    pickup_address: details.status === 'booked' ? settings.pickup_address : null,
+    reply_hours: settings.reply_hours,
     payid: settings.payid,
     payid_name: settings.payid_name,
   })

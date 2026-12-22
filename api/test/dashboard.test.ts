@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { addDays, melbourneDate } from '../../shared/melbourne.ts'
+import { createApi, OWNER, PHONE } from './helpers.ts'
+
+const open = async () => {
+  const api = createApi()
+  await api.signIn()
+  const setStatus = (table: 'bookings' | 'orders', id: number, status: string, day: string) =>
+    api.sqlite
+      .prepare(`UPDATE ${table} SET status = ?, ${table === 'orders' ? 'pickup_day' : 'event_date'} = ? WHERE id = ?`)
+      .run(status, day, id)
+  return { api, setStatus }
+}
+
+const loadMenu = async (api: ReturnType<typeof createApi>) => {
+  const { data } = await api.get('/admin/menu')
+  type Dish = { id: number | null; name: string; description: string; [key: string]: unknown }
+  const dishes: Dish[] = data.dishes.map((dish: Dish) => ({
+    ...dish,
+    item_name: dish.name,
+    item_description: dish.description,
+  }))
+  return { ...data, dishes }
+}
+
+test('the new owner routes need a login', async () => {
+  const api = createApi()
+  for (const path of ['today', 'calendar', 'customers', 'menu', 'settings'])
+    assert.equal((await api.get(`/admin/${path}`)).status, 401, path)
+  assert.equal((await api.post('/admin/menu')).status, 401)
+  assert.equal((await api.post('/admin/settings/password')).status, 401)
+})
+
+test('the Today board shows the next event, payments to check and this month', async () => {
+  const { api, setStatus } = await open()
+  const today = melbourneDate(Date.now())
+  setStatus('bookings', 2, 'booked', today)
+  const { data } = await api.get('/admin/today')
+  assert.equal(data.next.ref, 'MBO-1043')
+  assert.deepEqual(data.next.prep, [])
+  assert.deepEqual(data.drops.map((order: { ref: string }) => order.ref), ['MBO-1042'])
+  assert.equal(data.months.length, 6)
+  assert.deepEqual(data.months.at(-1), {
+    month: today.slice(0, 7),
+    catering_cents: 140000,
+    events: 1,
+    guests: 40,
+    drop_cents: 0,
+    orders: 0,
+  })
+
+  setStatus('bookings', 2, 'booked', addDays(today, -1))
+  assert.equal((await api.get('/admin/today')).data.next, null, 'a past event is not next')
+})
+
+test('the calendar shows one month without closed bookings', async () => {
+  const { api, setStatus } = await open()
+  const refs = async (month: string) =>
+    (await api.get(`/admin/calendar?month=${month}`)).data.bookings.map((booking: { ref: string }) => booking.ref)
+  assert.deepEqual(await refs('2030-01'), ['MBO-1041', 'MBO-1043'])
+  assert.deepEqual(await refs('2030-02'), [])
+  setStatus('bookings', 1, 'declined', '2030-01-12')
+  assert.deepEqual(await refs('2030-01'), ['MBO-1043'])
+  setStatus('orders', 1, 'paid', '2030-01-11')
+  assert.deepEqual((await api.get('/admin/calendar?month=2030-01')).data.pickups, [
+    { day: '2030-01-11', week_id: 1, orders: 1 },
+    { day: '2030-01-12', week_id: 1, orders: 0 },
+  ])
+  assert.equal((await api.get('/admin/calendar?month=2030-13')).status, 400)
+})
+
+test('customers show only confirmed bookings and orders', async () => {
+  const { api, setStatus } = await open()
+  const find = async (q: string) => (await api.get(`/admin/customers?q=${encodeURIComponent(q)}`)).data.customers
+  assert.equal((await find('')).length, 2)
+  assert.equal((await find(PHONE))[0].total_cents, 0)
+  setStatus('bookings', 2, 'completed', '2030-01-19')
+  const [customer, ...others] = await find(PHONE)
+  assert.equal(others.length, 0)
+  assert.deepEqual([customer.bookings, customer.orders, customer.total_cents, customer.last_day], [1, 0, 140000, '2030-01-19'])
+  assert.equal((await find('%')).length, 0)
+})
+
+test('prep jobs can be ticked and unticked only on a booked event', async () => {
+  const { api, setStatus } = await open()
+  const tick = (body: unknown) => api.post('/admin/bookings/MBO-1043/prep', body)
+  assert.equal((await tick({ step: 'pack', done: true })).status, 409)
+  setStatus('bookings', 2, 'booked', '2030-01-19')
+  assert.equal((await tick({ step: 'other', done: true })).status, 400)
+  await tick({ step: 'pack', done: true })
+  assert.equal((await tick({ step: 'pack', done: true })).status, 200)
+  assert.deepEqual((await api.get('/admin/bookings/MBO-1043')).data.prep, ['pack'])
+  await tick({ step: 'pack', done: false })
+  assert.deepEqual((await api.get('/admin/bookings/MBO-1043')).data.prep, [])
+})
+
+test('saving the menu changes the site but not old bookings', async () => {
+  const { api } = await open()
+  const menu = await loadMenu(api)
+  menu.deposit_percent = 30
+  menu.lead_time_days = 7
+  menu.tiers[1].price_per_head_cents = 3600
+  menu.dishes[1].active = 0
+  menu.dishes[0].item_name = 'Sample main'
+  menu.dishes.push({ kind: 'side', item_name: 'New side', active: 1 })
+  assert.equal((await api.post('/admin/menu', menu)).status, 200)
+
+  const { data } = await api.get('/menu')
+  assert.equal(data.deposit_percent, 30)
+  assert.equal(data.lead_time_days, 7)
+  assert.equal(data.tiers[1].price_per_head_cents, 3600)
+  assert.deepEqual(
+    data.dishes.map((dish: { name: string }) => dish.name),
+    ['Sample main', '[Main 3]', '[Side 1]', '[Side 2]', '[Side 3]', '[Side 4]', 'New side'],
+  )
+  const booking = (await api.get('/admin/bookings/MBO-1041')).data
+  assert.equal(booking.total_cents, 140000)
+  assert.equal(booking.dishes[0].name, '[Main 1]')
+})
+
+test('a wrong menu is refused', async () => {
+  const { api } = await open()
+  const refused = async (change: (menu: Awaited<ReturnType<typeof loadMenu>>) => void, status = 400) => {
+    const menu = await loadMenu(api)
+    change(menu)
+    assert.equal((await api.post('/admin/menu', menu)).status, status)
+  }
+  await refused((menu) => (menu.deposit_percent = 0))
+  await refused((menu) => (menu.lead_time_days = -1))
+  await refused((menu) => (menu.tiers[0].price_per_head_cents = 0))
+  await refused((menu) => (menu.tiers[0].mains_allowed = 0))
+  await refused((menu) => (menu.dishes[0].item_name = ' '))
+  await refused((menu) => (menu.dishes = menu.dishes.filter((dish) => dish.kind === 'main')))
+  await refused((menu) => menu.tiers.pop(), 409)
+  await refused((menu) => (menu.dishes[0].id = 99), 409)
+  await refused((menu) => menu.dishes.shift(), 409)
+  await refused((menu) => menu.dishes.splice(1, 1), 200)
+})
+
+test('settings reach customers, and the address only after they are booked', async () => {
+  const { api, setStatus } = await open()
+  const settings = {
+    payid: '[04xx xxx xxx]',
+    payid_name: 'Sample name',
+    pickup_address: '1 Sample St',
+    delivery_info: 'Sample fee',
+    reply_hours: 24,
+  }
+  assert.equal((await api.post('/admin/settings', { ...settings, reply_hours: 0 })).status, 400)
+  assert.equal((await api.post('/admin/settings', { ...settings, payid: '' })).status, 400)
+  assert.equal((await api.post('/admin/settings', settings)).status, 200)
+  assert.deepEqual((await api.get('/admin/settings')).data, { ...settings, email: OWNER.email })
+
+  const { data: menu } = await api.get('/menu')
+  assert.equal(menu.delivery_info, 'Sample fee')
+  assert.equal(menu.reply_hours, 24)
+  assert.equal('pickup_address' in menu, false)
+
+  const lookup = async () => (await api.post('/bookings/MBO-1043/lookup', { phone: PHONE })).data
+  assert.equal((await lookup()).pickup_address, null)
+  setStatus('bookings', 2, 'booked', '2030-01-19')
+  assert.equal((await lookup()).pickup_address, '1 Sample St')
+})
+
+test('a new password needs the old one and signs out other devices', async () => {
+  const { api } = await open()
+  const next = 'another-sample-password'
+  const change = (body: unknown) => api.post('/admin/settings/password', body)
+  assert.equal((await change({ current: 'wrong-password', next })).status, 400)
+  assert.equal((await change({ current: OWNER.password, next: 'short' })).status, 400)
+  assert.equal((await change({ current: OWNER.password, next })).status, 200)
+  assert.equal((await api.get('/admin/settings')).status, 401, 'the old session ended')
+  assert.equal((await api.signIn()).status, 401, 'the old password stopped working')
+  assert.equal((await api.post('/admin/login', { email: OWNER.email, password: next })).status, 200)
+})

@@ -3,6 +3,8 @@ type Settings = {
   payid_name: string
   deposit_percent: number | null
   lead_time_days: number | null
+  pickup_address: string | null
+  reply_hours: number | null
 }
 
 type Customer = {
@@ -15,7 +17,8 @@ type Customer = {
 
 export const getSettings = async (db: D1Database) => {
   const settings = await db
-    .prepare('SELECT payid, payid_name, deposit_percent, lead_time_days FROM settings WHERE id = 1')
+    .prepare(`SELECT payid, payid_name, deposit_percent, lead_time_days, pickup_address, reply_hours
+       FROM settings WHERE id = 1`)
     .first<Settings>()
   if (!settings) throw new Error('The settings row is missing')
   return settings

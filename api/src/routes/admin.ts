@@ -1,14 +1,19 @@
 import { Hono, type Context } from 'hono'
+import { prepSteps } from '../../../shared/owner.ts'
 import { bookingMoves, canMoveBooking, type BookingStatus } from '../../../shared/status.ts'
 import { checkOrigin, endSession, requireOwner, startSession, type OwnerEnv } from '../lib/auth.ts'
-import { isIdList, isObject, readText } from '../lib/input.ts'
+import { isIdList, isObject, likeText, readText } from '../lib/input.ts'
 import { isOverLimit, visitorKey } from '../lib/limit-tries.ts'
 import { moveStatus } from '../lib/move-status.ts'
 import { checkPassword, hashPassword } from '../lib/password.ts'
 import { getSettings } from '../lib/records.ts'
+import { customerRoutes } from './admin-customers.ts'
+import { menuRoutes } from './admin-menu.ts'
 import { notificationRoutes } from './admin-notifications.ts'
 import { adminOrderRoutes } from './admin-orders.ts'
 import { paymentRoutes } from './admin-payments.ts'
+import { settingsRoutes } from './admin-settings.ts'
+import { todayRoutes } from './admin-today.ts'
 import { uploadPhoto, weekRoutes } from './admin-weeks.ts'
 
 type BookingRow = {
@@ -61,6 +66,10 @@ adminRoutes.route('/orders', adminOrderRoutes)
 adminRoutes.route('/drop-weeks', weekRoutes)
 adminRoutes.route('/photos', uploadPhoto)
 adminRoutes.route('/notifications', notificationRoutes)
+adminRoutes.route('/customers', customerRoutes)
+adminRoutes.route('/menu', menuRoutes)
+adminRoutes.route('/settings', settingsRoutes)
+adminRoutes.route('/', todayRoutes)
 
 // The numbers next to the menu links.
 adminRoutes.get('/counts', async (c) =>
@@ -78,7 +87,7 @@ adminRoutes.get('/bookings', async (c) => {
   const db = c.env.DB
   const status = c.req.query('status') ?? ''
   if (status && !(status in bookingMoves)) return c.json({ error: 'Unknown status.' }, 400)
-  const search = `%${(c.req.query('q') ?? '').trim().replace(/[\\%_]/g, '\\$&')}%`
+  const search = likeText(c.req.query('q') ?? '')
 
   const [bookings, counts] = await Promise.all([
     db
@@ -119,7 +128,7 @@ adminRoutes.get('/bookings/:ref', async (c) => {
     .first<{ id: number }>()
   if (!booking) return c.json({ error: 'There is no booking with that number.' }, 404)
 
-  const [settings, dishes, payments] = await Promise.all([
+  const [settings, dishes, payments, prep] = await Promise.all([
     getSettings(db),
     db
       .prepare(
@@ -137,6 +146,7 @@ adminRoutes.get('/bookings/:ref', async (c) => {
       )
       .bind(booking.id)
       .all(),
+    db.prepare('SELECT step FROM booking_prep WHERE booking_id = ?').bind(booking.id).all<{ step: string }>(),
   ])
   return c.json({
     ...booking,
@@ -144,6 +154,8 @@ adminRoutes.get('/bookings/:ref', async (c) => {
     payments: payments.results,
     payid: settings.payid,
     payid_name: settings.payid_name,
+    pickup_address: settings.pickup_address,
+    prep: prep.results.map((row) => row.step),
   })
 })
 
@@ -206,6 +218,24 @@ adminRoutes.post('/bookings/:ref/quote', async (c) => {
       .bind(price, total, deposit, id, status),
   ])
   return moved ? c.json({ status: 'quoted' }) : c.json({ error: CHANGED }, 409)
+})
+
+// Ticks one prep job on or off.
+adminRoutes.post('/bookings/:ref/prep', async (c) => {
+  const booking = await findBooking(c)
+  if (!booking) return c.json({ error: 'There is no booking with that number.' }, 404)
+  if (booking.status !== 'booked') return c.json({ error: CHANGED }, 409)
+  const body: unknown = await c.req.json().catch(() => null)
+  const step = isObject(body) && prepSteps.find(({ id }) => id === body.step)
+  if (!step || typeof body.done !== 'boolean') return c.json({ error: 'Choose a prep job.' }, 400)
+  await c.env.DB.prepare(
+    body.done
+      ? 'INSERT OR IGNORE INTO booking_prep (booking_id, step) VALUES (?, ?)'
+      : 'DELETE FROM booking_prep WHERE booking_id = ? AND step = ?',
+  )
+    .bind(booking.id, step.id)
+    .run()
+  return c.json({ ok: true })
 })
 
 // Declining and cancelling both close the booking and keep the reason.

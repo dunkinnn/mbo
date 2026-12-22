@@ -31,7 +31,7 @@ publicRoutes.get('/menu', async (c) => {
       `SELECT id, kind, name, description, photo_url
        FROM catering_dishes WHERE active = 1 ORDER BY kind, sort_order, id`,
     ),
-    c.env.DB.prepare('SELECT deposit_percent, lead_time_days FROM settings WHERE id = 1'),
+    c.env.DB.prepare('SELECT deposit_percent, lead_time_days, delivery_info, reply_hours FROM settings WHERE id = 1'),
   ])
   return c.json({ tiers: tiers.results, dishes: dishes.results, ...(settings.results[0] as object) })
 })

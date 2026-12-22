@@ -155,6 +155,8 @@ orderRoutes.post('/:ref/lookup', limitTries, async (c) => {
     ...details,
     lines: lines.results,
     receipt_no: receipt,
+    // Only people with a paid order see the address.
+    pickup_address: details.status === 'paid' ? settings.pickup_address : null,
     payid: settings.payid,
     payid_name: settings.payid_name,
   })
