@@ -5,7 +5,9 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
-    "typecheck": "cf workers types && tsc"
+    "typecheck": "cf workers types && tsc",
+    "db:migrate": "cf d1 migrations apply 3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b --local",
+    "db:seed": "cf d1 migrations apply 3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b --local --dir . --pattern seed.sql"
   },
   "dependencies": {
     "hono": "^5.0.0"
@@ -14,7 +16,7 @@
     "@cloudflare/vite-plugin": "^2.0.0-rc.10",
     "@hono/cli": "^1.0.0",
     "cf": "^1.0.0-rc.9",
-    "typescript": "^7.0.2",
+    "typescript": "~6.0.3",
     "vite": "^8.3.0"
   }
 }
