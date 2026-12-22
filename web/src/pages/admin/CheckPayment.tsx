@@ -1,17 +1,24 @@
 import { useState } from 'react'
 import { formatDateTime, formatMoney } from '../../lib/format.ts'
-import type { BookingDetails, Payment } from './bookings.ts'
+import type { Payment } from './bookings.ts'
 import ReasonForm from './ReasonForm.tsx'
 import { useAction } from './use-action.ts'
 
-type Props = { booking: BookingDetails; payment: Payment; onDone: () => void }
+type Props = {
+  reference: string
+  name: string
+  payment: Payment
+  after: string
+  rejectNote: string
+  onDone: () => void
+}
 
-function CheckPayment({ booking, payment, onDone }: Props) {
+function CheckPayment({ reference, name, payment, after, rejectNote, onDone }: Props) {
   const amount = formatMoney(payment.amount_cents)
   const checks = [
     `I can see a ${amount} transfer in my bank app`,
-    `The description says ${booking.ref}`,
-    `The sender name matches ${booking.name}`,
+    `The description says ${reference}`,
+    `The sender name matches ${name}`,
   ]
   const screenshot = `${import.meta.env.VITE_API_URL}/api/admin/payments/${payment.id}/screenshot`
   const [ticked, setTicked] = useState<string[]>([])
@@ -28,7 +35,7 @@ function CheckPayment({ booking, payment, onDone }: Props) {
         </div>
         <div>
           <dt>Description should say</dt>
-          <dd>{booking.ref}</dd>
+          <dd>{reference}</dd>
         </div>
         <div>
           <dt>Their receipt no.</dt>
@@ -66,7 +73,7 @@ function CheckPayment({ booking, payment, onDone }: Props) {
       <div className="actions">
         <ReasonForm
           open="Doesn't match"
-          label="What doesn't match? The customer sees this in the email."
+          label={`What doesn't match? ${rejectNote}`}
           submit="Ask the customer to check"
           busy={busy}
           onSend={(reason) => send(`/payments/${payment.id}/reject`, { reason })}
@@ -80,7 +87,7 @@ function CheckPayment({ booking, payment, onDone }: Props) {
           {busy ? 'Saving...' : 'Confirm payment'}
         </button>
       </div>
-      <p className="muted">Tick all three to confirm. This moves the booking to Paid and booked.</p>
+      <p className="muted">Tick all three to confirm. {after}</p>
     </section>
   )
 }

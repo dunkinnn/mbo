@@ -8,26 +8,11 @@ import CheckPayment from './CheckPayment.tsx'
 import ConfirmMenu from './ConfirmMenu.tsx'
 import Progress from './Progress.tsx'
 import ReasonForm from './ReasonForm.tsx'
+import Rows from './Rows.tsx'
 import StatusBadge from './StatusBadge.tsx'
 import { useAction } from './use-action.ts'
 
 const paymentText = { submitted: 'To check', confirmed: 'Paid', rejected: 'Did not match' }
-
-function Rows({ rows }: { rows: [string, string | null][] }) {
-  return (
-    <dl className="rows">
-      {rows.map(
-        ([label, value]) =>
-          value && (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ),
-      )}
-    </dl>
-  )
-}
 
 function Booking() {
   const ref = useParams().ref ?? ''
@@ -96,7 +81,14 @@ function Details({ booking, onDone }: { booking: BookingDetails; onDone: () => v
             </>
           )}
           {status === 'payment_submitted' && waiting && (
-            <CheckPayment booking={booking} payment={waiting} onDone={onDone} />
+            <CheckPayment
+              reference={ref}
+              name={booking.name}
+              payment={waiting}
+              after="This moves the booking to Paid and booked."
+              rejectNote="The customer sees this in the email."
+              onDone={onDone}
+            />
           )}
           {status === 'quoted' && email && (
             <section className="panel">

@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useNavigate } from 'react-router'
 import logo from '../../assets/logo.jpg'
-import type { Loadable } from '../../lib/api.ts'
+import { useApi, type Loadable } from '../../lib/api.ts'
 import { useAction } from './use-action.ts'
 
 type Props = {
@@ -10,9 +10,29 @@ type Props = {
   children: ReactNode
 }
 
+const links = [
+  { path: 'bookings', label: 'Bookings', count: 'bookings', about: 'to do' },
+  { path: 'drop', label: 'Weekly drop', count: 'orders', about: 'payments to check' },
+  { path: 'notifications', label: 'Notifications', count: 'notifications', about: 'unread' },
+] as const
+
+type Counts = Record<(typeof links)[number]['count'], number>
+
+const REFRESH_MS = 60_000
+
 function AdminLayout({ request, children }: Props) {
   const navigate = useNavigate()
   const { busy, error, send } = useAction(() => navigate('/admin/login', { replace: true }))
+
+  const { data: counts, reload } = useApi<Counts>('/api/admin/counts')
+
+  // Counts again after each change, and every minute while the page is open.
+  useEffect(() => {
+    if (request.data) reload()
+    const timer = setInterval(() => !document.hidden && reload(), REFRESH_MS)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload changes on every render
+  }, [request.data])
 
   if (request.failed && request.status === 401) return <Navigate to="/admin/login" replace />
 
@@ -27,7 +47,17 @@ function AdminLayout({ request, children }: Props) {
           </span>
         </Link>
         <nav aria-label="Main">
-          <NavLink to="/admin/bookings">Bookings</NavLink>
+          {links.map(({ path, label, count, about }) => (
+            <NavLink key={path} to={`/admin/${path}`}>
+              {label}
+              {Boolean(counts?.[count]) && (
+                <span className="nav-count">
+                  {counts?.[count]}
+                  <span className="visually-hidden"> {about}</span>
+                </span>
+              )}
+            </NavLink>
+          ))}
         </nav>
         <button type="button" className="btn btn-plain" disabled={busy} onClick={() => send('/logout')}>
           Sign out
@@ -42,7 +72,7 @@ function AdminLayout({ request, children }: Props) {
         {request.failed && (
           <div className="panel admin-failed" role="alert">
             <p>
-              {request.status === 404 ? 'There is no booking with that number.' : 'This page could not load.'}
+              {request.status === 404 ? 'We could not find that. Check the number.' : 'This page could not load.'}
             </p>
             {request.status !== 404 && (
               <button type="button" className="btn btn-plain" onClick={request.reload}>

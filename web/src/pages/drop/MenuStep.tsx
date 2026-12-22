@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { isLow, stockText, type Drop, type DropItem } from '../../lib/api.ts'
+import { isLow, photoSrc, stockText, type Drop, type DropItem } from '../../lib/api.ts'
 import { formatCutoff, formatDays, formatMoney } from '../../lib/format.ts'
 
 type ItemProps = { item: DropItem; qty: number; onChange: (qty: number) => void }
@@ -10,7 +10,7 @@ function Item({ item, qty, onChange }: ItemProps) {
   return (
     <article className={item.sold_out ? 'order-item out' : 'order-item'}>
       {item.photo_url ? (
-        <img src={item.photo_url} alt="" />
+        <img src={photoSrc(item.photo_url)} alt="" />
       ) : (
         <div className="photo-slot">{item.name} photo</div>
       )}

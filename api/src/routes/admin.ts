@@ -3,9 +3,13 @@ import { bookingMoves, canMoveBooking, type BookingStatus } from '../../../share
 import { checkOrigin, endSession, requireOwner, startSession, type OwnerEnv } from '../lib/auth.ts'
 import { isIdList, isObject, readText } from '../lib/input.ts'
 import { isOverLimit, visitorKey } from '../lib/limit-tries.ts'
-import { moveBooking } from '../lib/move-booking.ts'
+import { moveStatus } from '../lib/move-status.ts'
 import { checkPassword, hashPassword } from '../lib/password.ts'
 import { getSettings } from '../lib/records.ts'
+import { notificationRoutes } from './admin-notifications.ts'
+import { adminOrderRoutes } from './admin-orders.ts'
+import { paymentRoutes } from './admin-payments.ts'
+import { uploadPhoto, weekRoutes } from './admin-weeks.ts'
 
 type BookingRow = {
   id: number
@@ -51,6 +55,24 @@ adminRoutes.post('/logout', async (c) => {
 })
 
 adminRoutes.use(requireOwner)
+
+adminRoutes.route('/payments', paymentRoutes)
+adminRoutes.route('/orders', adminOrderRoutes)
+adminRoutes.route('/drop-weeks', weekRoutes)
+adminRoutes.route('/photos', uploadPhoto)
+adminRoutes.route('/notifications', notificationRoutes)
+
+// The numbers next to the menu links.
+adminRoutes.get('/counts', async (c) =>
+  c.json(
+    await c.env.DB.prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM bookings WHERE status IN ('requested', 'payment_submitted')) AS bookings,
+         (SELECT COUNT(*) FROM orders WHERE status = 'payment_submitted') AS orders,
+         (SELECT COUNT(*) FROM notifications WHERE read_at IS NULL) AS notifications`,
+    ).first(),
+  ),
+)
 
 adminRoutes.get('/bookings', async (c) => {
   const db = c.env.DB
@@ -161,7 +183,7 @@ adminRoutes.post('/bookings/:ref/quote', async (c) => {
     return c.json({ error: 'Pick at least 1 main and 1 side.' }, 400)
 
   const { id, status } = booking
-  const moved = await moveBooking(db, booking, 'quoted', 'menu confirmed, waiting for payment', [
+  const moved = await moveStatus(db, 'booking', booking, 'quoted', 'menu confirmed, waiting for payment', [
     db
       .prepare(
         `DELETE FROM booking_dishes
@@ -197,7 +219,7 @@ const closeWith = (to: 'declined' | 'cancelled') => async (c: Context<OwnerEnv>)
   const reason = isObject(body) && readText(body, 'reason')
   if (!reason) return c.json({ error: 'Enter a reason for the customer.' }, 400)
 
-  const moved = await moveBooking(db, booking, to, to, [
+  const moved = await moveStatus(db, 'booking', booking, to, to, [
     db
       .prepare('UPDATE bookings SET owner_note = ? WHERE id = ? AND status = ?')
       .bind(reason, booking.id, booking.status),
@@ -212,64 +234,6 @@ adminRoutes.post('/bookings/:ref/complete', async (c) => {
   const booking = await findBooking(c)
   if (!booking) return c.json({ error: 'There is no booking with that number.' }, 404)
   if (!canMoveBooking(booking.status, 'completed')) return c.json({ error: CHANGED }, 409)
-  const moved = await moveBooking(c.env.DB, booking, 'completed', 'event completed')
+  const moved = await moveStatus(c.env.DB, 'booking', booking, 'completed', 'event completed')
   return moved ? c.json({ status: 'completed' }) : c.json({ error: CHANGED }, 409)
 })
-
-type PaymentRow = { booking_id: number; ref: string; booking_status: BookingStatus; status: string }
-
-// Weekly drop payments get their own owner page later, so only bookings are found here.
-const findPayment = (c: Context<OwnerEnv>) =>
-  c.env.DB.prepare(
-    `SELECT p.booking_id, p.status, b.ref, b.status AS booking_status
-     FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE p.id = ?`,
-  )
-    .bind(c.req.param('id'))
-    .first<PaymentRow>()
-
-const checkPayment = (result: 'confirmed' | 'rejected') => async (c: Context<OwnerEnv>) => {
-  const db = c.env.DB
-  const payment = await findPayment(c)
-  if (!payment) return c.json({ error: 'There is no payment like that.' }, 404)
-
-  const to = result === 'confirmed' ? 'booked' : 'quoted'
-  const booking = { id: payment.booking_id, ref: payment.ref, status: payment.booking_status }
-  if (payment.status !== 'submitted' || booking.status !== 'payment_submitted')
-    return c.json({ error: CHANGED }, 409)
-
-  const body: unknown = await c.req.json().catch(() => null)
-  const reason = result === 'rejected' ? isObject(body) && readText(body, 'reason') : null
-  if (result === 'rejected' && !reason) return c.json({ error: 'Enter what does not match.' }, 400)
-
-  try {
-    const alert = result === 'confirmed' ? 'paid and booked' : 'payment does not match'
-    const moved = await moveBooking(db, booking, to, alert, [
-      db
-        .prepare(
-          `UPDATE payments SET status = ?, reject_reason = ?, checked_by = ?, checked_at = CURRENT_TIMESTAMP
-           WHERE id = ? AND status = 'submitted'`,
-        )
-        .bind(result, reason || null, c.get('ownerId'), c.req.param('id')),
-    ])
-    return moved ? c.json({ status: to }) : c.json({ error: CHANGED }, 409)
-  } catch (error) {
-    if (!String(error).includes('UNIQUE constraint failed')) throw error
-    return c.json({ error: 'That receipt number is already confirmed on another payment.' }, 409)
-  }
-}
-
-adminRoutes.get('/payments/:id/screenshot', async (c) => {
-  const payment = await c.env.DB.prepare('SELECT screenshot_url FROM payments WHERE id = ?')
-    .bind(c.req.param('id'))
-    .first<{ screenshot_url: string | null }>()
-  const file = payment?.screenshot_url && (await c.env.FILES.get(payment.screenshot_url))
-  if (!file) return c.json({ error: 'There is no screenshot for this payment.' }, 404)
-  return c.body(file.body, 200, {
-    'Content-Type': file.httpMetadata?.contentType ?? 'application/octet-stream',
-    'Cache-Control': 'private, no-store',
-    'X-Content-Type-Options': 'nosniff',
-  })
-})
-
-adminRoutes.post('/payments/:id/confirm', checkPayment('confirmed'))
-adminRoutes.post('/payments/:id/reject', checkPayment('rejected'))

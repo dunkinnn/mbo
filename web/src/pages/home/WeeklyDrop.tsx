@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { isLow, stockText, useApi, type Drop } from '../../lib/api.ts'
+import { isLow, photoSrc, stockText, useApi, type Drop } from '../../lib/api.ts'
 import { formatCutoff, formatDays, formatMoney } from '../../lib/format.ts'
 
 const introText = (drop: Drop | null | undefined, failed: boolean) => {
@@ -37,7 +37,7 @@ function WeeklyDrop() {
               {drop.items.slice(0, 2).map((item) => (
                 <article key={item.id}>
                   {item.photo_url ? (
-                    <img src={item.photo_url} alt="" />
+                    <img src={photoSrc(item.photo_url)} alt="" />
                   ) : (
                     <div className="photo-slot">{item.name} photo</div>
                   )}

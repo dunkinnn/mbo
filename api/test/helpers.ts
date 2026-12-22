@@ -46,7 +46,7 @@ const passwordHash = await hashPassword(OWNER.password)
 // Starts every test with a fresh copy of the tables and the placeholder data.
 export const createApi = () => {
   const sqlite = new DatabaseSync(':memory:')
-  for (const file of ['migrations/0001_init.sql', 'migrations/0002_owner_sessions.sql', 'seed.sql'])
+  for (const file of ['migrations/0001_init.sql', 'migrations/0002_owner_sessions.sql', 'migrations/0003_reminders.sql', 'seed.sql'])
     sqlite.exec(readSql(file))
   sqlite
     .prepare('INSERT INTO owner_users (id, email, password_hash) VALUES (1, ?, ?)')
@@ -88,6 +88,11 @@ export const createApi = () => {
     files,
     fetch: (path: string) =>
       app.fetch(new Request(`http://localhost/api${path}`, { headers: { cookie } }), env as never),
+    upload: (path: string, name: string, file: File) => {
+      const form = new FormData()
+      form.set(name, file)
+      return send('POST', path, form)
+    },
     pay: (path: string, fields: Record<string, string | File>) => {
       const form = new FormData()
       for (const [name, value] of Object.entries(fields)) form.set(name, value)

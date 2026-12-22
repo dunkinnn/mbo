@@ -44,7 +44,7 @@ export type Drop = {
 }
 
 // Matches the "Only N left" badge in the design.
-const LOW_STOCK = 5
+export const LOW_STOCK = 5
 
 export const isLow = (item: DropItem) => item.left <= LOW_STOCK
 
@@ -52,6 +52,9 @@ export const stockText = (item: DropItem) => {
   if (item.sold_out) return 'Sold out'
   return isLow(item) ? `Only ${item.left} left` : `${item.left} left`
 }
+
+// Uploaded photos are saved as a path on the API.
+export const photoSrc = (url: string) => (url.startsWith('/') ? import.meta.env.VITE_API_URL + url : url)
 
 export type Loadable<T> = { data?: T; failed: boolean; status?: number }
 

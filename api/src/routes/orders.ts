@@ -1,12 +1,12 @@
 import { Hono } from 'hono'
 import { cleanPhone } from '../../../shared/booking.ts'
-import { UNPAID_HOLD_HOURS } from '../../../shared/drop.ts'
 import { canMoveOrder, type OrderStatus } from '../../../shared/status.ts'
 import { isObject, readText } from '../lib/input.ts'
 import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
-import { limitUpload } from '../lib/screenshots.ts'
+import { limitUpload } from '../lib/images.ts'
+import { payBy } from '../lib/unpaid-orders.ts'
 
 type Line = { item_id: number; qty: number }
 
@@ -17,6 +17,7 @@ type OrderRow = {
   pickup_window: string
   total_cents: number
   pay_by: string
+  reject_reason: string | null
 }
 
 const isLine = (value: unknown): value is Line =>
@@ -45,9 +46,8 @@ const findOrder = (db: D1Database, ref: string, body: unknown) => {
   return db
     .prepare(
       `SELECT o.id, o.status, o.pickup_day, w.pickup_window, o.total_cents,
-         strftime('%Y-%m-%dT%H:%M:%SZ', MIN(
-           datetime(o.created_at, '+${UNPAID_HOLD_HOURS} hours'), datetime(w.cutoff_at)
-         )) AS pay_by
+         strftime('%Y-%m-%dT%H:%M:%SZ', ${payBy}) AS pay_by,
+         (SELECT p.reject_reason FROM payments p WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS reject_reason
        FROM orders o
          JOIN customers c ON c.id = o.customer_id
          JOIN drop_weeks w ON w.id = o.drop_week_id
@@ -118,6 +118,12 @@ orderRoutes.post('/', async (c) => {
            VALUES ('order', (SELECT id FROM orders WHERE ref = ?), 'awaiting_payment', 'customer')`,
         )
         .bind(ref),
+      db
+        .prepare(
+          `INSERT INTO notifications (order_id, kind, body)
+           VALUES ((SELECT id FROM orders WHERE ref = ?), 'order_placed', ?)`,
+        )
+        .bind(ref, `${ref}: new weekly drop order, waiting for payment`),
     ])
   } catch (error) {
     if (!String(error).includes('CHECK constraint failed')) throw error

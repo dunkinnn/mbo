@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { limits } from '../../../../shared/booking.ts'
-import { screenshotTypes } from '../../../../shared/screenshot.ts'
+import { imageTypes } from '../../../../shared/image.ts'
 import { screenshotProblem, type PaymentForm } from '../../lib/payment.ts'
 import Field from './Field.tsx'
 
@@ -70,7 +70,7 @@ function PayPanel({ amount, reference, payid, payidName, payment, showErrors, on
           label="Screenshot of the receipt"
           hint="optional"
           type="file"
-          accept={screenshotTypes.join()}
+          accept={imageTypes.join()}
           help="Only MBO can see it."
           onChange={(e) => onChange({ ...payment, screenshot: e.target.files?.[0] ?? null })}
           error={screenshotProblem(payment.screenshot)}

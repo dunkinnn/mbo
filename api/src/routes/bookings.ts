@@ -9,12 +9,13 @@ import {
   type Method,
   type Occasion,
 } from '../../../shared/booking.ts'
+import { isRealDate } from '../../../shared/melbourne.ts'
 import { canMoveBooking, type BookingStatus } from '../../../shared/status.ts'
 import { isIdList, isObject, readText } from '../lib/input.ts'
 import { limitTries } from '../lib/limit-tries.ts'
 import { getWaitingReceipt, submitPayment } from '../lib/payments.ts'
 import { createRef, getSettings, saveCustomer } from '../lib/records.ts'
-import { limitUpload } from '../lib/screenshots.ts'
+import { limitUpload } from '../lib/images.ts'
 
 type Tier = { id: number; price_per_head_cents: number; mains_allowed: number; sides_allowed: number }
 
@@ -32,11 +33,6 @@ type BookingRow = {
   deposit_cents: number
 }
 
-const isRealDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00Z`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
-}
-
 // Returns the checked booking, or the message to show when something is wrong.
 const parseBooking = (body: unknown) => {
   if (!isObject(body)) return 'The booking could not be read.'
@@ -47,7 +43,7 @@ const parseBooking = (body: unknown) => {
   if (!isIdList(mains) || !isIdList(sides) || !mains.length || !sides.length)
     return 'Pick at least 1 main and 1 side.'
   if (!occasions.includes(occasion as Occasion)) return 'Choose an occasion.'
-  if (typeof event_date !== 'string' || !isRealDate(event_date)) return 'Choose the date of your event.'
+  if (!isRealDate(event_date)) return 'Choose the date of your event.'
   if (typeof serve_time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(serve_time))
     return 'Choose a serving time.'
   if (!methods.includes(method as Method)) return 'Choose pickup or delivery.'

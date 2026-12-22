@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApi, type Menu } from '../../lib/api.ts'
-import { formatMoney } from '../../lib/format.ts'
+import { formatMoney, toCents } from '../../lib/format.ts'
 import type { BookingDetails, PickedDish } from './bookings.ts'
 import ReasonForm from './ReasonForm.tsx'
 import { useAction } from './use-action.ts'
@@ -11,10 +11,6 @@ const groups = [
   { kind: 'main', title: 'Mains' },
   { kind: 'side', title: 'Sides' },
 ] as const
-
-// Returns cents, or null when the text is not an amount like 35 or 35.50.
-const toCents = (text: string) =>
-  /^\d+(\.\d{1,2})?$/.test(text.trim()) ? Math.round(Number(text) * 100) : null
 
 function ConfirmMenu({ booking, onDone }: Props) {
   const menu = useApi<Menu>('/api/menu')

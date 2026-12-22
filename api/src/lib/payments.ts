@@ -1,4 +1,4 @@
-import { saveScreenshot } from './screenshots.ts'
+import { saveImage } from './images.ts'
 
 type Target = { entity: 'booking' | 'order'; id: number; ref: string; amountCents: number; from: string }
 
@@ -23,7 +23,7 @@ export const submitPayment = async (env: Env, target: Target, receipt: string, f
     .first()
   if (used) return 'That receipt number was already used. Check it and try again.'
 
-  const screenshot = await saveScreenshot(env.FILES, file)
+  const screenshot = await saveImage(env.FILES, 'receipts', file)
   if ('error' in screenshot) return screenshot.error
 
   const amount = (amountCents / 100).toLocaleString('en-AU')

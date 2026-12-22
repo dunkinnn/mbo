@@ -1,4 +1,4 @@
-import type { Dish, Tier } from '../../lib/api.ts'
+import { photoSrc, type Dish, type Tier } from '../../lib/api.ts'
 import { formatMoney } from '../../lib/format.ts'
 
 type GroupProps = {
@@ -35,7 +35,7 @@ function DishGroup({ title, dishes, picked, max, onChange }: GroupProps) {
               onClick={() => onChange(on ? ids.filter((id) => id !== dish.id) : [...ids, dish.id])}
             >
               {dish.photo_url ? (
-                <img src={dish.photo_url} alt="" />
+                <img src={photoSrc(dish.photo_url)} alt="" />
               ) : (
                 <span className="photo-slot">{dish.name} photo</span>
               )}

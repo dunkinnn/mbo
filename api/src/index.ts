@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { deleteExpired, webOrigins } from './lib/auth.ts'
+import { addReminders } from './lib/reminders.ts'
 import { cancelUnpaidOrders } from './lib/unpaid-orders.ts'
 import { adminRoutes } from './routes/admin.ts'
 import { bookingRoutes } from './routes/bookings.ts'
@@ -19,7 +20,9 @@ app.route('/api/orders', orderRoutes)
 export default {
   fetch: app.fetch,
   async scheduled(controller, env) {
-    await cancelUnpaidOrders(env.DB, new Date(controller.scheduledTime))
+    const now = new Date(controller.scheduledTime)
+    await cancelUnpaidOrders(env.DB, now)
+    await addReminders(env.DB, now)
     await deleteExpired(env.DB)
   },
 } satisfies ExportedHandler<Env>

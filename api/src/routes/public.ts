@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { sendImage } from '../lib/images.ts'
 
 type DropWeek = {
   id: number
@@ -34,6 +35,11 @@ publicRoutes.get('/menu', async (c) => {
   ])
   return c.json({ tiers: tiers.results, dishes: dishes.results, ...(settings.results[0] as object) })
 })
+
+// A new photo gets a new name, so browsers can keep this one for a year.
+publicRoutes.get('/photos/:name{[0-9a-f]+}', (c) =>
+  sendImage(c.env.FILES, `photos/${c.req.param('name')}`, 'public, max-age=31536000, immutable'),
+)
 
 publicRoutes.get('/drops/current', async (c) => {
   const week = await c.env.DB.prepare(

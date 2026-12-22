@@ -1,8 +1,11 @@
-import type { BookingStatus } from '../../../../shared/status.ts'
+import type { BookingStatus, OrderStatus } from '../../../../shared/status.ts'
 import { statusText } from './bookings.ts'
+import { orderText } from './drop.ts'
 
-function StatusBadge({ status }: { status: BookingStatus }) {
-  return <span className={`badge badge-${status}`}>{statusText[status].label}</span>
+const labels = { ...orderText, ...statusText }
+
+function StatusBadge({ status }: { status: BookingStatus | OrderStatus }) {
+  return <span className={`badge badge-${status}`}>{labels[status].label}</span>
 }
 
 export default StatusBadge

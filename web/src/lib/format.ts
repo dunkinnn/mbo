@@ -5,6 +5,10 @@ export const formatMoney = (cents: number) =>
     minimumFractionDigits: cents % 100 ? 2 : 0,
   })
 
+// Returns cents, or null when the text is not an amount like 35 or 35.50.
+export const toCents = (text: string) =>
+  /^\d+(\.\d{1,2})?$/.test(text.trim()) ? Math.round(Number(text) * 100) : null
+
 const cutoffFormat = new Intl.DateTimeFormat('en-AU', {
   weekday: 'long',
   hour: 'numeric',
@@ -29,6 +33,15 @@ const eventDateFormat = new Intl.DateTimeFormat('en-AU', {
 })
 
 export const formatEventDate = (date: string) => eventDateFormat.format(new Date(date))
+
+const longDayFormat = new Intl.DateTimeFormat('en-AU', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+export const formatLongDay = (date: string) => longDayFormat.format(new Date(date))
 
 const dateTimeFormat = new Intl.DateTimeFormat('en-AU', {
   weekday: 'short',

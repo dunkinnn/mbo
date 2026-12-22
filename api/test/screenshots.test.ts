@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { MAX_SCREENSHOT_BYTES } from '../../shared/screenshot.ts'
+import { MAX_IMAGE_BYTES } from '../../shared/image.ts'
 import { PHONE, createApi } from './helpers.ts'
 
 const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
@@ -41,8 +41,8 @@ test('a payment without a screenshot is still saved', async () => {
 const text = [...'<svg onload=1>'].map((letter) => letter.charCodeAt(0))
 for (const [name, file, status] of [
   ['a file that only claims to be a picture', picture(text), 409],
-  ['a picture over 5 MB', picture(png, MAX_SCREENSHOT_BYTES + 1), 409],
-  ['a much bigger upload', picture(png, MAX_SCREENSHOT_BYTES * 2), 413],
+  ['a picture over 5 MB', picture(png, MAX_IMAGE_BYTES + 1), 409],
+  ['a much bigger upload', picture(png, MAX_IMAGE_BYTES * 2), 413],
 ] as const)
   test(`${name} is refused and nothing is saved`, async () => {
     const api = createApi()

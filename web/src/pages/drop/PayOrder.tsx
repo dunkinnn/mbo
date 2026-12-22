@@ -18,6 +18,7 @@ type PlacedOrder = Order & {
   status: OrderStatus
   pay_by: string
   receipt_no: string | null
+  reject_reason: string | null
   payid: string
   payid_name: string
 }
@@ -150,6 +151,12 @@ function PayOrder() {
     >
       {(showErrors) => (
         <>
+          {order.reject_reason && (
+            <p className="book-note" role="alert">
+              <strong>MBO could not match your last payment.</strong> {order.reject_reason} Check it in
+              your bank app, then send the receipt number again.
+            </p>
+          )}
           <p className="book-note">
             <strong>Pay by {formatCutoff(order.pay_by)} to keep your order.</strong> After that it is
             cancelled and the food goes back on sale.

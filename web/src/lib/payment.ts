@@ -1,4 +1,4 @@
-import { MAX_SCREENSHOT_BYTES, MAX_SCREENSHOT_MB, screenshotTypes } from '../../../shared/screenshot.ts'
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB, imageTypes } from '../../../shared/image.ts'
 import { postApi } from './api.ts'
 
 export type PaymentForm = { receipt: string; screenshot: File | null }
@@ -8,8 +8,8 @@ export const emptyPayment: PaymentForm = { receipt: '', screenshot: null }
 // Returns what is wrong with the screenshot, or false when it can be sent.
 export const screenshotProblem = (file: File | null) => {
   if (!file) return false
-  if (!screenshotTypes.includes(file.type)) return 'choose a JPG, PNG or WebP picture.'
-  return file.size > MAX_SCREENSHOT_BYTES && `choose a picture smaller than ${MAX_SCREENSHOT_MB} MB.`
+  if (!imageTypes.includes(file.type)) return 'choose a JPG, PNG or WebP picture.'
+  return file.size > MAX_IMAGE_BYTES && `choose a picture smaller than ${MAX_IMAGE_MB} MB.`
 }
 
 export const isPaymentReady = ({ receipt, screenshot }: PaymentForm) =>
