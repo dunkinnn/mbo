@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/icon-paths.ts'
 import { useApi, type Loadable } from '../../lib/api.ts'
 import { useSite } from '../../lib/site.ts'
+import AccountLinks from './AccountLinks.tsx'
 import AccountMenu from './AccountMenu.tsx'
 import { card } from './styles.ts'
 import { useAction } from './use-action.ts'
@@ -50,12 +51,14 @@ function AdminLayout({ request, children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload changes on every render
   }, [request.data])
 
+  const logOut = () => send('/logout')
+
   if (request.failed && request.status === 401) return <Navigate to="/admin/login" replace />
 
   return (
     <div className="admin-shell">
       <title>{`${(subPage && subPages[subPage]) || section} | MBO Kitchen`}</title>
-      <header className="admin-side">
+      <header className="admin-side" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
         <Link to="/admin" className="admin-brand">
           <img src={logo} alt="" width="36" height="36" />
           <span>
@@ -65,16 +68,16 @@ function AdminLayout({ request, children }: Props) {
         </Link>
         <button
           type="button"
-          className="btn btn-plain admin-menu"
+          className="admin-menu"
           aria-expanded={open}
           aria-controls="admin-nav"
           onClick={() => setOpen(!open)}
         >
-          Menu
-          {Boolean(counts?.notifications) && (
-            <span className="nav-count">
-              {counts?.notifications}
-              <span className="visually-hidden"> unread notifications</span>
+          <Icon name={open ? 'close' : 'menu'} size={24} />
+          <span className="visually-hidden">Menu</span>
+          {!open && Boolean(counts?.notifications) && (
+            <span className="nav-dot">
+              <span className="visually-hidden">, {counts?.notifications} unread notifications</span>
             </span>
           )}
         </button>
@@ -91,8 +94,11 @@ function AdminLayout({ request, children }: Props) {
               )}
             </NavLink>
           ))}
+          <ul className="nav-account">
+            <AccountLinks busy={busy} onOpen={() => setOpen(false)} onLogOut={logOut} />
+          </ul>
         </nav>
-        <AccountMenu busy={busy} onLogOut={() => send('/logout')} />
+        <AccountMenu busy={busy} onLogOut={logOut} />
       </header>
       <main className="admin-main">
         {subPage && (

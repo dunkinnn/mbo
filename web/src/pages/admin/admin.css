@@ -237,19 +237,30 @@
   display: block;
 }
 
-.admin-side > .btn {
-  padding: 0 12px;
+/* Pulled right, so the icon lines up with the edge of the page. */
+.admin-menu {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
 }
 
-.admin-menu {
-  gap: 8px;
+.admin-menu .nav-dot {
+  position: absolute;
+  top: 11px;
+  right: 9px;
 }
 
 .admin-brand strong {
   white-space: nowrap;
 }
 
-.admin-side nav a {
+.admin-side nav :is(a, button) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -259,6 +270,23 @@
   color: var(--text);
   font-weight: 500;
   text-decoration: none;
+}
+
+/* On wide screens these are in the three dots menu. */
+.nav-account {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.nav-account button {
+  width: 100%;
+  border: 0;
+  background: none;
+}
+
+.admin-side .log-out {
+  color: var(--error);
 }
 
 .person {
@@ -281,14 +309,10 @@
 }
 
 .account {
-  display: flex;
+  display: none;
   position: relative;
   align-items: center;
   justify-content: space-between;
-}
-
-.account .person {
-  display: none;
 }
 
 .account-dots {
@@ -307,10 +331,11 @@
   background: var(--soft);
 }
 
+/* Opens upwards because it sits at the bottom of the sidebar. */
 .account-menu {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 8px);
+  bottom: calc(100% - 4px);
   right: 0;
   min-width: 180px;
   padding: 6px;
@@ -339,10 +364,6 @@
 .account-menu a:hover,
 .account-menu button:hover {
   background: var(--cream);
-}
-
-.account-menu .log-out {
-  color: var(--error);
 }
 
 .account small {
@@ -624,23 +645,15 @@
     order: 0;
   }
 
-  .admin-menu {
+  .admin-menu,
+  .nav-account {
     display: none;
   }
 
   .account {
+    display: flex;
     padding: 12px 0 0 8px;
     border-top: 1px solid var(--line);
-  }
-
-  .account .person {
-    display: flex;
-  }
-
-  /* Opens upwards because it sits at the bottom of the sidebar. */
-  .account-menu {
-    top: auto;
-    bottom: calc(100% - 4px);
   }
 
   .admin-main {

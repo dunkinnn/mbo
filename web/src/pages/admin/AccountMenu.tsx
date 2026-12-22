@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink } from 'react-router'
 import Icon from '../../components/Icon.tsx'
+import AccountLinks from './AccountLinks.tsx'
 
 type Props = { busy: boolean; onLogOut: () => void }
 
@@ -52,18 +52,7 @@ function AccountMenu({ busy, onLogOut }: Props) {
         <Icon name="dots" strokeWidth={3} />
       </button>
       <ul id="account-menu" className="account-menu" hidden={!open}>
-        <li>
-          <NavLink to="/admin/settings" onClick={() => setOpen(false)}>
-            <Icon name="settings" size={18} />
-            Settings
-          </NavLink>
-        </li>
-        <li>
-          <button type="button" className="log-out" disabled={busy} onClick={onLogOut}>
-            <Icon name="logout" size={18} />
-            Log out
-          </button>
-        </li>
+        <AccountLinks busy={busy} onOpen={() => setOpen(false)} onLogOut={onLogOut} />
       </ul>
     </div>
   )
