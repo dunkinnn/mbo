@@ -10,8 +10,8 @@ const picture = (bytes = png, size = 100) => {
   return new File([data], 'receipt.png', { type: 'image/png' })
 }
 const fields = { phone: PHONE, receipt_no: '7AB1 22CD' }
-const pay = (api: ReturnType<typeof createApi>, screenshot?: File) =>
-  api.pay('/bookings/MBO-1043', screenshot ? { ...fields, screenshot } : fields)
+const pay = (api: ReturnType<typeof createApi>, screenshot: File | string) =>
+  api.pay('/bookings/MBO-1043', { ...fields, screenshot })
 
 test('the owner can open the screenshot and nobody else can', async () => {
   const api = createApi()
@@ -28,14 +28,12 @@ test('the owner can open the screenshot and nobody else can', async () => {
   assert.equal((await api.get('/admin/bookings/MBO-1043')).data.payments[0].has_screenshot, 1)
 })
 
-test('a payment without a screenshot is still saved', async () => {
+test('a payment without a screenshot is refused', async () => {
   const api = createApi()
-  assert.equal((await pay(api)).status, 200)
-  assert.equal(api.files.size, 0)
-  await api.signIn()
-  const { data } = await api.get('/admin/bookings/MBO-1043')
-  assert.equal(data.payments[0].has_screenshot, 0)
-  assert.equal((await api.fetch(`/admin/payments/${data.payments[0].id}/screenshot`)).status, 404)
+  const res = await pay(api, '')
+  assert.equal(res.status, 409)
+  assert.equal(res.data.error, 'Add a screenshot of your receipt.')
+  assert.equal((await api.post('/bookings/MBO-1043/lookup', { phone: PHONE })).data.status, 'quoted')
 })
 
 const text = [...'<svg onload=1>'].map((letter) => letter.charCodeAt(0))

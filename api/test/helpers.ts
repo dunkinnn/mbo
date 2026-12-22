@@ -44,6 +44,7 @@ const asD1 = (sqlite: DatabaseSync) => {
 export const ORIGIN = 'http://localhost:5173'
 export const OWNER = { email: 'owner@example.com', password: 'sample-password' }
 export const PHONE = '0491 570 006'
+const receipt = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'receipt.jpg', { type: 'image/jpeg' })
 const passwordHash = await hashPassword(OWNER.password)
 
 // Starts every test with a fresh copy of the tables and the placeholder data.
@@ -96,9 +97,10 @@ export const createApi = () => {
       form.set(name, file)
       return send('POST', path, form)
     },
+    // Adds a sample screenshot, unless the test sends its own.
     pay: (path: string, fields: Record<string, string | File>) => {
       const form = new FormData()
-      for (const [name, value] of Object.entries(fields)) form.set(name, value)
+      for (const [name, value] of Object.entries({ screenshot: receipt, ...fields })) form.set(name, value)
       return send('POST', `${path}/payment`, form)
     },
     get: (path: string) => send('GET', path),
