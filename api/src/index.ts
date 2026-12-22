@@ -1,9 +1,12 @@
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { publicRoutes } from './routes/public.ts'
 
-const app = new Hono()
+const app = new Hono<{ Bindings: Env }>()
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+// The live site address gets added here at launch.
+app.use('/api/*', cors({ origin: ['http://localhost:5173'] }))
+
+app.route('/api', publicRoutes)
 
 export default app
