@@ -135,16 +135,18 @@ test('a wrong menu is refused', async () => {
 
 test('the menu list adds, shows and deletes dishes', async () => {
   const { api } = await open()
-  const dish = { kind: 'main', item_name: 'Sample dish', drop_price_cents: 1500 }
+  const dish = { kind: 'main', item_name: 'Sample dish', drop_price_cents: 1500, drop_unit: '5 serves' }
   assert.equal((await createApi().post('/admin/dishes', dish)).status, 401)
   const { id } = (await api.post('/admin/dishes', dish)).data
   const saved = (await api.get('/admin/dishes')).data.dishes.find((other: { id: number }) => other.id === id)
   assert.equal(saved.active, 0)
   assert.equal(saved.drop_price_cents, 1500)
+  assert.equal(saved.drop_unit, '5 serves')
 
   assert.equal((await api.post('/admin/dishes', { ...dish, item_name: ' ' })).status, 400)
   assert.equal((await api.post('/admin/dishes', { ...dish, kind: 'dessert' })).status, 400)
   assert.equal((await api.post('/admin/dishes', { ...dish, drop_price_cents: 0 })).status, 400)
+  assert.equal((await api.post('/admin/dishes', { ...dish, drop_unit: 'x'.repeat(31) })).status, 400)
   assert.equal((await api.post('/admin/dishes/99', dish)).status, 404)
   assert.equal((await api.post('/admin/dishes/1', { ...dish, kind: 'side' })).status, 409, 'it is in a booking')
   assert.equal((await api.post(`/admin/dishes/${id}`, { ...dish, kind: 'side' })).status, 200)

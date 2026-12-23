@@ -246,7 +246,7 @@ function WeekForm({ week, busy, error, onSave, onProblem }: FormProps) {
         key: crypto.randomUUID(),
         id: null,
         name: dish.name,
-        description: dish.description ?? '',
+        description: [dish.drop_unit, dish.description].filter(Boolean).join('. ').slice(0, limits.item_description),
         photo_url: dish.photo_url,
         price,
         stock,

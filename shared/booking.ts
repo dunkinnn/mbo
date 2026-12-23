@@ -21,6 +21,7 @@ export const limits = {
   reason: 500,
   item_name: 100,
   item_description: 300,
+  drop_unit: 30,
   pickup_window: 60,
   business_name: 60,
   payid: 100,

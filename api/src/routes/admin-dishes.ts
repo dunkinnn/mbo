@@ -7,7 +7,7 @@ type SavedDish = { id: number; name: string; kind: 'main' | 'side'; active: 0 | 
 
 const NOT_FOUND = 'There is no dish like that.'
 
-const LIST = `SELECT id, kind, name, description, photo_url, active, drop_price_cents,
+const LIST = `SELECT id, kind, name, description, photo_url, active, drop_price_cents, drop_unit,
     EXISTS (SELECT 1 FROM booking_dishes b WHERE b.dish_id = d.id) AS used
   FROM catering_dishes d WHERE deleted = 0`
 
@@ -22,10 +22,12 @@ const parseDish = (dish: unknown) => {
   const description = readText(dish, 'item_description')
   if (!name) return `Give the dish a name of up to ${limits.item_name} characters.`
   if (description === null) return 'The description is too long.'
+  const unit = readText(dish, 'drop_unit')
+  if (unit === null) return `Keep how it is sold up to ${limits.drop_unit} characters.`
   if (kind !== 'main' && kind !== 'side') return 'Choose main or side.'
   if (price !== null && (!isCount(price, 100_000) || !price)) return 'Enter a weekly drop price, or leave it empty.'
   if (photo_url !== null && !isPhoto(photo_url)) return 'The photo could not be read.'
-  return { kind, name, description, price: price as number | null, photo: photo_url as string | null }
+  return { kind, name, description, unit, price: price as number | null, photo: photo_url as string | null }
 }
 
 export const dishRoutes = new Hono<OwnerEnv>()
@@ -37,10 +39,10 @@ dishRoutes.post('/', async (c) => {
   const input = parseDish(await c.req.json().catch(() => null))
   if (typeof input === 'string') return c.json({ error: input }, 400)
   const dish = await c.env.DB.prepare(
-    `INSERT INTO catering_dishes (kind, name, description, photo_url, drop_price_cents, active, sort_order)
-     VALUES (?, ?, ?, ?, ?, 0, (SELECT coalesce(max(sort_order), 0) + 1 FROM catering_dishes)) RETURNING id`,
+    `INSERT INTO catering_dishes (kind, name, description, photo_url, drop_price_cents, drop_unit, active, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, 0, (SELECT coalesce(max(sort_order), 0) + 1 FROM catering_dishes)) RETURNING id`,
   )
-    .bind(input.kind, input.name, input.description, input.photo, input.price)
+    .bind(input.kind, input.name, input.description, input.photo, input.price, input.unit)
     .first<{ id: number }>()
   return c.json({ id: dish?.id }, 201)
 })
@@ -74,10 +76,11 @@ dishRoutes.post('/:id', async (c) => {
     return c.json({ error: `${dish.name} is on the website or in a booking, so it stays a ${dish.kind}.` }, 409)
   await db
     .prepare(
-      `UPDATE catering_dishes SET kind = ?, name = ?, description = ?, photo_url = ?, drop_price_cents = ?
+      `UPDATE catering_dishes SET kind = ?, name = ?, description = ?, photo_url = ?, drop_price_cents = ?,
+         drop_unit = ?
        WHERE id = ?`,
     )
-    .bind(input.kind, input.name, input.description, input.photo, input.price, dish.id)
+    .bind(input.kind, input.name, input.description, input.photo, input.price, input.unit, dish.id)
     .run()
   return c.json({ id: dish.id })
 })

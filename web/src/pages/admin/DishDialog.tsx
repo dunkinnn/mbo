@@ -22,6 +22,7 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose }: Props) {
   const [photo, setPhoto] = useState(dish?.photo_url ?? null)
   const [kind, setKind] = useState(dish?.kind ?? firstKind)
   const [price, setPrice] = useState(priceText(dish?.drop_price_cents ?? null))
+  const [unit, setUnit] = useState(dish?.drop_unit ?? '')
   const nameField = useRef<HTMLInputElement>(null)
   const priceField = useRef<HTMLInputElement>(null)
   const { busy, error, send, setError } = useAction()
@@ -42,6 +43,7 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose }: Props) {
       item_description: description.trim(),
       photo_url: photo,
       drop_price_cents: price.trim() ? toCents(price) : null,
+      drop_unit: unit.trim(),
     }
     const saved = dish
       ? await send(`/dishes/${dish.id}`, body, { title: 'Changes saved', focus: `dish-${dish.id}` })
@@ -89,6 +91,15 @@ function DishDialog({ dish, kind: firstKind, onSaved, onClose }: Props) {
           <label className="fld">
             Weekly drop price ($, optional)
             <input ref={priceField} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+          </label>
+          <label className="fld sm:col-span-2">
+            Price is for (optional)
+            <input
+              value={unit}
+              placeholder="e.g. 5 serves or Per kg"
+              maxLength={limits.drop_unit}
+              onChange={(e) => setUnit(e.target.value)}
+            />
           </label>
         </div>
         {typeLocked && (
