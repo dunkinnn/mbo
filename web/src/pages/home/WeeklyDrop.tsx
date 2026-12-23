@@ -39,7 +39,7 @@ function WeeklyDrop() {
                   {item.photo_url ? (
                     <img src={photoSrc(item.photo_url)} alt="" />
                   ) : (
-                    <div className="photo-slot">{item.name} photo</div>
+                    <div className="photo-slot">Photo coming soon</div>
                   )}
                   <div className="drop-item-text">
                     <h3>{item.name}</h3>

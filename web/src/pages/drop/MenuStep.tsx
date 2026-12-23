@@ -12,7 +12,7 @@ function Item({ item, qty, onChange }: ItemProps) {
       {item.photo_url ? (
         <img src={photoSrc(item.photo_url)} alt="" />
       ) : (
-        <div className="photo-slot">{item.name} photo</div>
+        <div className="photo-slot">Photo coming soon</div>
       )}
       <span className={badge}>{stockText(item)}</span>
       <div className="order-item-text">

@@ -37,7 +37,7 @@ function DishGroup({ title, dishes, picked, max, onChange }: GroupProps) {
               {dish.photo_url ? (
                 <img src={photoSrc(dish.photo_url)} alt="" />
               ) : (
-                <span className="photo-slot">{dish.name} photo</span>
+                <span className="photo-slot">Photo coming soon</span>
               )}
               <strong>{dish.name}</strong>
               <span>{dish.description}</span>
